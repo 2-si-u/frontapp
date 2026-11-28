@@ -1,24 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
+import { CalendarDays, FileText, Heart, House } from "lucide-react";
+
+// NoInfoPregnancyHeader와 버튼 크기(높이 52px, 좌우 패딩, 아이콘, 간격)를 동일하게 유지합니다.
+const pillBase =
+    "inline-flex h-13 items-center gap-1.5 rounded-full px-5.5 text-base leading-6 font-medium whitespace-nowrap no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
 
 const pregnancyNavigation = [
-    { id: "home", label: "홈", href: "/pregnancies" },
-    { id: "records", label: "진료기록 확인", href: "/pregnancies/records" },
-    { id: "symptoms", label: "증상일지", href: "/pregnancies/symptoms" },
-    { id: "calendars", label: "캘린더", href: "/pregnancies/calendars" },
+    { id: "home", label: "홈", path: "", Icon: House },
+    { id: "records", label: "진료기록 확인", path: "/records", Icon: FileText },
+    { id: "symptoms", label: "증상일지", path: "/symptoms", Icon: Heart },
+    { id: "calendars", label: "캘린더", path: "/calendars", Icon: CalendarDays },
 ];
 
-// pregnancies 하위 페이지만 공유하는 서브 헤더(탭 메뉴)입니다.
+// pregnancies/[pregnancyId] 하위 페이지만 공유하는 서브 헤더(탭 메뉴)입니다.
 export default function PregnancyHeader() {
     const pathname = usePathname();
+    const { pregnancyId } = useParams<{ pregnancyId: string }>();
 
     return (
         <header className="font-pretendard">
             <nav aria-label="임신 관리 메뉴" className="py-4">
-                <ul className="m-0 flex list-none items-center gap-2 p-0">
-                    {pregnancyNavigation.map(({ id, label, href }) => {
+                <ul className="m-0 flex list-none items-center gap-5.5 p-0">
+                    {pregnancyNavigation.map(({ id, label, path, Icon }) => {
+                        const href = `/pregnancies/${pregnancyId}${path}`;
                         // 홈은 정확히 일치할 때만, 나머지는 하위 경로까지 활성 처리합니다.
                         const isActive = id === "home" ? pathname === href : pathname.startsWith(href);
 
@@ -27,11 +34,12 @@ export default function PregnancyHeader() {
                                 <Link
                                     href={href}
                                     aria-current={isActive ? "page" : undefined}
-                                    className={`inline-flex min-h-9 items-center rounded-full border px-4 text-sm leading-5 font-medium whitespace-nowrap no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${
+                                    className={`${pillBase} ${
                                         isActive
-                                            ? "border-primary bg-primary text-primary-foreground"
-                                            : "border-line bg-surface text-nav hover:border-primary hover:text-primary"
+                                            ? "bg-primary font-semibold text-primary-foreground"
+                                            : "bg-white text-[#7A8194] shadow-[0_6px_18px_rgb(0_0_0/0.06)] hover:text-primary"
                                     }`}>
+                                    <Icon size={23} aria-hidden="true" />
                                     {label}
                                 </Link>
                             </li>

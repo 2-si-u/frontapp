@@ -1,5 +1,4 @@
 import Link from "next/link";
-import PregnancyPageLayout from "@/components/pregnancy/NoInfoPregnancyHeader";
 import NoInfoPregnancyHeader from "@/components/pregnancy/NoInfoPregnancyHeader";
 
 export default function PregnanciesPage() {

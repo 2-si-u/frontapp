@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import PregnancyHeader from "./PregnancyHeader";
 import PregnancyFooter from "./PregnancyFooter";
 
@@ -6,7 +6,7 @@ import PregnancyFooter from "./PregnancyFooter";
 export default function PregnancyLayout({ children }: { children: ReactNode }) {
     return (
         <div className="flex min-h-full flex-col">
-            <PregnancyHeader />
+            <Suspense fallback={null}><PregnancyHeader /></Suspense>
             <div className="flex-1">{children}</div>
             <PregnancyFooter />
         </div>

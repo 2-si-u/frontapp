@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CalendarDays, FileText, Heart, House } from "lucide-react";
 
 const pillBase =
-    "inline-flex h-11.5 items-center gap-1.5 rounded-full px-5 text-base leading-6 font-medium whitespace-nowrap no-underline";
+    "inline-flex h-13 items-center gap-1.5 rounded-full px-5.5 text-base leading-6 font-medium whitespace-nowrap no-underline";
 
 const disabledItems = [
     { id: "records", label: "진료기록 확인", Icon: FileText },
@@ -15,13 +15,13 @@ export default function NoInfoPregnancyHeader() {
     return (
         <header className="font-pretendard">
             <nav aria-label="임신 관리 메뉴" className="py-4">
-                <ul className="m-0 flex list-none items-center gap-5 p-0">
+                <ul className="m-0 flex list-none items-center gap-5.5 p-0">
                     <li>
                         <Link
                             href="/pregnancies"
                             aria-current="page"
                             className={`${pillBase} bg-primary font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary`}>
-                            <House size={20} aria-hidden="true" />
+                            <House size={23}aria-hidden="true" />
                             홈
                         </Link>
                     </li>
@@ -29,8 +29,8 @@ export default function NoInfoPregnancyHeader() {
                         <li key={id}>
                             <span
                                 aria-disabled="true"
-                                className={`${pillBase} cursor-not-allowed bg-surface-alt text-mute-light shadow-[0_6px_18px_rgb(0_0_0/0.06)] select-none`}>
-                                <Icon size={20} aria-hidden="true" />
+                                className={`${pillBase} cursor-not-allowed bg-[#F3F4F6] text-[#C2C6CF] shadow-[0_6px_18px_rgb(0_0_0/0.06)] select-none`}>
+                                <Icon size={23}aria-hidden="true" />
                                 {label}
                             </span>
                         </li>
