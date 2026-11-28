@@ -1,8 +1,9 @@
 "use client"
 
 import { JoinAdditionalRequestDTO } from "@/types/user/user.type";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
+import CalendarPopup from "@/components/common/CalendarPopup";
 
 const inputClass =
     "h-15 w-full rounded-xl border border-[#e3e5e8] bg-white px-5 text-[17px] tracking-[-0.3px] text-[#111] outline-none placeholder:text-[#a0a3a8] focus:border-primary"
@@ -12,17 +13,13 @@ const errorClass = "mt-2 text-[14px] tracking-[-0.3px] text-red-500"
 
 const Required = () => <span className="text-primary">*</span>
 
-const todayString = () => {
-    const d = new Date()
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
-}
-
-// 숫자만 남겨 YYYY.MM.DD 형태로 만든다
-const formatBirth = (value: string) => {
-    const digits = value.replace(/\D/g, "").slice(0, 8)
-    if (digits.length <= 4) return digits
-    if (digits.length <= 6) return `${digits.slice(0, 4)}.${digits.slice(4)}`
-    return `${digits.slice(0, 4)}.${digits.slice(4, 6)}.${digits.slice(6)}`
+// "YYYY.MM.DD" 입력값을 달력에 표시할 Date로 바꾼다 (존재하지 않는 날짜면 null)
+const parseBirth = (value: string) => {
+    const m = /^(\d{4})\.(\d{2})\.(\d{2})$/.exec(value ?? "")
+    if (!m) return null
+    const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])]
+    const date = new Date(y, mo - 1, d)
+    return date.getFullYear() === y && date.getMonth() === mo - 1 && date.getDate() === d ? date : null
 }
 
 // 실제 존재하는 날짜이고 오늘 이전인지 검사한다
@@ -43,11 +40,33 @@ export default function JoinAdditional() {
         trigger,
         getFieldState,
         setValue,
+        watch,
         formState: { errors }
     } = useFormContext<JoinAdditionalRequestDTO>()
 
     const [nicknameChecked, setNicknameChecked] = useState(false)
-    const datePickerRef = useRef<HTMLInputElement>(null)
+    const [calOpen, setCalOpen] = useState(false)
+    const birthWrapRef = useRef<HTMLDivElement>(null)
+
+    // 달력 바깥을 클릭하거나 바깥 요소로 포커스가 이동하면 달력을 닫는다
+    useEffect(() => {
+        if (!calOpen) return
+        const closeIfOutside = (e: Event) => {
+            if (!birthWrapRef.current?.contains(e.target as Node)) setCalOpen(false)
+        }
+        document.addEventListener("pointerdown", closeIfOutside)
+        document.addEventListener("focusin", closeIfOutside)
+        return () => {
+            document.removeEventListener("pointerdown", closeIfOutside)
+            document.removeEventListener("focusin", closeIfOutside)
+        }
+    }, [calOpen])
+
+    const pickBirth = (d: Date) => {
+        const pad = (n: number) => String(n).padStart(2, "0")
+        setValue("userBirth", `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`, { shouldValidate: true })
+        setCalOpen(false)
+    }
 
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     const nicknameRegex = /^[가-힣a-zA-Z0-9]{2,10}$/;
@@ -113,54 +132,47 @@ export default function JoinAdditional() {
                 )}
             </div>
 
-            {/* 생년월일 (YYYY.MM.DD 자동 서식, 달력 아이콘으로 선택 가능) */}
+            {/* 생년월일 (직접 입력 불가, 달력에서만 선택) */}
             <div>
                 <label className={labelClass} htmlFor="userBirth">생년월일 <Required /></label>
-                <div className="relative">
+                <div ref={birthWrapRef} className="relative">
                     <input
                         id="userBirth"
                         type="text"
-                        inputMode="numeric"
-                        maxLength={10}
-                        className={`${inputClass} pr-14`}
+                        readOnly
+                        autoComplete="off"
+                        onClick={() => setCalOpen((prev) => !prev)}
+                        className={`${inputClass} cursor-pointer pr-14`}
                         placeholder="YYYY.MM.DD"
                         {...register("userBirth", {
                             required: true,
                             validate: isValidBirth,
-                            // 숫자만 남기고 YYYY.MM.DD 형태로 자동 변환
-                            onChange: (e) => setValue("userBirth", formatBirth(e.target.value), { shouldValidate: true }),
                         })}
                     />
                     <button
                         type="button"
                         aria-label="달력에서 생년월일 선택"
-                        onClick={() => datePickerRef.current?.showPicker()}
-                        className="absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-[#6b6f76] hover:text-[#333]"
+                        aria-expanded={calOpen}
+                        onClick={() => setCalOpen((prev) => !prev)}
+                        className={`absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer hover:text-[#333] ${calOpen ? "text-primary" : "text-[#6b6f76]"}`}
                     >
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <rect x="3" y="5" width="18" height="16" rx="3" />
                             <path d="M3 10h18M8 3v4M16 3v4" />
                         </svg>
                     </button>
-                    {/* 달력 선택용 숨김 input (폼에는 등록하지 않고 선택값을 userBirth로 옮긴다) */}
-                    <input
-                        ref={datePickerRef}
-                        type="date"
-                        tabIndex={-1}
-                        aria-hidden="true"
-                        max={todayString()}
-                        className="pointer-events-none absolute right-4 bottom-0 size-0 opacity-0"
-                        onChange={(e) => {
-                            if (e.target.value) setValue("userBirth", e.target.value.replace(/-/g, "."), { shouldValidate: true })
-                        }}
-                    />
+                    {calOpen && (
+                        <div className="absolute top-17 right-0 z-10">
+                            <CalendarPopup selected={parseBirth(watch("userBirth"))} onSelect={pickBirth} />
+                        </div>
+                    )}
                 </div>
                 {errors?.userBirth?.type === "required" ? (
                     <p className={errorClass}>생년월일을 입력하세요.</p>
                 ) : errors?.userBirth ? (
                     <p className={errorClass}>올바른 생년월일을 입력해 주세요.</p>
                 ) : (
-                    <p className={hintClass}>예) 1994.05.21 형식으로 입력해 주세요.</p>
+                    <p className={hintClass}>달력에서 생년월일을 선택해 주세요.</p>
                 )}
             </div>
 
