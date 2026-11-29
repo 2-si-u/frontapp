@@ -10,7 +10,7 @@ export default function PregnanciesPage() {
             <ExistingPregnancyRedirect />
             <NoInfoPregnancyHeader />
             <h1>임신 관리</h1>
-            <Link href="/pregnancies/new">임신 등록</Link>
+            <Link href="/pregnancies/new" className="bg-blue-200">임신 등록</Link>
             <PregnancyFooter />
         </>
     );
