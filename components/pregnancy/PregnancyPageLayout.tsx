@@ -8,7 +8,7 @@ export default function PregnancyLayout({ children }: { children: ReactNode }) {
         <div className="flex min-h-full flex-col">
             <Suspense fallback={null}><PregnancyHeader /></Suspense>
             <div className="flex-1">{children}</div>
-            <PregnancyFooter />
+            <Suspense fallback={null}><PregnancyFooter /></Suspense>
         </div>
     );
 }

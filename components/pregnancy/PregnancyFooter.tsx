@@ -1,10 +1,15 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useParams, usePathname } from "next/navigation";
 
 // pregnancies 하위 페이지만 공유하는 푸터(고객센터 배너)입니다. 링크는 아직 연결하지 않았습니다.
 export default function PregnancyFooter() {
+    const pathname = usePathname();
+    const { pregnancyId } = useParams<{ pregnancyId: string }>();
     return (
-        <footer className="py-12 font-pretendard">
+        <footer className={`${pathname === `/pregnancies/${pregnancyId}` ? "py-23" : "py-12"} font-pretendard`}>
             {/* TODO: 고객센터 링크 확정 후 href 교체 */}
             <Link
                 href="#"
