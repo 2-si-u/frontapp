@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"] as const;
-const YEARS_PER_PAGE = 12;
+// 연도 목록에 보여줄 과거 연도 수입니다(최대 날짜의 연도부터 100년 전까지).
+const YEAR_RANGE = 100;
 
 type CalendarMode = "day" | "month" | "year";
 
@@ -38,7 +39,16 @@ export default function CalendarPopup({ selected, onSelect, maxDate }: CalendarP
     const limit = maxDate ?? today;
     const viewY = viewDate.getFullYear();
     const viewM = viewDate.getMonth();
-    const [yearPageStart, setYearPageStart] = useState(viewY - (viewY % YEARS_PER_PAGE));
+    // 최대 날짜의 연도부터 과거 방향으로 YEAR_RANGE년 전까지, 최신 연도가 위에 오도록 나열합니다.
+    const years = Array.from({ length: YEAR_RANGE + 1 }, (_, k) => limit.getFullYear() - k);
+    const yearListRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (mode !== "year") return;
+        const list = yearListRef.current;
+        const current = list?.querySelector<HTMLElement>("[data-current]");
+        if (list && current) list.scrollTop = current.offsetTop - list.clientHeight / 2 + current.clientHeight / 2;
+    }, [mode]);
 
     const firstDay = new Date(viewY, viewM, 1).getDay();
     const daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
@@ -51,10 +61,7 @@ export default function CalendarPopup({ selected, onSelect, maxDate }: CalendarP
     };
 
     const openMonthMode = () => setMode("month");
-    const openYearMode = () => {
-        setYearPageStart(viewY - (viewY % YEARS_PER_PAGE));
-        setMode("year");
-    };
+    const openYearMode = () => setMode("year");
 
     return (
         <div className="box-border w-80 rounded-[20px] border border-line bg-surface px-4.5 pt-4.5 pb-4 shadow-[0_12px_32px_rgb(20_30_50/0.12)]">
@@ -165,34 +172,18 @@ export default function CalendarPopup({ selected, onSelect, maxDate }: CalendarP
 
             {mode === "year" && (
                 <>
-                    <div className="mb-3 flex items-center justify-between">
-                        <button
-                            type="button"
-                            onClick={() => setYearPageStart((prev) => prev - YEARS_PER_PAGE)}
-                            aria-label="이전 연도 목록"
-                            className={navButton}>
-                            <ChevronLeft size={16} />
-                        </button>
-                        <span className="text-[15px] font-bold">{`${yearPageStart} – ${yearPageStart + YEARS_PER_PAGE - 1}`}</span>
-                        <button
-                            type="button"
-                            onClick={() => setYearPageStart((prev) => prev + YEARS_PER_PAGE)}
-                            disabled={yearPageStart + YEARS_PER_PAGE > limit.getFullYear()}
-                            aria-label="다음 연도 목록"
-                            className={navButton}>
-                            <ChevronRight size={16} />
-                        </button>
+                    <div className="mb-3 flex h-8 items-center justify-center">
+                        <span className="text-[15px] font-bold">연도 선택</span>
                     </div>
-                    <div className="grid grid-cols-3 gap-y-1.5">
-                        {Array.from({ length: YEARS_PER_PAGE }, (_, k) => {
-                            const y = yearPageStart + k;
-                            const isDisabled = y > limit.getFullYear();
+                    {/* 위아래로 스크롤해서 연도를 고릅니다. 열리면 선택된 연도가 가운데 보이도록 스크롤합니다. */}
+                    <div ref={yearListRef} className="relative grid max-h-47 grid-cols-3 gap-y-1.5 overflow-y-auto">
+                        {years.map((y) => {
                             const isCurrent = y === viewY;
                             return (
                                 <button
                                     key={y}
+                                    data-current={isCurrent || undefined}
                                     type="button"
-                                    disabled={isDisabled}
                                     onClick={() => {
                                         // 선택한 연도의 월이 최대 날짜를 넘으면 마지막으로 선택 가능한 달로 맞춥니다.
                                         const month = Math.min(viewM, y === limit.getFullYear() ? limit.getMonth() : 11);
@@ -202,9 +193,7 @@ export default function CalendarPopup({ selected, onSelect, maxDate }: CalendarP
                                     className={`${cellButton} ${
                                         isCurrent
                                             ? "bg-primary font-bold text-primary-foreground"
-                                            : isDisabled
-                                              ? "text-mute-light/50"
-                                              : "text-ink hover:bg-surface-alt"
+                                            : "text-ink hover:bg-surface-alt"
                                     }`}>
                                     {y}
                                 </button>
