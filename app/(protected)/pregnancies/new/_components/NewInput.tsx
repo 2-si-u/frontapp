@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ChangeEvent } from "react";
 import Image from "next/image";
 import CalendarPopup from "@/components/common/CalendarPopup";
-import { Calendar, Camera, Info, Minus, Plus, X } from "lucide-react";
+import { Calendar, Info, Minus, Plus, X } from "lucide-react";
 import type { FetusGender } from "@/types/pregnancy/pregnancy.type";
 
 // NewContainer, NewSummary도 함께 쓰는 타입과 상수입니다.
@@ -14,7 +13,6 @@ export interface BabyForm {
     id: number;
     name: string;
     gender: GenderIndex;
-    photo?: string;
 }
 
 export const GENDERS = ["남아", "여아", "아직 몰라요"] as const;
@@ -92,12 +90,6 @@ export default function NewInput({
     };
 
     const toggleCal = () => setCalOpen((prev) => !prev);
-
-    const handlePhoto = (id: number, e: ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) onUpdateBaby(id, { photo: URL.createObjectURL(file) });
-        e.target.value = "";
-    };
 
     return (
         <section className="rounded-[28px] border border-line bg-surface px-10.75 pt-11 pb-10.75 shadow-[0_4px_24px_rgb(20_30_50/0.04)]">
@@ -189,36 +181,15 @@ export default function NewInput({
                 {babies.map((baby, i) => (
                     <div key={baby.id} className="rounded-[20px] border border-line bg-surface-alt p-5">
                         <div className="flex items-center gap-4">
-                            <label title="초음파 사진 등록" className="relative size-16 shrink-0 cursor-pointer">
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={(e) => handlePhoto(baby.id, e)}
-                                    className="hidden"
-                                />
-                                <Image
-                                    src={baby.photo ?? "/assets/images/image/my/baby-image.png"}
-                                    alt=""
-                                    width={64}
-                                    height={64}
-                                    unoptimized={!!baby.photo}
-                                    className="size-16 rounded-full object-cover"
-                                />
-                                <span className="absolute -right-1.25 -bottom-1.25 flex size-6.5 items-center justify-center rounded-full border-[2.5px] border-surface bg-primary text-primary-foreground shadow-[0_2px_6px_rgb(0_0_0/0.12)]">
-                                    <Camera size={12} aria-hidden="true" />
-                                </span>
-                            </label>
+                            <Image
+                                src="/assets/images/image/my/baby-image.png"
+                                alt=""
+                                width={64}
+                                height={64}
+                                className="size-16 shrink-0 rounded-full object-cover"
+                            />
                             <div className="flex-1">
                                 <div className="text-base font-bold">{`${ORDINALS[i] ?? `${i + 1}번째`} 태아`}</div>
-                                <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1 text-[12.5px] text-mute hover:text-brand-text hover:underline">
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        onChange={(e) => handlePhoto(baby.id, e)}
-                                        className="hidden"
-                                    />
-                                    {baby.photo ? "사진 변경" : "초음파 사진 등록"}
-                                </label>
                             </div>
                             {i > 0 && (
                                 <button
