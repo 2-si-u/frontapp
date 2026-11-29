@@ -13,6 +13,8 @@ export interface LoginRequestDTO {
 export interface SocialJoinRequestDTO {
   pending_token: string;
   user_name: string;
+  // 생년월일 (YYYY-MM-DD)
+  user_birth: string;
   user_nickname: string;
   user_phone: string;
   // 필수 약관 동의 (둘 다 true여야 가입 가능)

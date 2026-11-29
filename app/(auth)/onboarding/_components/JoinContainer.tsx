@@ -33,6 +33,7 @@ export default function JoinContainer() {
             userProviderId: userProviderId,
             userPhone: "",
             userName: "",
+            userBirth: "",
             userNickname: "",
             agreeTerms: false,
             agreeHealthData: false,
@@ -69,6 +70,8 @@ export default function JoinContainer() {
         const payload: SocialJoinRequestDTO = {
             pending_token: pendingToken,
             user_name: joinDto.userName,
+            // 화면 입력 형식(YYYY.MM.DD)을 서버 형식(YYYY-MM-DD)으로 변환
+            user_birth: joinDto.userBirth.replace(/\./g, "-"),
             user_nickname: joinDto.userNickname,
             user_phone: joinDto.userPhone,
             // 필수 약관 동의 여부 (동의 일시/버전은 백엔드가 기록)
@@ -80,7 +83,7 @@ export default function JoinContainer() {
 
     return (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-auto bg-[#f1f1f1] p-6">
-            <section className="flex w-183.25 max-w-full flex-col items-center rounded-[40px] bg-white px-22 pt-14 pb-12">
+            <section className="flex w-154 max-w-full flex-col items-center rounded-[40px] bg-white px-19.25 pt-14 pb-12">
                 {/* 로고 */}
                 <div className="flex h-12.5 items-center gap-2.5" aria-label="NESTEP">
                     <Image

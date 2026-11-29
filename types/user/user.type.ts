@@ -22,6 +22,8 @@ export interface JoinAdditionalRequestDTO {
   userEmail: string;
   userPhone: string;
   userName: string;
+  // 생년월일 (입력 형식: YYYY.MM.DD)
+  userBirth: string;
   userNickname: string;
   userType: string;
   userProvider: string;
