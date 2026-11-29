@@ -32,7 +32,7 @@ export default function UserFooter() {
             <div className="mx-auto flex w-330 min-w-330 justify-between gap-16 py-12">
                 <div>
                     <Link href="/" aria-label="NESTEP 홈" className="inline-flex items-center gap-1.5 rounded-sm text-2xl font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-                        <Image src="/icons/nestep_main_icon.png" alt="" width={146} height={141} sizes="28px" className="h-auto w-7 object-contain" />
+                        <Image src="/assets/images/icons/nestep_main_icon.png" alt="" width={146} height={141} sizes="28px" className="h-auto w-7 object-contain" />
                         <span>NESTEP</span>
                     </Link>
                     <p className="mt-5 text-sm leading-6 text-slate-500">

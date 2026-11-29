@@ -11,7 +11,7 @@ export default function Page() {
             <section className="flex h-203 w-183.25 max-w-full flex-col items-center rounded-[40px] bg-white pt-17.25 pr-21.75 pl-22.5">
                 <div className="flex h-12.5 items-center gap-2.5" aria-label="NESTEP">
                     <Image
-                        src="/icons/nestep_main_icon.png"
+                        src="/assets/images/icons/nestep_main_icon.png"
                         alt=""
                         width={146}
                         height={141}

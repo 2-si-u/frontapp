@@ -14,7 +14,7 @@ export default function UserHeader() {
                     className="inline-flex w-fit items-center gap-2 rounded-sm text-[26px] leading-8.5 font-semibold text-primary no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
                     aria-label="NESTEP 홈">
                     <Image
-                        src="/icons/nestep_main_icon.png"
+                        src="/assets/images/icons/nestep_main_icon.png"
                         alt=""
                         width={146}
                         height={141}

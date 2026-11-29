@@ -87,7 +87,7 @@ export default function JoinContainer() {
                 {/* 로고 */}
                 <div className="flex h-12.5 items-center gap-2.5" aria-label="NESTEP">
                     <Image
-                        src="/icons/nestep_main_icon.png"
+                        src="/assets/images/icons/nestep_main_icon.png"
                         alt=""
                         width={146}
                         height={141}
