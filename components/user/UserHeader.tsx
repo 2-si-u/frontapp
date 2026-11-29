@@ -5,6 +5,9 @@ import Link from "next/link";
 import UserAccountMenu from "./UserAccountMenu";
 import { user_header_navigation } from "@/types/navigation/navigation.type";
 
+const navLinkClass =
+    "inline-flex min-h-11 items-center rounded-sm text-base leading-6 font-medium whitespace-nowrap text-nav no-underline hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+
 export default function UserHeader() {
     return (
         <header className="sticky top-0 z-50 min-w-330 bg-white shadow-[0_4px_18px_rgb(0_0_0/0.08)] font-pretendard">
@@ -27,9 +30,7 @@ export default function UserHeader() {
                     <ul className="m-0 flex w-max list-none items-center gap-10 p-0">
                         {user_header_navigation.map(({ id, label, href }) => (
                             <li key={id}>
-                                <Link
-                                    href={href}
-                                    className="inline-flex min-h-11 items-center rounded-sm text-base leading-6 font-medium whitespace-nowrap text-nav no-underline hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+                                <Link href={href} className={navLinkClass}>
                                     {label}
                                 </Link>
                             </li>

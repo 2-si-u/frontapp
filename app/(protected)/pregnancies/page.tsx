@@ -1,6 +1,5 @@
 import Link from "next/link";
 import PregnancyFooter from "@/components/pregnancy/PregnancyFooter";
-import NoInfoPregnancyHeader from "@/components/pregnancy/NoInfoPregnancyHeader";
 import ExistingPregnancyRedirect from "@/components/pregnancy/ExistingPregnancyRedirect";
 
 export default function PregnanciesPage() {
@@ -8,7 +7,6 @@ export default function PregnanciesPage() {
     return (
         <>
             <ExistingPregnancyRedirect />
-            <NoInfoPregnancyHeader />
             <h1>임신 관리</h1>
             <Link href="/pregnancies/new" className="bg-blue-200">임신 등록</Link>
             <PregnancyFooter />

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { CalendarDays, FileText, Heart, House } from "lucide-react";
 
-// NoInfoPregnancyHeader와 버튼 크기(높이 52px, 좌우 패딩, 아이콘, 간격)를 동일하게 유지합니다.
 const pillBase =
     "inline-flex h-13 items-center gap-1.5 rounded-full px-5.5 text-base leading-6 font-medium whitespace-nowrap no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
 

@@ -6,7 +6,7 @@ const footerNavigation = [
     {
         title: "산모/보호자",
         links: [
-            { label: "임신 관리", href: "/pregnancies" },
+            { label: "임신 관리", href: "/pregnancies/new" },
             { label: "마이페이지", href: "/my" },
         ],
     },

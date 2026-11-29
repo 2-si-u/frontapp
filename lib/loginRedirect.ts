@@ -1,8 +1,6 @@
 // 소셜 로그인은 백엔드를 거쳐 항상 "/"로 돌아오므로, 원래 가려던 경로를 쿠키에 잠시 보관합니다.
 export const LOGIN_REDIRECT_COOKIE = "login_redirect";
 export const LOGIN_REDIRECT_MAX_AGE = 60 * 10;
-// ?redirect= 가 없을 때 로그인 후 이동할 기본 경로입니다.
-export const DEFAULT_LOGIN_REDIRECT_PATH = "/pregnancies";
 
 // 같은 사이트 안의 경로만 허용합니다. "//evil.com", "/\evil.com" 같은 외부 주소는 null 입니다.
 export const getSafeRedirectPath = (value: string | null | undefined): string | null => {
