@@ -8,6 +8,7 @@ import { CalendarDays, ChevronRight } from "lucide-react";
 import { getPregnancyHomeApi, PregnancyHomeError } from "@/api/pregnancies/pregnancy-home.api";
 import useAuthStore from "@/stores/useAuthStore";
 import type { PregnancyHomeDTO } from "@/types/pregnancy/pregnancy-home.type";
+import HomeEndRequest from "./HomeEndRequest";
 import { CareTeamPreview, WeeklyPreview } from "./HomePreview";
 
 const actionClass = "inline-flex h-12.5 items-center justify-center rounded-full px-6 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
@@ -100,6 +101,7 @@ function HomeContent({ data }: { data: PregnancyHomeDTO }) {
                         </div>
                     )}
                 </section>
+                {data.pregnancy_status === "PREBIRTH" && <HomeEndRequest pregnancyId={data.pregnancy_id} fetuses={data.fetuses} initialRequests={data.end_requests ?? []} />}
             </div>
             <WeeklyPreview />
         </div>
