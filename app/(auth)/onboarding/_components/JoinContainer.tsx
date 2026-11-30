@@ -9,8 +9,9 @@ import { useMutation } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormProvider, useForm } from "react-hook-form";
-import JoinAdditional from "./JoinAdditional";
+import { type FieldErrors, FormProvider, useForm } from "react-hook-form";
+import { useState } from "react";
+import JoinAdditional, { type NicknameStatus } from "./JoinAdditional";
 import JoinAgreement from "./JoinAgreement";
 
 // 회원가입 컨테이너: 폼 상태/제출을 관리하고 추가정보 입력란과 약관 동의란을 합친다
@@ -18,6 +19,8 @@ export default function JoinContainer() {
 
     const searchParams = useSearchParams()
     const router = useRouter()
+    // 닉네임 중복 확인 결과 (확인을 통과해야 가입 가능)
+    const [nicknameStatus, setNicknameStatus] = useState<NicknameStatus>("idle")
 
     const userEmail = searchParams.get("user_email") || "";
     const userProvider = searchParams.get("user_provider") || "";
@@ -25,8 +28,10 @@ export default function JoinContainer() {
     // 백엔드 콜백이 발급한 임시 키 (10분 유효, 1회 사용)
     const pendingToken = searchParams.get("pending_token") || "";
 
+    // 버튼을 누르기 전에는 오류를 보여주지 않고, 누른 뒤에는 입력할 때마다 다시 검사한다
     const methods = useForm<JoinAdditionalRequestDTO>({
-        mode: "onChange",
+        mode: "onSubmit",
+        reValidateMode: "onChange",
         defaultValues: {
             userEmail: userEmail,
             userProvider: userProvider,
@@ -41,12 +46,14 @@ export default function JoinContainer() {
     })
 
     const {
-        handleSubmit, watch,
+        handleSubmit, setError,
         formState: { isSubmitting }
     } = methods
 
-    // 필수 약관을 모두 체크했을 때만 가입 가능
-    const allAgreed = watch("agreeTerms") && watch("agreeHealthData")
+    // 닉네임 중복 확인을 하지 않았으면 닉네임 입력란 아래에 안내를 띄운다
+    const flagNicknameUnchecked = () => {
+        setError("userNickname", { type: "unchecked" })
+    }
 
     const joinMutation = useMutation({
         mutationFn: joinAdditionalApi,
@@ -63,6 +70,10 @@ export default function JoinContainer() {
 
     const onSubmit = async (joinDto: JoinAdditionalRequestDTO) => {
         if (!pendingToken || !joinDto.agreeTerms || !joinDto.agreeHealthData) return
+        if (nicknameStatus !== "available") {
+            flagNicknameUnchecked()
+            return
+        }
 
         // 백엔드 SocialJoinRequestDTO 형식(snake_case)으로 변환
         // 이메일과 제공자는 보내지 않는다 (백엔드가 pending_token으로 찾음)
@@ -79,6 +90,11 @@ export default function JoinContainer() {
             agree_health_data: joinDto.agreeHealthData,
         }
         joinMutation.mutate(payload)
+    }
+
+    // 필수값이 비어 있어도 닉네임 형식 오류가 없다면 중복 확인 여부를 함께 안내한다
+    const onInvalid = (errors: FieldErrors<JoinAdditionalRequestDTO>) => {
+        if (!errors.userNickname && nicknameStatus !== "available") flagNicknameUnchecked()
     }
 
     return (
@@ -114,10 +130,13 @@ export default function JoinContainer() {
 
                 <FormProvider {...methods}>
                     <form
-                        onSubmit={handleSubmit(onSubmit)}
+                        onSubmit={handleSubmit(onSubmit, onInvalid)}
                         className="mt-11 flex w-full flex-col gap-9"
                     >
-                        <JoinAdditional />
+                        <JoinAdditional
+                            nicknameStatus={nicknameStatus}
+                            onNicknameStatusChange={setNicknameStatus}
+                        />
                         <JoinAgreement />
 
                         <div className="flex flex-col gap-3">
@@ -132,7 +151,7 @@ export default function JoinContainer() {
 
                             <button
                                 type="submit"
-                                disabled={isSubmitting || !pendingToken || !allAgreed}
+                                disabled={isSubmitting}
                                 className="h-16 w-full cursor-pointer rounded-full bg-primary text-[22px] font-bold tracking-[-0.4px] text-white shadow-[0_8px_20px_rgba(0,203,168,0.25)] hover:brightness-95 disabled:cursor-not-allowed disabled:bg-[#cfd3d6] disabled:shadow-none"
                             >{isSubmitting ? "제출 중" : "NESTEP 시작하기"}</button>
                         </div>

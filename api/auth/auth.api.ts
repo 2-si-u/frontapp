@@ -1,4 +1,4 @@
-import type { LoginRequestDTO } from "@/types/auth/auth.type";
+import type { LoginRequestDTO, NicknameCheckResponseDTO } from "@/types/auth/auth.type";
 import type { ApiResponseDTO } from "@/types/common/common.type";
 import type { UserDTO } from "@/types/user/user.type";
 
@@ -27,6 +27,22 @@ export const loginApi = async (
   const datas: ApiResponseDTO = await response.json();
   return datas;
 };
+
+export const checkDuplicationNicknameApi = async (
+  user_nickname: string
+): Promise<boolean> => {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_BACKEND_URL}/users/check-nickname?user_nickname=${encodeURIComponent(user_nickname)}`,
+    {credentials: "include", cache: "no-store"}
+  );
+
+  if (!response.ok) throw new Error("닉네임 중복 확인에 실패했습니다.");
+  const result: ApiResponseDTO<boolean> = await response.json();
+  if (!result.success || result.data === null) throw new Error("닉네임 중복 확인에 실패했습니다.");
+  return result.data;
+};
+
+
 
 // HttpOnly 쿠키는 브라우저가 전송하고, 서버가 검증한 사용자 정보로 상태를 복원합니다.
 export const getCurrentUserApi = async (signal?: AbortSignal): Promise<UserDTO | null> => {
