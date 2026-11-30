@@ -33,6 +33,16 @@ export interface HospitalList {
   total_count: number;
 }
 
+// 의료진 소속 기관에는 야간 운영·분만 가능 여부를 임의로 부여하지 않습니다.
+export type NestepHospitalVO = Omit<HospitalVO, "hospital_phone" | "hospital_night_service"> & {
+  hospital_phone: string | null;
+};
+export type MapHospitalInfo = Omit<HospitalVO, "hospital_phone" | "hospital_night_service"> & {
+  hospital_phone: string | null;
+  hospital_night_service: boolean | null;
+};
+export type FacilityFilter = "all" | "delivery" | "nestep";
+
 // 지도 SDK에 전달할 좌표입니다. 백엔드 VO와 화면용 좌표를 구분합니다.
 export interface MapPosition {
   latitude: number;
@@ -52,5 +62,7 @@ export interface MapFacility extends MapPosition {
   key: string;
   name: string;
   address: string;
-  hospital: HospitalVO;
+  hospital: MapHospitalInfo;
+  isDeliveryHospital: boolean;
+  hasNestepDoctor: boolean;
 }

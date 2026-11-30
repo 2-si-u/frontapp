@@ -1,5 +1,6 @@
 import { ExternalLink, MapPin, Phone } from "lucide-react";
 import type { MapFacility } from "@/types/facilities/facilities.type";
+import { facilityCategoryLabel } from "@/lib/facilities";
 
 export default function FacilityDetails({
   facility,
@@ -34,6 +35,7 @@ export default function FacilityDetails({
           <span className="mb-3 inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm font-semibold text-[#007D68]">
             {hospital.hospital_type}
           </span>
+          <span className="mb-3 ml-2 inline-block rounded-lg bg-[#EEF2FF] px-3 py-1 text-sm font-semibold text-[#526CA3]">{facilityCategoryLabel(facility)}</span>
           <h2 className="text-2xl font-bold text-[#24362F]">
             {hospital.hospital_name}
           </h2>
@@ -67,9 +69,12 @@ export default function FacilityDetails({
           <dl className="mt-3 grid grid-cols-[6.25rem_1fr] gap-y-2 text-sm">
             <dt className="text-[#7B8B85]">종별</dt>
             <dd>{hospital.hospital_type}</dd>
+            <dt className="text-[#7B8B85]">분만 가능</dt>
+            <dd>{facility.isDeliveryHospital ? "분만 가능 기관 목록에 등록" : "미확인 · 기관에 문의해 주세요"}</dd>
+            {facility.hasNestepDoctor && <><dt className="text-[#7B8B85]">NESTEP</dt><dd>자격 승인된 서비스 이용 의료진 소속</dd></>}
             <dt className="text-[#7B8B85]">야간 운영</dt>
             <dd>
-              {hospital.hospital_night_service
+              {hospital.hospital_night_service === null ? "미확인" : hospital.hospital_night_service
                 ? "야간 운영"
                 : "야간 운영 표시 없음"}
             </dd>

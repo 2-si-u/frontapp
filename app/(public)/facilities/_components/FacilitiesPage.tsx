@@ -6,17 +6,19 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   getHospitals,
+  getNestepHospitals,
   isHospitalApiConfigured,
 } from "@/api/facilities/facilities.api";
 import {
   GANGNAM_STATION,
   getDevicePosition,
   getVisibleFacilities,
-  toMapFacility,
+  mergeMapFacilities,
 } from "@/lib/facilities";
 import type {
   MapBounds,
   MapPosition,
+  FacilityFilter,
 } from "@/types/facilities/facilities.type";
 import KakaoHospitalMap from "./KakaoHospitalMap";
 import FacilityDetails from "./FacilityDetails";
@@ -25,6 +27,7 @@ export default function FacilitiesPage() {
   const [center, setCenter] = useState<MapPosition>(GANGNAM_STATION);
   const [bounds, setBounds] = useState<MapBounds | null>(null);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [filter, setFilter] = useState<FacilityFilter>("all");
   const [locationState, setLocationState] = useState<
     "pending" | "device" | "fallback"
   >("pending");
@@ -75,18 +78,23 @@ export default function FacilitiesPage() {
     staleTime: 5 * 60 * 1000,
     retry: false,
   });
-  const facilities = useMemo(
-    () =>
-      bounds ? getVisibleFacilities(hospitals.data?.items ?? [], bounds) : [],
-    [hospitals.data, bounds],
-  );
+  const nestepHospitals = useQuery({
+    queryKey: ["facilities", "nestep-hospitals"],
+    queryFn: ({ signal }) => getNestepHospitals(signal),
+    enabled: hospitalApiConfigured,
+    staleTime: 0, gcTime: 0, retry: false,
+  });
   // 핀 표시는 지도 범위로 제한하되, 선택한 기관의 정보는 전체 조회 목록에서 유지합니다.
   const allFacilities = useMemo(
-    () => (hospitals.data?.items ?? []).map(toMapFacility),
-    [hospitals.data],
+    () => mergeMapFacilities(hospitals.data?.items ?? [], nestepHospitals.isError ? [] : nestepHospitals.data ?? []),
+    [hospitals.data, nestepHospitals.data, nestepHospitals.isError],
   );
+  const filteredFacilities = useMemo(() => allFacilities.filter((facility) =>
+    filter === "all" || (filter === "delivery" ? facility.isDeliveryHospital : facility.hasNestepDoctor)),
+  [allFacilities, filter]);
+  const facilities = useMemo(() => bounds ? getVisibleFacilities(filteredFacilities, bounds) : [], [filteredFacilities, bounds]);
   const selected =
-    allFacilities.find((facility) => facility.key === selectedKey) ?? null;
+    filteredFacilities.find((facility) => facility.key === selectedKey) ?? null;
 
   async function locate() {
     setLocationState("pending");
@@ -124,11 +132,13 @@ export default function FacilitiesPage() {
           방문 전 기관에 진료 시간과 분만 가능 여부를 확인해 주세요.
         </p>
       </div>
-      <div className="mb-4 flex items-center justify-between text-sm">
-        <span className="flex items-center gap-2">
-          <MapPin size={19} className="text-primary" aria-hidden="true" />
-          분만 가능 의료기관
-        </span>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4 text-sm">
+        <div className="flex items-center gap-2" role="group" aria-label="의료기관 표시 필터">
+          {([{ key: "all", label: "전체" }, { key: "delivery", label: "분만 가능" }, { key: "nestep", label: "NESTEP 의료진 소속" }] as const).map(({ key, label }) => (
+            <button key={key} type="button" aria-pressed={filter === key} onClick={() => { setFilter(key); setSelectedKey(null); }}
+              className={`rounded-full border px-4 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${filter === key ? "border-primary bg-primary text-white" : "border-[#DFE9E7] bg-white text-[#687C76] hover:bg-[#F5F9F7]"}`}>{label}</button>
+          ))}
+        </div>
         <p className="text-xs text-[#7C8B84]" role="status">
           {locationState === "pending"
             ? "현재 위치 확인 중 · 강남역 기준으로 표시합니다"
@@ -136,6 +146,11 @@ export default function FacilitiesPage() {
               ? "현재 위치를 확인하지 못해 강남역 기준으로 표시합니다"
               : "현재 위치를 확인했습니다"}
         </p>
+      </div>
+      <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#687C76]" aria-label="지도 핀 범례">
+        {[{ label: "분만 가능", color: "#00CBA8" }, { label: "NESTEP 의료진 소속", color: "#3C79C8" }, { label: "두 조건 모두", color: "#907EFF" }].map(({ label, color }) => (
+          <span key={label} className="inline-flex items-center gap-1.5"><MapPin size={15} style={{ color }} aria-hidden="true" />{label}</span>
+        ))}
       </div>
       <KakaoHospitalMap
         center={center}
@@ -159,9 +174,12 @@ export default function FacilitiesPage() {
                   : "의료기관 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."}
               </p>
             )}
+            {nestepHospitals.isPending && <p>NESTEP 의료진 소속 병원을 불러오고 있습니다.</p>}
+            {nestepHospitals.isError && <p role="alert">NESTEP 의료진 소속 병원을 불러오지 못했습니다. 다른 의료기관 정보는 계속 확인할 수 있습니다.</p>}
           </>
         )}
       </div>
+      <p className="mt-3 text-xs leading-5 text-[#7C8B84]">NESTEP 표시는 자격 승인이 완료된 서비스 이용 의료진이 소속된 기관입니다. 산전진료·분만 가능 여부는 방문 전 확인해 주세요.</p>
       <div className="mt-6">
         <FacilityDetails facility={selected} />
       </div>
