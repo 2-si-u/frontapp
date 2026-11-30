@@ -7,12 +7,6 @@ import { createPregnancyApi } from "@/api/pregnancies/pregnancy.api";
 import NewInput, { GENDER_VALUES, MAX_BABIES, type BabyForm } from "./NewInput";
 import NewSummary from "./NewSummary";
 
-const getToday = () => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d;
-};
-
 // 임신 등록 화면의 상태와 등록 요청을 맡고, 입력란(NewInput)과 등록 요약(NewSummary)을 합칩니다.
 export default function NewContainer() {
     const [weeks, setWeeks] = useState("");
@@ -36,8 +30,17 @@ export default function NewContainer() {
         }
         // 주수는 선택 입력입니다. 비워 두면 서버에는 null로 보내고 마지막 생리 시작일 기준으로 계산합니다.
         const weekCount = weeks ? Number(weeks) : null;
-        if (weekCount !== null && (weekCount < 1 || weekCount > 42)) {
-            setSubmitError("임신 주수는 1~42주 사이로 입력해 주세요.");
+        const dayCount = days ? Number(days) : 0;
+        if (weekCount !== null && (weekCount < 0 || weekCount > 42)) {
+            setSubmitError("임신 주수는 0~42주 사이로 입력해 주세요.");
+            return;
+        }
+        if (dayCount > 6) {
+            setSubmitError("일수는 0~6일 사이로 입력해 주세요.");
+            return;
+        }
+        if (weekCount === null && days) {
+            setSubmitError("일수를 입력할 때는 주수도 입력해 주세요.");
             return;
         }
         if (babies.some((b) => !b.name.trim())) {
@@ -49,7 +52,9 @@ export default function NewContainer() {
         setSubmitError("");
         try {
             const result = await createPregnancyApi({
+                // 주 입력란의 값은 pregnancy_gestational_weeks, 일 입력란의 값은 pregnancy_gestational_days에 저장됩니다.
                 pregnancy_gestational_weeks: weekCount,
+                pregnancy_gestational_days: weekCount === null ? null : dayCount,
                 // 마지막 생리 시작일이 임신 주수 기준일(pregnancy_gestational_reference)입니다.
                 pregnancy_gestational_reference: lmp.toISOString(),
                 pregnancy_due_date: null,
@@ -72,12 +77,9 @@ export default function NewContainer() {
         }
     };
 
-    // ── 마지막 생리 시작일 선택 시 임신 주수 자동 계산
+    // ── 마지막 생리 시작일 선택 (주·일 입력란은 채우지 않습니다. 비워 두면 서버가 이 날짜로 자동 계산합니다)
     const pickLmp = (d: Date) => {
-        const diff = Math.floor((getToday().getTime() - d.getTime()) / 86400000);
         setLmp(d);
-        setWeeks(String(Math.floor(diff / 7)));
-        setDays(String(diff % 7));
     };
 
     // ── 태아 목록

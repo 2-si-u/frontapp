@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import Image from "next/image";
 import CalendarPopup from "@/components/common/CalendarPopup";
 import { Calendar, Info, Minus, Plus, X } from "lucide-react";
@@ -49,6 +50,8 @@ interface NewInputProps {
     onAddBaby: () => void;
     onRemoveBaby: (id: number) => void;
     onChangeHistory: (index: number, delta: number) => void;
+    // 수정 화면처럼 STEP 3 아래에 추가 영역이 필요할 때 사용합니다.
+    children?: ReactNode;
 }
 
 // 정보 입력란 (STEP 1 임신 정보 / STEP 2 태아 정보 / STEP 3 이전 임신·출산 이력)
@@ -65,6 +68,7 @@ export default function NewInput({
     onAddBaby,
     onRemoveBaby,
     onChangeHistory,
+    children,
 }: NewInputProps) {
     const [calOpen, setCalOpen] = useState(false);
 
@@ -295,6 +299,7 @@ export default function NewInput({
                     </div>
                 ))}
             </div>
+            {children}
         </section>
     );
 }
