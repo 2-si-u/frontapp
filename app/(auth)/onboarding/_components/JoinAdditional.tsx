@@ -1,5 +1,6 @@
 "use client"
 
+import { checkDuplicationNicknameApi } from "@/api/auth/auth.api";
 import { JoinAdditionalRequestDTO } from "@/types/user/user.type";
 import { useEffect, useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
@@ -32,19 +33,26 @@ const isValidBirth = (value: string) => {
     return exists && y >= 1900 && date <= new Date()
 }
 
+// 닉네임 중복 확인 상태 (JoinContainer가 가입 버튼 활성화 여부를 판단할 때도 사용)
+export type NicknameStatus = "idle" | "checking" | "available" | "duplicated" | "error"
+
+interface JoinAdditionalProps {
+    nicknameStatus: NicknameStatus
+    onNicknameStatusChange: (status: NicknameStatus) => void
+}
+
 // 추가정보 입력란 (폼 상태는 JoinContainer의 FormProvider에서 공유)
-export default function JoinAdditional() {
+export default function JoinAdditional({ nicknameStatus, onNicknameStatusChange }: JoinAdditionalProps) {
 
     const {
         register,
         trigger,
-        getFieldState,
+        getValues,
         setValue,
         watch,
         formState: { errors }
     } = useFormContext<JoinAdditionalRequestDTO>()
 
-    const [nicknameChecked, setNicknameChecked] = useState(false)
     const [calOpen, setCalOpen] = useState(false)
     const birthWrapRef = useRef<HTMLDivElement>(null)
 
@@ -71,10 +79,25 @@ export default function JoinAdditional() {
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     const nicknameRegex = /^[가-힣a-zA-Z0-9]{2,10}$/;
 
-    // 닉네임 형식 확인 (중복 확인 전용 API가 없어 형식만 검사하고, 중복은 가입 시 서버가 검사한다)
+    // 닉네임 형식을 먼저 검사한 뒤 서버에 중복 여부를 묻는다
     const onCheckNickname = async () => {
         const valid = await trigger("userNickname")
-        setNicknameChecked(valid && !getFieldState("userNickname").invalid)
+        if (!valid) {
+            onNicknameStatusChange("idle")
+            return
+        }
+
+        const nickname = getValues("userNickname")
+        onNicknameStatusChange("checking")
+        try {
+            const available = await checkDuplicationNicknameApi(nickname)
+            // 확인하는 동안 닉네임이 바뀌었으면 이전 결과는 버린다
+            if (getValues("userNickname") !== nickname) return
+            onNicknameStatusChange(available ? "available" : "duplicated")
+        } catch {
+            if (getValues("userNickname") !== nickname) return
+            onNicknameStatusChange("error")
+        }
     }
 
     return (
@@ -128,7 +151,7 @@ export default function JoinAdditional() {
                     })}
                 />
                 {errors?.userName?.type === "required" && (
-                    <p className={errorClass}>이름을 입력하세요.</p>
+                    <p className={errorClass}>이름을 입력해주세요.</p>
                 )}
             </div>
 
@@ -168,7 +191,7 @@ export default function JoinAdditional() {
                     )}
                 </div>
                 {errors?.userBirth?.type === "required" ? (
-                    <p className={errorClass}>생년월일을 입력하세요.</p>
+                    <p className={errorClass}>생년월일을 입력해주세요.</p>
                 ) : errors?.userBirth ? (
                     <p className={errorClass}>올바른 생년월일을 입력해 주세요.</p>
                 ) : (
@@ -188,27 +211,35 @@ export default function JoinAdditional() {
                         {...register("userNickname", {
                             required: true,
                             pattern: nicknameRegex,
-                            onChange: () => setNicknameChecked(false),
+                            // 닉네임을 바꾸면 이전 중복 확인 결과는 무효가 된다
+                            onChange: () => onNicknameStatusChange("idle"),
                         })}
                     />
                     <button
                         type="button"
                         onClick={onCheckNickname}
-                        className="h-15 shrink-0 cursor-pointer rounded-xl border border-primary bg-white px-6 text-[17px] font-bold tracking-[-0.3px] text-primary hover:bg-primary/5"
+                        disabled={nicknameStatus === "checking"}
+                        className="h-15 shrink-0 cursor-pointer rounded-xl border border-primary bg-white px-6 text-[17px] font-bold tracking-[-0.3px] text-primary hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        중복 확인
+                        {nicknameStatus === "checking" ? "확인 중" : "중복 확인"}
                     </button>
                 </div>
                 {errors?.userNickname ? (
                     <p className={errorClass}>
                         {errors.userNickname.type === "required"
-                            ? "닉네임을 입력하세요."
-                            : "2~10자의 한글, 영문, 숫자만 사용할 수 있어요."}
+                            ? "닉네임을 입력해주세요."
+                            : errors.userNickname.type === "unchecked"
+                                ? "닉네임 중복 확인을 해주세요."
+                                : "2~10자의 한글, 영문, 숫자만 사용할 수 있어요."}
                     </p>
-                ) : nicknameChecked ? (
+                ) : nicknameStatus === "available" ? (
                     <p className="mt-2 text-[14px] tracking-[-0.3px] text-primary">
-                        사용할 수 있는 형식이에요. 중복 여부는 가입 시 확인돼요.
+                        사용 가능한 닉네임입니다.
                     </p>
+                ) : nicknameStatus === "duplicated" ? (
+                    <p className={errorClass}>이미 사용 중인 닉네임입니다.</p>
+                ) : nicknameStatus === "error" ? (
+                    <p className={errorClass}>중복 확인에 실패했어요. 잠시 후 다시 시도해 주세요.</p>
                 ) : (
                     <p className={hintClass}>2~10자의 한글, 영문, 숫자만 사용할 수 있어요.</p>
                 )}
@@ -230,7 +261,7 @@ export default function JoinAdditional() {
                     })}
                 />
                 {errors?.userPhone?.type === "required" ? (
-                    <p className={errorClass}>휴대폰 번호를 입력하세요.</p>
+                    <p className={errorClass}>휴대폰 번호를 입력해주세요.</p>
                 ) : (
                     <p className={hintClass}>숫자만 입력해 주세요.</p>
                 )}
