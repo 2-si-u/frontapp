@@ -1,4 +1,4 @@
-import type { FetusVO } from "./pregnancy.type";
+import type { FetusVO, PregnancyEndRequestVO } from "./pregnancy.type";
 
 export interface PregnancyHomeSchedule {
     id: number;
@@ -17,6 +17,8 @@ export interface PregnancyHomeDTO {
     gestational_days: number;
     due_date: string;
     fetuses: FetusVO[];
+    // 검토중(CONSIDERING)인 임신 종료 신청. 새로고침 후에도 신청 상태와 취소에 쓰입니다.
+    end_requests: PregnancyEndRequestVO[];
     counts: {
         symptom_records: number;
         prenatal_records: number;
