@@ -21,3 +21,7 @@ export interface SocialJoinRequestDTO {
   agree_terms: boolean;
   agree_health_data: boolean;
 }
+
+export interface NicknameCheckResponseDTO {
+  available: boolean;
+}
