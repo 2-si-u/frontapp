@@ -2,6 +2,7 @@ import type {
   HospitalVO,
   MapBounds,
   MapFacility,
+  NestepHospitalVO,
 } from "@/types/facilities/facilities.type";
 
 // 현재 위치를 확인하지 못했을 때 사용할 기본 중심 좌표입니다.
@@ -18,23 +19,51 @@ export function toMapFacility(hospital: HospitalVO): MapFacility {
     longitude: hospital.hospital_longitude,
     // 상세 화면에서 종별·전화번호·야간 여부를 읽을 수 있게 원본 VO를 보관합니다.
     hospital,
+    isDeliveryHospital: true,
+    hasNestepDoctor: false,
   };
+}
+
+// 두 API 모두 통합 hospitals PK를 사용합니다. 이름·주소로 기관을 추정하지 않습니다.
+export function mergeMapFacilities(delivery: HospitalVO[], nestep: NestepHospitalVO[]): MapFacility[] {
+  const byId = new Map<number, MapFacility>(delivery.map((h) => [h.id, toMapFacility(h)]));
+  for (const hospital of nestep) {
+    const existing = byId.get(hospital.id);
+    if (existing) {
+      existing.hasNestepDoctor = true;
+      continue;
+    }
+    byId.set(hospital.id, {
+      key: `hospital:${hospital.id}`, name: hospital.hospital_name, address: hospital.hospital_address,
+      latitude: hospital.hospital_latitude, longitude: hospital.hospital_longitude,
+      hospital: { ...hospital, hospital_night_service: hospital.hospital_night_service ?? null },
+      isDeliveryHospital: hospital.from_delivery_list, hasNestepDoctor: true,
+    });
+  }
+  return [...byId.values()];
+}
+
+export function facilityCategoryLabel(facility: MapFacility) {
+  if (facility.isDeliveryHospital && facility.hasNestepDoctor) return "분만 가능 · NESTEP";
+  return facility.hasNestepDoctor ? "NESTEP 의료진 소속" : "분만 가능";
+}
+
+export function facilityPinColor(facility: MapFacility) {
+  if (facility.isDeliveryHospital && facility.hasNestepDoctor) return "#907EFF";
+  return facility.hasNestepDoctor ? "#3C79C8" : "#00CBA8";
 }
 
 // 지도 이동 때마다 새 API를 추정해 호출하지 않고, 받은 목록에서 현재 영역의 기관을 찾습니다.
 export function getVisibleFacilities(
-  hospitals: HospitalVO[],
+  facilities: MapFacility[],
   bounds: MapBounds,
 ): MapFacility[] {
-  return hospitals
+  return facilities
     .filter(
-      (hospital) =>
-        hospital.hospital_latitude >= bounds.south &&
-        hospital.hospital_latitude <= bounds.north &&
-        hospital.hospital_longitude >= bounds.west &&
-        hospital.hospital_longitude <= bounds.east,
-    )
-    .map(toMapFacility);
+      (facility) =>
+        facility.latitude >= bounds.south && facility.latitude <= bounds.north &&
+        facility.longitude >= bounds.west && facility.longitude <= bounds.east,
+    );
 }
 
 // 브라우저의 콜백 방식 위치 API를 await로 사용할 수 있도록 Promise로 감쌉니다.
