@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { ORDINALS, type BabyForm } from "./NewInput";
+import { getLmpGestation, ORDINALS, type BabyForm } from "./NewInput";
 
 interface NewSummaryProps {
     weeks: string;
     days: string;
+    // 주수를 입력하지 않았다면 마지막 생리 시작일로 현재 임신 주수를 계산해 보여줍니다.
+    lmp: Date | null;
     babies: BabyForm[];
     history: number[];
     submitting: boolean;
@@ -24,6 +26,7 @@ interface NewSummaryProps {
 export default function NewSummary({
     weeks,
     days,
+    lmp,
     babies,
     history,
     submitting,
@@ -43,7 +46,7 @@ export default function NewSummary({
             <p className="mt-3 text-[13px] text-mute">{description}</p>
             <div className="mt-5.5 rounded-3xl bg-quote-bg px-6 pt-6 pb-7">
                 <div className="text-xs text-mute">현재 임신</div>
-                <div className="mt-1.5 text-2xl font-extrabold">{`${weeks || 0}주 ${days || 0}일`}</div>
+                <div className="mt-1.5 text-2xl font-extrabold">{weeks === "" && lmp ? `${getLmpGestation(lmp).weeks}주 ${getLmpGestation(lmp).days}일` : `${weeks || 0}주 ${days || 0}일`}</div>
                 <div className="mt-6 text-xs text-mute">태아</div>
                 <div className="mt-2.5 flex flex-wrap gap-2">
                     {babies.map((baby, i) => (

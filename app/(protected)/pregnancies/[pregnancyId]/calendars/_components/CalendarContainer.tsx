@@ -30,6 +30,12 @@ const FILTERS: { id: CalenderFilter; label: string }[] = [
 const byTime = (a: CalenderScheduleResponseDTO, b: CalenderScheduleResponseDTO) =>
     a.calender_schedule_time.localeCompare(b.calender_schedule_time);
 
+const groupByDate = <T extends { date: string }>(items: T[]): Map<string, T[]> => {
+    const map = new Map<string, T[]>();
+    for (const item of items) map.set(item.date, [...(map.get(item.date) ?? []), item]);
+    return map;
+};
+
 export default function CalendarContainer({ pregnancyId }: { pregnancyId: string }) {
     const userId = useAuthStore((state) => state.user?.id);
     const sessionVersion = useAuthStore((state) => state.sessionVersion);
@@ -74,8 +80,8 @@ export default function CalendarContainer({ pregnancyId }: { pregnancyId: string
         }
         return map;
     }, [monthSchedules]);
-    const recordDates = useMemo(() => new Set(monthQuery.data?.prenatal_record_dates ?? []), [monthQuery.data]);
-    const symptomDates = useMemo(() => new Set(monthQuery.data?.symptom_record_dates ?? []), [monthQuery.data]);
+    const recordsByDate = useMemo(() => groupByDate(monthQuery.data?.prenatal_records ?? []), [monthQuery.data]);
+    const symptomsByDate = useMemo(() => groupByDate(monthQuery.data?.symptom_records ?? []), [monthQuery.data]);
 
     const home = homeQuery.data;
     const gestationOf = (dateKey: string) =>
@@ -117,11 +123,11 @@ export default function CalendarContainer({ pregnancyId }: { pregnancyId: string
 
     return (
         <div className="font-pretendard text-ink">
-            <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-7">
-                <section aria-labelledby="calendar-heading" className="rounded-feed-lg border border-line bg-surface p-11">
+            <div className="grid grid-cols-[minmax(0,1fr)_310px] items-start gap-6">
+                <section aria-labelledby="calendar-heading" className="rounded-feed-lg border border-line bg-surface p-12">
                     <div className="flex items-start justify-between gap-4">
                         <div>
-                            <h1 id="calendar-heading" className="text-h5 font-extrabold">임신 케어 캘린더</h1>
+                            <h1 id="calendar-heading" className="text-[28px] leading-[1.4] font-extrabold">임신 케어 캘린더</h1>
                             <p className="mt-2 text-small text-mute">검진, 건강 기록, 중요한 일정을 한눈에 관리해요.</p>
                         </div>
                         <div className="flex items-center gap-3">
@@ -129,27 +135,27 @@ export default function CalendarContainer({ pregnancyId }: { pregnancyId: string
                                 type="button"
                                 onClick={() => moveMonth(-1)}
                                 aria-label="이전 달"
-                                className={`flex size-8 items-center justify-center rounded-pill bg-surface-alt text-mute hover:text-ink ${FOCUS_RING}`}>
-                                <ChevronLeft size={16} aria-hidden="true" />
+                                className={`flex size-10 items-center justify-center rounded-pill bg-surface-alt text-mute hover:text-ink ${FOCUS_RING}`}>
+                                <ChevronLeft size={18} aria-hidden="true" />
                             </button>
-                            <p className="min-w-30 text-center text-title font-bold" aria-live="polite">{view.year}년 {view.month}월</p>
+                            <p className="min-w-34 text-center text-[22px] font-bold" aria-live="polite">{view.year}년 {view.month}월</p>
                             <button
                                 type="button"
                                 onClick={() => moveMonth(1)}
                                 aria-label="다음 달"
-                                className={`flex size-8 items-center justify-center rounded-pill bg-surface-alt text-mute hover:text-ink ${FOCUS_RING}`}>
-                                <ChevronRight size={16} aria-hidden="true" />
+                                className={`flex size-10 items-center justify-center rounded-pill bg-surface-alt text-mute hover:text-ink ${FOCUS_RING}`}>
+                                <ChevronRight size={18} aria-hidden="true" />
                             </button>
                             <button
                                 type="button"
                                 onClick={goToday}
-                                className={`h-8 rounded-pill border border-line px-4 text-caption font-bold hover:bg-surface-alt ${FOCUS_RING}`}>
+                                className={`h-10 rounded-pill border border-line px-5 text-small font-bold hover:bg-surface-alt ${FOCUS_RING}`}>
                                 오늘
                             </button>
                         </div>
                     </div>
 
-                    <div role="tablist" aria-label="기록 종류" className="mt-6 grid grid-cols-4 rounded-pill bg-surface-alt p-1">
+                    <div role="tablist" aria-label="기록 종류" className="mt-8 grid grid-cols-4 rounded-pill bg-surface-alt p-1">
                         {FILTERS.map(({ id, label }) => {
                             const active = filter === id;
                             return (
@@ -159,17 +165,17 @@ export default function CalendarContainer({ pregnancyId }: { pregnancyId: string
                                     role="tab"
                                     aria-selected={active}
                                     onClick={() => setFilter(id)}
-                                    className={`flex h-11 items-center justify-center gap-2 rounded-pill text-small font-bold ${
+                                    className={`flex h-13 items-center justify-center gap-2 rounded-pill text-base font-bold ${
                                         active ? "bg-brand text-white" : "text-mute hover:text-ink"
                                     } ${FOCUS_RING}`}>
-                                    {id !== "all" && <span className={`size-1.5 rounded-pill ${CALENDAR_KINDS[id].dot}`} aria-hidden="true" />}
+                                    {id !== "all" && <span className={`size-2 rounded-pill ${CALENDAR_KINDS[id].dot}`} aria-hidden="true" />}
                                     {label}
                                 </button>
                             );
                         })}
                     </div>
 
-                    <div className="mt-6">
+                    <div className="mt-8">
                         <CalendarGrid
                             year={view.year}
                             month={view.month}
@@ -177,8 +183,8 @@ export default function CalendarContainer({ pregnancyId }: { pregnancyId: string
                             todayKey={todayKey}
                             filter={filter}
                             schedulesByDate={schedulesByDate}
-                            recordDates={recordDates}
-                            symptomDates={symptomDates}
+                            recordsByDate={recordsByDate}
+                            symptomsByDate={symptomsByDate}
                             loading={monthQuery.isPending}
                             onSelect={selectDate}
                         />

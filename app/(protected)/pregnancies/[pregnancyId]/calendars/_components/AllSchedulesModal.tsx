@@ -16,6 +16,8 @@ interface AllSchedulesModalProps {
 }
 
 const kind = CALENDAR_KINDS.schedule;
+// 일정이 이 개수를 넘으면 목록 안에서 스크롤합니다. 목록 높이(max-h-137)는 항목 5개(h-25 × 5 + 간격 12 × 4) 기준입니다.
+const VISIBLE_COUNT = 5;
 
 export default function AllSchedulesModal({ dateKey, gestation, totalCount, schedules, onSelect, onClose }: AllSchedulesModalProps) {
     return (
@@ -40,13 +42,13 @@ export default function AllSchedulesModal({ dateKey, gestation, totalCount, sche
                 <span className="text-caption text-mute">{schedules.length}건</span>
             </div>
 
-            <ul className="mt-3 space-y-3">
+            <ul className="mt-3 max-h-137 space-y-3 overflow-y-auto" tabIndex={schedules.length > VISIBLE_COUNT ? 0 : undefined} aria-label="일정 목록">
                 {schedules.map((schedule) => (
                     <li key={schedule.id}>
                         <button
                             type="button"
                             onClick={() => onSelect(schedule)}
-                            className={`flex w-full items-center gap-3 rounded-feed-lg border border-l-4 border-line ${kind.bar} bg-surface px-4 py-3.5 text-left hover:bg-surface-alt ${FOCUS_RING}`}>
+                            className={`flex h-25 w-full items-center gap-3 rounded-feed-lg border border-l-4 border-line ${kind.bar} bg-surface px-4 py-3.5 text-left hover:bg-surface-alt ${FOCUS_RING}`}>
                             <span className="min-w-0 flex-1">
                                 <span className="flex items-center justify-between gap-3">
                                     <span className="flex min-w-0 items-center gap-2">

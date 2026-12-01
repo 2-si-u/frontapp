@@ -42,8 +42,8 @@ export interface CalenderMonthResponseDTO {
     year: number;
     month: number;
     schedules: CalenderScheduleResponseDTO[];
-    prenatal_record_dates: string[];
-    symptom_record_dates: string[];
+    prenatal_records: (CalenderPrenatalRecordDTO & { date: string })[];
+    symptom_records: (CalenderSymptomRecordDTO & { date: string })[];
 }
 
 export type CalenderFilter = "all" | "schedule" | "record" | "symptom";

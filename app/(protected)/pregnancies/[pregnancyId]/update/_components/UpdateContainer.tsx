@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { updatePregnancyApi } from "@/api/pregnancies/pregnancy.api";
 import type { FetusVO, PregnancyVO } from "@/types/pregnancy/pregnancy.type";
-import NewInput, { changeHistoryValue, GENDER_VALUES, MAX_BABIES, type BabyForm, type GenderIndex } from "../../../new/_components/NewInput";
+import NewInput, { changeHistoryValue, GENDER_VALUES, getLmpWeeks, MAX_BABIES, MAX_GESTATIONAL_WEEKS, type BabyForm, type GenderIndex } from "../../../new/_components/NewInput";
 import NewSummary from "../../../new/_components/NewSummary";
 
 // 서버의 태아 정보를 입력 폼 형태로 바꿉니다. 새로 추가하는 태아 id와 겹치지 않도록 id는 서버 값을 그대로 씁니다.
@@ -48,8 +48,12 @@ export default function UpdateContainer({ pregnancy, fetuses }: { pregnancy: Pre
         }
         const weekCount = weeks ? Number(weeks) : null;
         const dayCount = days ? Number(days) : 0;
-        if (weekCount !== null && (weekCount < 0 || weekCount > 42)) {
-            setSubmitError("임신 주수는 0~42주 사이로 입력해 주세요.");
+        if (weekCount !== null && (weekCount < 0 || weekCount > MAX_GESTATIONAL_WEEKS)) {
+            setSubmitError("임신 주수가 43주 이상이면 수정할 수 없어요. 0~42주 사이로 입력해 주세요.");
+            return;
+        }
+        if (getLmpWeeks(lmp) > MAX_GESTATIONAL_WEEKS) {
+            setSubmitError("마지막 생리 시작일 기준 임신 주수가 43주 이상이라 수정할 수 없어요. 날짜를 다시 확인해 주세요.");
             return;
         }
         if (dayCount > 6) {
@@ -147,6 +151,7 @@ export default function UpdateContainer({ pregnancy, fetuses }: { pregnancy: Pre
                 <NewSummary
                     weeks={weeks}
                     days={days}
+                    lmp={lmp}
                     babies={babies}
                     history={history}
                     submitting={submitting}

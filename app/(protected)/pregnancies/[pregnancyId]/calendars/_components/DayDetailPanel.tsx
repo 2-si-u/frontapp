@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { CheckCircle2, ChevronRight, Pencil } from "lucide-react";
-import { formatDayTitle, formatTimeLabel, kstDateKey } from "@/lib/calender";
+import { formatDayTitle, formatSymptoms, formatTimeLabel, kstDateKey } from "@/lib/calender";
 import type {
     CalenderDayResponseDTO,
     CalenderFilter,
@@ -27,8 +27,9 @@ interface DayDetailPanelProps {
     onAdd: () => void;
 }
 
-const MONTH_SCHEDULE_LIMIT = 5;
-const itemBoxClass = "flex items-center gap-3 rounded-feed-md border border-l-4 border-line bg-surface px-3 py-2.5 text-left";
+const MONTH_SCHEDULE_LIMIT = 3;
+const SECTION_ITEM_LIMIT = 1;
+const itemBoxClass = "flex items-center gap-2 rounded-feed-md border border-l-4 border-line bg-surface px-2.5 py-2.5 text-left";
 
 function SectionHeader({ kind, count, onShowAll }: { kind: CalendarKind; count: number; onShowAll?: () => void }) {
     const { label, dot } = CALENDAR_KINDS[kind];
@@ -83,9 +84,9 @@ export default function DayDetailPanel({
     const upcoming = monthSchedules.slice(0, MONTH_SCHEDULE_LIMIT);
 
     return (
-        <aside aria-label="일정 상세" className="flex flex-col rounded-feed-lg border border-line bg-surface p-7">
+        <aside aria-label="일정 상세" className="flex flex-col rounded-feed-lg border border-line bg-surface p-6.5">
             <div className="flex items-center justify-between border-b border-line pb-4">
-                <h2 className="text-2xl font-extrabold">일정 상세</h2>
+                <h2 className="text-[26px] leading-[1.4] font-extrabold">일정 상세</h2>
                 {isToday && (
                     <span className="inline-flex items-center gap-1.5 rounded-pill bg-brand-subtle px-3 py-1.5 text-caption font-bold text-brand-text">
                         <CheckCircle2 size={14} aria-hidden="true" />
@@ -94,7 +95,7 @@ export default function DayDetailPanel({
                 )}
             </div>
 
-            <h3 className="mt-5 text-2xl font-extrabold">{formatDayTitle(dateKey)}</h3>
+            <h3 className="mt-5 text-[26px] leading-[1.4] font-extrabold">{formatDayTitle(dateKey)}</h3>
             <p className="mt-1.5 text-small text-mute">
                 {gestation ? `${gestation} · ` : ""}
                 {day ? `일정 ${total}개` : " "}
@@ -113,7 +114,7 @@ export default function DayDetailPanel({
                     <section>
                         <SectionHeader kind="schedule" count={schedules.length} onShowAll={onShowAll} />
                         <ul className="mt-2 space-y-2">
-                            {schedules.map((schedule) => (
+                            {schedules.slice(0, SECTION_ITEM_LIMIT).map((schedule) => (
                                 <li key={schedule.id}>
                                     <button
                                         type="button"
@@ -136,7 +137,7 @@ export default function DayDetailPanel({
                     <section>
                         <SectionHeader kind="record" count={records.length} />
                         <ul className="mt-2 space-y-2">
-                            {records.map((record) => (
+                            {records.slice(0, SECTION_ITEM_LIMIT).map((record) => (
                                 <li key={record.id}>
                                     <Link
                                         href={`${base}/records/${record.id}`}
@@ -155,13 +156,13 @@ export default function DayDetailPanel({
                     <section>
                         <SectionHeader kind="symptom" count={symptoms.length} />
                         <ul className="mt-2 space-y-2">
-                            {symptoms.map((symptom) => (
+                            {symptoms.slice(0, SECTION_ITEM_LIMIT).map((symptom) => (
                                 <li key={symptom.id}>
                                     <Link
                                         href={`${base}/symptoms/${symptom.id}`}
                                         className={`${itemBoxClass} ${CALENDAR_KINDS.symptom.bar} hover:bg-surface-alt ${FOCUS_RING}`}>
                                         <KindChip kind="symptom" />
-                                        <span className="min-w-0 flex-1 truncate text-small font-bold">{symptom.symptoms.join(", ") || "증상 기록"}</span>
+                                        <span className="min-w-0 flex-1 truncate text-small font-bold">{formatSymptoms(symptom.symptoms)}</span>
                                         <ChevronRight size={14} className="shrink-0 text-mute" aria-hidden="true" />
                                     </Link>
                                 </li>

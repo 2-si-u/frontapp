@@ -101,3 +101,21 @@ export const TIME_OPTIONS: TimeOption[] = Array.from({ length: 48 }, (_, index) 
 
 // 일시가 현재 시각 이전인지 확인합니다(서버도 과거 일정은 거부합니다).
 export const isPastTime = (iso: string): boolean => new Date(iso).getTime() <= Date.now();
+
+// 백엔드 PregSymptomType 값을 화면 표시용 한글로 바꿉니다.
+const SYMPTOM_LABELS: Record<string, string> = {
+    MORNING_SICKNESS: "입덧",
+    HEADACHE: "두통",
+    ABDOMINAL_PAIN: "복통",
+    BACK_PAIN: "허리 통증",
+    EDEMA: "부종",
+    FATIGUE: "피로감",
+    DIZZINESS: "어지러움",
+    HEARTBURN: "속쓰림",
+    FETAL_MOVEMENT_CHANGE: "태동 변화",
+    SLEEP_PROBLEM: "수면 문제",
+    ETC: "기타",
+};
+
+export const formatSymptoms = (symptoms: string[]): string =>
+    symptoms.map((symptom) => SYMPTOM_LABELS[symptom] ?? symptom).join(", ") || "증상 기록";

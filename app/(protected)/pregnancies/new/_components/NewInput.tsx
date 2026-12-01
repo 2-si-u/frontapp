@@ -33,6 +33,25 @@ export const changeHistoryValue = (history: number[], index: number, delta: numb
     return next;
 };
 
+// 임신 주수는 42주까지만 입력할 수 있습니다(43주 이상은 등록·수정 불가).
+export const MAX_GESTATIONAL_WEEKS = 42;
+
+// 마지막 생리 시작일부터 오늘까지 경과한 날짜를 임신 주·일로 계산합니다.
+export const getLmpGestation = (lmp: Date): { weeks: number; days: number } => {
+    const today = new Date();
+    const elapsed = Math.max(
+        0,
+        Math.floor(
+            (new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime() -
+                new Date(lmp.getFullYear(), lmp.getMonth(), lmp.getDate()).getTime()) /
+                86_400_000,
+        ),
+    );
+    return { weeks: Math.floor(elapsed / 7), days: elapsed % 7 };
+};
+
+export const getLmpWeeks = (lmp: Date): number => getLmpGestation(lmp).weeks;
+
 const HISTORY_META = [
     { label: "유산 경험 횟수", sub: "자연·인공 유산 포함" },
     { label: "이전 출산 횟수", sub: "출산 경험 횟수" },
