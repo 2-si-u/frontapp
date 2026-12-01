@@ -3,8 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import CommunityWriteForm from "@/app/(public)/community/_components/CommunityWriteForm";
-import { FEED_CATEGORIES } from "@/app/(public)/community/_constants/feed";
-import { BOARDS } from "@/app/(public)/community/_constants/write";
+import { FEED_CATEGORIES } from "@/constants/community/feed";
+import { BOARDS } from "@/constants/community/write";
 
 const writeFormId = "community-write-form";
 

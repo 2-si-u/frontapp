@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Script from "next/script";
 import { getKakaoMapKey, getKakaoMapSrc, KAKAO_MAP_SCRIPT_ID } from "@/lib/kakaoMap";
-import useKakaoSdk from "../_hooks/useKakaoSdk";
+import useKakaoSdk from "@/hooks/community/useKakaoSdk";
 
 interface PostPlaceMapProps {
     name: string;

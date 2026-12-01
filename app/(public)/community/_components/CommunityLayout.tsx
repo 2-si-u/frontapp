@@ -13,8 +13,8 @@ import {
     SEARCH_DEBOUNCE_MS,
     getFeedPagePath,
     getWritePostPath,
-} from "../_constants/feed";
-import useHydrated from "../_hooks/useHydrated";
+} from "@/constants/community/feed";
+import useHydrated from "@/hooks/community/useHydrated";
 import CategoryList from "./CategoryList";
 import DailyQuoteCard from "./DailyQuoteCard";
 import JoinPromoBanner from "./JoinPromoBanner";

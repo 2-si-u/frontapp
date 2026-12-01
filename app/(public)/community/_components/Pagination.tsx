@@ -1,4 +1,4 @@
-import { FOCUS_RING } from "../_constants/feed";
+import { FOCUS_RING } from "@/constants/community/feed";
 
 interface PaginationProps {
     page: number;

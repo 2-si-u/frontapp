@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import { FOCUS_RING } from "../_constants/feed";
+import { FOCUS_RING } from "@/constants/community/feed";
 
 interface PostSearchInputProps {
     value: string;

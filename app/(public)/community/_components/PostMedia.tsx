@@ -1,6 +1,6 @@
 import type { PostPhotoAlign, PostPhotoSize } from "@/lib/community/postContent";
-import { FOCUS_RING } from "../_constants/feed";
-import { PHOTO_ALIGN_CLASSES, PHOTO_WIDTH_CLASSES } from "../_constants/write";
+import { FOCUS_RING } from "@/constants/community/feed";
+import { PHOTO_ALIGN_CLASSES, PHOTO_WIDTH_CLASSES } from "@/constants/community/write";
 
 interface PostPhotoProps {
     src: string;

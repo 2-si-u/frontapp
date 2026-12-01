@@ -1,5 +1,5 @@
 import type { FeedSort } from "@/types/community/communityFeed.type";
-import { FOCUS_RING } from "../_constants/feed";
+import { FOCUS_RING } from "@/constants/community/feed";
 
 interface SortTabsProps {
     value: FeedSort;
