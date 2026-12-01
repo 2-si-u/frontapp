@@ -1,6 +1,5 @@
 import { ExternalLink, MapPin, Phone } from "lucide-react";
 import type { MapFacility } from "@/types/facilities/facilities.type";
-import { facilityCategoryLabel } from "@/lib/facilities";
 
 export default function FacilityDetails({
   facility,
@@ -26,16 +25,15 @@ export default function FacilityDetails({
 
   return (
     <section
-      className="rounded-3xl border border-[#DFE9E7] bg-white p-8"
+      className="rounded-3xl border border-[#DFE9E7] bg-white p-5 sm:p-8"
       aria-live="polite"
       aria-label="선택한 의료기관 정보"
     >
-      <div className="flex items-start justify-between gap-6">
+      <div className="flex flex-col items-start justify-between gap-6 sm:flex-row">
         <div>
           <span className="mb-3 inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm font-semibold text-[#007D68]">
             {hospital.hospital_type}
           </span>
-          <span className="mb-3 ml-2 inline-block rounded-lg bg-[#EEF2FF] px-3 py-1 text-sm font-semibold text-[#526CA3]">{facilityCategoryLabel(facility)}</span>
           <h2 className="text-2xl font-bold text-[#24362F]">
             {hospital.hospital_name}
           </h2>
@@ -63,26 +61,32 @@ export default function FacilityDetails({
           카카오맵 길찾기 <ExternalLink size={16} aria-hidden="true" />
         </a>
       </div>
-      <div className="mt-6 border-t border-[#E5EDE9] pt-6">
-        <div>
-          <h3 className="font-semibold text-[#30493F]">의료기관 정보</h3>
-          <dl className="mt-3 grid grid-cols-[6.25rem_1fr] gap-y-2 text-sm">
-            <dt className="text-[#7B8B85]">종별</dt>
-            <dd>{hospital.hospital_type}</dd>
-            <dt className="text-[#7B8B85]">분만 가능</dt>
-            <dd>{facility.isDeliveryHospital ? "분만 가능 기관 목록에 등록" : "미확인 · 기관에 문의해 주세요"}</dd>
-            {facility.hasNestepDoctor && <><dt className="text-[#7B8B85]">NESTEP</dt><dd>자격 승인된 서비스 이용 의료진 소속</dd></>}
-            <dt className="text-[#7B8B85]">목록 출처</dt>
-            <dd>{hospital.from_delivery_list && hospital.from_obgyn_list ? "분만 가능 · 산부인과 목록 모두" : hospital.from_delivery_list ? "분만 가능 목록" : "산부인과 목록"}</dd>
-            {facility.isDeliveryHospital && <>
-              <dt className="text-[#7B8B85]">야간 여부</dt>
-              <dd>{hospital.hospital_night_service === null ? "미확인" : hospital.hospital_night_service ? "야간 운영 표시 있음 · 분만 가능 여부는 문의" : "야간 운영 표시 없음"}</dd>
-            </>}
-          </dl>
-          <p className="mt-4 text-xs text-[#7B8B85]">
-            방문 전 기관에 진료 시간과 분만 가능 여부를 확인해 주세요.
-          </p>
-        </div>
+      <div className="mt-6 border-t border-[#E5EDE9] pt-5">
+        <dl className="flex flex-wrap gap-x-12 gap-y-5 text-sm">
+          <div className="space-y-1.5">
+            <dt className="text-[#7B8B85]">분만 진료</dt>
+            <dd className="font-medium text-[#30493F]">
+              {facility.isDeliveryHospital ? "분만 가능 기관" : "병원에 문의"}
+            </dd>
+          </div>
+          {facility.hasNestepDoctor && (
+            <div className="space-y-1.5">
+              <dt className="text-[#7B8B85]">NESTEP</dt>
+              <dd className="font-medium text-[#007D68]">이용 의료진 있음</dd>
+            </div>
+          )}
+          {facility.isDeliveryHospital && (
+            <div className="space-y-1.5">
+              <dt className="text-[#7B8B85]">야간 운영</dt>
+              <dd className="font-medium text-[#30493F]">
+                {hospital.hospital_night_service === true ? "운영 정보 있음" : hospital.hospital_night_service === false ? "등록 정보 없음" : "병원에 문의"}
+              </dd>
+            </div>
+          )}
+        </dl>
+        <p className="mt-5 text-xs leading-5 text-[#7B8B85]">
+          진료 시간과 분만 가능 여부는 방문 전 병원에 확인해 주세요.
+        </p>
       </div>
     </section>
   );
