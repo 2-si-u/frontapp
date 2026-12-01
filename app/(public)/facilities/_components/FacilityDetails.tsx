@@ -64,22 +64,22 @@ export default function FacilityDetails({
       <div className="mt-6 border-t border-[#E5EDE9] pt-5">
         <dl className="flex flex-wrap gap-x-12 gap-y-5 text-sm">
           <div className="space-y-1.5">
-            <dt className="text-[#7B8B85]">분만 진료</dt>
+            <dt className="text-[#7B8B85]">분만 안내</dt>
             <dd className="font-medium text-[#30493F]">
-              {facility.isDeliveryHospital ? "분만 가능 기관" : "병원에 문의"}
+              {facility.isDeliveryHospital ? "분만 가능" : "병원에 문의"}
             </dd>
           </div>
           {facility.hasNestepDoctor && (
             <div className="space-y-1.5">
               <dt className="text-[#7B8B85]">NESTEP</dt>
-              <dd className="font-medium text-[#007D68]">이용 의료진 있음</dd>
+              <dd className="font-medium text-[#007D68]">의료진 소속</dd>
             </div>
           )}
           {facility.isDeliveryHospital && (
             <div className="space-y-1.5">
-              <dt className="text-[#7B8B85]">야간 운영</dt>
+              <dt className="text-[#7B8B85]">분만기관 야간 정보</dt>
               <dd className="font-medium text-[#30493F]">
-                {hospital.hospital_night_service === true ? "운영 정보 있음" : hospital.hospital_night_service === false ? "등록 정보 없음" : "병원에 문의"}
+                {hospital.hospital_night_service === true ? "야간 운영" : hospital.hospital_night_service === false ? "정보 미등록" : "병원에 문의"}
               </dd>
             </div>
           )}
