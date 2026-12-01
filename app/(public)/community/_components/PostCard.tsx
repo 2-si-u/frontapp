@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Eye, Heart, MessageCircle } from "lucide-react";
 import { formatCount, formatRelativeTime } from "@/lib/format";
 import type { FeedPost } from "@/types/community/communityFeed.type";
-import { FOCUS_RING } from "../_constants/feed";
+import { FOCUS_RING } from "@/constants/community/feed";
 
 interface PostCardProps {
     post: FeedPost;

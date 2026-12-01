@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { PopularProduct } from "@/types/community/communityFeed.type";
-import { FOCUS_RING } from "../_constants/feed";
+import { FOCUS_RING } from "@/constants/community/feed";
 import ProductRankItem from "./ProductRankItem";
 
 interface PopularProductCardProps {

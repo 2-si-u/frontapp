@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchServerPost } from "@/api/community/community.api";
 import { deleteCommunityPost } from "@/api/community/postInteraction.api";
-import { FOCUS_RING } from "../_constants/feed";
-import useRequestError from "../_hooks/useRequestError";
+import { FOCUS_RING } from "@/constants/community/feed";
+import useRequestError from "@/hooks/community/useRequestError";
 
 interface PostOwnerActionsProps {
     postId: string;

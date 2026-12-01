@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createPostComment, deletePostComment } from "@/api/community/postInteraction.api";
 import type { ServerComment } from "@/types/community/community.type";
-import useRequestError from "../_hooks/useRequestError";
-import usePostComments, { getCommentsQueryKey } from "../_hooks/usePostComments";
+import useRequestError from "@/hooks/community/useRequestError";
+import usePostComments, { getCommentsQueryKey } from "@/hooks/community/usePostComments";
 import CommunityCommentForm from "./CommunityCommentForm";
 import RelativeTime from "./RelativeTime";
 

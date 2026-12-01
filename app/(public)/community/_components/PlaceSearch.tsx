@@ -5,7 +5,7 @@ import Script from "next/script";
 import { getKakaoMapKey, getKakaoMapSrc, KAKAO_MAP_SCRIPT_ID } from "@/lib/kakaoMap";
 import type { CommunityPlace, CommunityPostPlace } from "@/types/community/community.type";
 import type { KakaoPlaceResult } from "@/types/facilities/kakao-map.type";
-import useKakaoSdk from "../_hooks/useKakaoSdk";
+import useKakaoSdk from "@/hooks/community/useKakaoSdk";
 import PostPlaceMap from "./PostPlaceMap";
 
 interface PlaceSearchProps {

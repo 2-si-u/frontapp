@@ -4,8 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Heart } from "lucide-react";
 import { getPostLike, setPostLike } from "@/api/community/postInteraction.api";
 import type { PostLikeState } from "@/types/community/community.type";
-import { FOCUS_RING } from "../_constants/feed";
-import useRequestError from "../_hooks/useRequestError";
+import { FOCUS_RING } from "@/constants/community/feed";
+import useRequestError from "@/hooks/community/useRequestError";
 
 interface CommunityLikeButtonProps {
     postId: string;
