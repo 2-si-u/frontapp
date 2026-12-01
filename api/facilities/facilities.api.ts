@@ -34,8 +34,9 @@ function isHospitalVO(value: unknown): value is HospitalVO {
     HOSPITAL_TYPES.some((kind) => kind === value.hospital_type) &&
     typeof value.hospital_name === "string" &&
     typeof value.hospital_address === "string" &&
-    typeof value.hospital_phone === "string" &&
-    typeof value.hospital_night_service === "boolean"
+    (value.hospital_phone === null || typeof value.hospital_phone === "string") &&
+    (value.hospital_night_service === null || typeof value.hospital_night_service === "boolean") &&
+    typeof value.from_delivery_list === "boolean" && typeof value.from_obgyn_list === "boolean"
   );
 }
 

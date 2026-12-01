@@ -24,31 +24,23 @@ export function toMapFacility(hospital: HospitalVO): MapFacility {
   };
 }
 
-function institutionIdentity(name: string, address: string) {
-  return JSON.stringify([name.normalize("NFC").replace(/\s/g, ""), address.normalize("NFC").replace(/\s/g, "")]);
-}
-
+// 두 API 모두 통합 hospitals PK를 사용합니다. 이름·주소로 기관을 추정하지 않습니다.
 export function mergeMapFacilities(delivery: HospitalVO[], nestep: NestepHospitalVO[]): MapFacility[] {
-  const facilities = delivery.map(toMapFacility);
-  const identities = new Map<string, MapFacility[]>();
-  for (const item of facilities) {
-    const identity = institutionIdentity(item.name, item.address);
-    identities.set(identity, [...(identities.get(identity) ?? []), item]);
-  }
+  const byId = new Map<number, MapFacility>(delivery.map((h) => [h.id, toMapFacility(h)]));
   for (const hospital of nestep) {
-    const matches = identities.get(institutionIdentity(hospital.hospital_name, hospital.hospital_address)) ?? [];
-    // 이름·주소가 유일하게 일치할 때만 병합합니다. 좌표가 가깝다는 이유로 합치지 않습니다.
-    if (matches.length === 1) {
-      matches[0].hasNestepDoctor = true;
+    const existing = byId.get(hospital.id);
+    if (existing) {
+      existing.hasNestepDoctor = true;
       continue;
     }
-    facilities.push({
-      key: `directory:${hospital.id}`, name: hospital.hospital_name, address: hospital.hospital_address,
+    byId.set(hospital.id, {
+      key: `hospital:${hospital.id}`, name: hospital.hospital_name, address: hospital.hospital_address,
       latitude: hospital.hospital_latitude, longitude: hospital.hospital_longitude,
-      hospital: { ...hospital, hospital_night_service: null }, isDeliveryHospital: false, hasNestepDoctor: true,
+      hospital: { ...hospital, hospital_night_service: hospital.hospital_night_service ?? null },
+      isDeliveryHospital: hospital.from_delivery_list, hasNestepDoctor: true,
     });
   }
-  return facilities;
+  return [...byId.values()];
 }
 
 export function facilityCategoryLabel(facility: MapFacility) {

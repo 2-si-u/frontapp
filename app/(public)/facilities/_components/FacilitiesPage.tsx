@@ -72,14 +72,14 @@ export default function FacilitiesPage() {
 
   // 원본 종별을 가진 분만 가능 의료기관 전체를 조회합니다. 자동 주기 갱신은 하지 않습니다.
   const hospitals = useQuery({
-    queryKey: ["facilities", "hospitals", "institution-kinds"],
+    queryKey: ["facilities", "hospitals", "unified-v1"],
     queryFn: ({ signal }) => getHospitals(signal),
     enabled: hospitalApiConfigured,
     staleTime: 5 * 60 * 1000,
     retry: false,
   });
   const nestepHospitals = useQuery({
-    queryKey: ["facilities", "nestep-hospitals"],
+    queryKey: ["facilities", "nestep-hospitals", "unified-v1"],
     queryFn: ({ signal }) => getNestepHospitals(signal),
     enabled: hospitalApiConfigured,
     staleTime: 0, gcTime: 0, retry: false,

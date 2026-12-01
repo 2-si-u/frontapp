@@ -72,12 +72,12 @@ export default function FacilityDetails({
             <dt className="text-[#7B8B85]">분만 가능</dt>
             <dd>{facility.isDeliveryHospital ? "분만 가능 기관 목록에 등록" : "미확인 · 기관에 문의해 주세요"}</dd>
             {facility.hasNestepDoctor && <><dt className="text-[#7B8B85]">NESTEP</dt><dd>자격 승인된 서비스 이용 의료진 소속</dd></>}
-            <dt className="text-[#7B8B85]">야간 운영</dt>
-            <dd>
-              {hospital.hospital_night_service === null ? "미확인" : hospital.hospital_night_service
-                ? "야간 운영"
-                : "야간 운영 표시 없음"}
-            </dd>
+            <dt className="text-[#7B8B85]">목록 출처</dt>
+            <dd>{hospital.from_delivery_list && hospital.from_obgyn_list ? "분만 가능 · 산부인과 목록 모두" : hospital.from_delivery_list ? "분만 가능 목록" : "산부인과 목록"}</dd>
+            {facility.isDeliveryHospital && <>
+              <dt className="text-[#7B8B85]">야간 여부</dt>
+              <dd>{hospital.hospital_night_service === null ? "미확인" : hospital.hospital_night_service ? "야간 운영 표시 있음 · 분만 가능 여부는 문의" : "야간 운영 표시 없음"}</dd>
+            </>}
           </dl>
           <p className="mt-4 text-xs text-[#7B8B85]">
             방문 전 기관에 진료 시간과 분만 가능 여부를 확인해 주세요.

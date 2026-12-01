@@ -8,45 +8,28 @@ const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.Modu
 const { mergeMapFacilities, getVisibleFacilities, facilityCategoryLabel } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
 
 const delivery = (changes = {}) => ({ id: 1, hospital_name: "기관", hospital_address: "주소 A", hospital_type: "의원",
-    hospital_latitude: 37.5, hospital_longitude: 127, hospital_phone: "", hospital_night_service: false, ...changes });
-const nestep = (changes = {}) => ({ id: 1, hospital_name: "새 기관", hospital_address: "주소 B", hospital_type: "의원",
-    hospital_latitude: 37.51, hospital_longitude: 127.01, hospital_phone: null, ...changes });
+ hospital_latitude: 37.5, hospital_longitude: 127, hospital_phone: "", hospital_night_service: false,
+ from_delivery_list: true, from_obgyn_list: true, ...changes });
+const nestep = (changes = {}) => ({ ...delivery(), hospital_night_service: null, from_delivery_list: false, ...changes });
 
-test("같은 숫자 ID라도 서로 다른 테이블 기관은 별도 핀으로 유지", () => {
-    const rows = mergeMapFacilities([delivery()], [nestep()]);
-    assert.deepEqual(rows.map(r => r.key), ["hospital:1", "directory:1"]);
-    assert.equal(rows[1].hospital.hospital_night_service, null);
-    assert.equal(rows[1].isDeliveryHospital, false);
-    assert.equal(rows[1].hasNestepDoctor, true);
+test("통합 ID가 같으면 주소 표시 차이와 관계없이 핀 하나로 병합", () => {
+ const rows=mergeMapFacilities([delivery()], [nestep({hospital_address:"주소, A"})]);
+ assert.equal(rows.length,1); assert.equal(rows[0].key,"hospital:1");
+ assert.equal(rows[0].hasNestepDoctor,true); assert.equal(rows[0].isDeliveryHospital,true);
+ assert.equal(facilityCategoryLabel(rows[0]),"분만 가능 · NESTEP");
 });
-
-test("이름과 주소가 유일하게 일치하면 기존 핀 키·좌표를 유지하며 두 표시를 합침", () => {
-    const rows = mergeMapFacilities([delivery()], [nestep({ hospital_name: "기 관", hospital_address: "주소  A" })]);
-    assert.equal(rows.length, 1);
-    assert.equal(rows[0].key, "hospital:1");
-    assert.equal(rows[0].latitude, 37.5);
-    assert.equal(rows[0].hasNestepDoctor, true);
-    assert.equal(rows[0].isDeliveryHospital, true);
-    assert.equal(facilityCategoryLabel(rows[0]), "분만 가능 · NESTEP");
+test("이름 주소가 같아도 ID가 다르면 자동 병합하지 않음", () => {
+ const rows=mergeMapFacilities([delivery()], [nestep({id:2})]);
+ assert.equal(rows.length,2);assert.equal(rows[1].key,"hospital:2");
+ assert.equal(rows[1].hospital.hospital_night_service,null);
+ assert.equal(rows[1].isDeliveryHospital,false);
 });
-
-test("동명 기관이라도 주소가 다르면 합치지 않음", () => {
-    const rows = mergeMapFacilities([delivery()], [nestep({ hospital_name: "기관" })]);
-    assert.equal(rows.length, 2);
-    assert.equal(rows[0].hasNestepDoctor, false);
+test("NESTEP 응답이 먼저 제공되어도 분만 목록 출처 정보를 유지", () => {
+ const rows=mergeMapFacilities([], [nestep({from_delivery_list:true,hospital_night_service:true})]);
+ assert.equal(rows[0].isDeliveryHospital,true); assert.equal(rows[0].hospital.hospital_night_service,true);
 });
-
-test("후보가 여러 개면 어느 기존 기관에도 소속 표시를 추정하지 않음", () => {
-    const rows = mergeMapFacilities([delivery(), delivery({ id: 2 })], [nestep({ hospital_name: "기관", hospital_address: "주소 A" })]);
-    assert.equal(rows.length, 3);
-    assert.equal(rows.filter(r => r.hasNestepDoctor).length, 1);
-    assert.equal(rows[2].key, "directory:1");
-});
-
-test("지도 밖 핀만 제외하고 전체 선택 목록은 보존", () => {
-    const rows = mergeMapFacilities([delivery()], [nestep()]);
-    const visible = getVisibleFacilities(rows, { south: 37.49, north: 37.505, west: 126.99, east: 127.005 });
-    assert.equal(visible.length, 1);
-    assert.equal(rows.length, 2);
-    assert.equal(rows.find(r => r.key === "directory:1").hasNestepDoctor, true);
+test("지도 밖 선택은 전체 목록에서 유지", () => {
+ const rows=mergeMapFacilities([delivery()], [nestep({id:2,hospital_latitude:37.6})]);
+ assert.equal(getVisibleFacilities(rows,{south:37.49,north:37.505,west:126.99,east:127.005}).length,1);
+ assert.equal(rows.length,2);assert.equal(rows.find(r=>r.key==="hospital:2").hasNestepDoctor,true);
 });
