@@ -22,6 +22,36 @@ export const MAX_BABIES = 5;
 // GENDERS 순서(남아, 여아, 아직 몰라요)와 맞춘 서버 값. 선택하지 않으면 UNKNOWN으로 보냅니다.
 export const GENDER_VALUES: FetusGender[] = ["MALE", "FEMALE", "UNKNOWN"];
 
+// 이전 이력 값을 바꿉니다. history 순서는 [유산, 출산, 조산]입니다.
+// 조산도 출산이므로 조산이 늘거나 줄면 출산도 같이 늘거나 줄고, 출산은 조산 횟수보다 적어질 수 없습니다.
+export const changeHistoryValue = (history: number[], index: number, delta: number): number[] => {
+    const next = [...history];
+    next[index] = Math.max(0, next[index] + delta);
+    // 조산이 실제로 바뀐 만큼 출산도 같이 바뀝니다.
+    if (index === 2) next[1] = Math.max(0, next[1] + (next[2] - history[2]));
+    if (index === 1) next[1] = Math.max(next[1], next[2]);
+    return next;
+};
+
+// 임신 주수는 42주까지만 입력할 수 있습니다(43주 이상은 등록·수정 불가).
+export const MAX_GESTATIONAL_WEEKS = 42;
+
+// 마지막 생리 시작일부터 오늘까지 경과한 날짜를 임신 주·일로 계산합니다.
+export const getLmpGestation = (lmp: Date): { weeks: number; days: number } => {
+    const today = new Date();
+    const elapsed = Math.max(
+        0,
+        Math.floor(
+            (new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime() -
+                new Date(lmp.getFullYear(), lmp.getMonth(), lmp.getDate()).getTime()) /
+                86_400_000,
+        ),
+    );
+    return { weeks: Math.floor(elapsed / 7), days: elapsed % 7 };
+};
+
+export const getLmpWeeks = (lmp: Date): number => getLmpGestation(lmp).weeks;
+
 const HISTORY_META = [
     { label: "유산 경험 횟수", sub: "자연·인공 유산 포함" },
     { label: "이전 출산 횟수", sub: "출산 경험 횟수" },
@@ -283,8 +313,9 @@ export default function NewInput({
                             <button
                                 type="button"
                                 onClick={() => onChangeHistory(k, -1)}
+                                disabled={history[k] <= (k === 1 ? history[2] : 0)}
                                 aria-label={`${label} 감소`}
-                                className="flex size-8.5 items-center justify-center rounded-full bg-placeholder text-mute-light">
+                                className="flex size-8.5 items-center justify-center rounded-full bg-placeholder text-mute-light disabled:opacity-50">
                                 <Minus size={16} />
                             </button>
                             <span className="w-11.5 text-center text-base font-bold">{history[k]}회</span>

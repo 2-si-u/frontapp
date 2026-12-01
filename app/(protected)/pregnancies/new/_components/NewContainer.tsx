@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import ExistingPregnancyRedirect from "@/components/pregnancy/ExistingPregnancyRedirect";
 import { createPregnancyApi } from "@/api/pregnancies/pregnancy.api";
-import NewInput, { GENDER_VALUES, MAX_BABIES, type BabyForm } from "./NewInput";
+import NewInput, { changeHistoryValue, GENDER_VALUES, getLmpWeeks, MAX_BABIES, MAX_GESTATIONAL_WEEKS, type BabyForm } from "./NewInput";
 import NewSummary from "./NewSummary";
 
 // 임신 등록 화면의 상태와 등록 요청을 맡고, 입력란(NewInput)과 등록 요약(NewSummary)을 합칩니다.
@@ -31,8 +31,12 @@ export default function NewContainer() {
         // 주수는 선택 입력입니다. 비워 두면 서버에는 null로 보내고 마지막 생리 시작일 기준으로 계산합니다.
         const weekCount = weeks ? Number(weeks) : null;
         const dayCount = days ? Number(days) : 0;
-        if (weekCount !== null && (weekCount < 0 || weekCount > 42)) {
-            setSubmitError("임신 주수는 0~42주 사이로 입력해 주세요.");
+        if (weekCount !== null && (weekCount < 0 || weekCount > MAX_GESTATIONAL_WEEKS)) {
+            setSubmitError("임신 주수가 43주 이상이면 등록할 수 없어요. 0~42주 사이로 입력해 주세요.");
+            return;
+        }
+        if (getLmpWeeks(lmp) > MAX_GESTATIONAL_WEEKS) {
+            setSubmitError("마지막 생리 시작일 기준 임신 주수가 43주 이상이라 등록할 수 없어요. 날짜를 다시 확인해 주세요.");
             return;
         }
         if (dayCount > 6) {
@@ -98,7 +102,7 @@ export default function NewContainer() {
     };
 
     const changeHistory = (index: number, delta: number) => {
-        setHistory((prev) => prev.map((v, i) => (i === index ? Math.max(0, v + delta) : v)));
+        setHistory((prev) => changeHistoryValue(prev, index, delta));
     };
 
     return (
@@ -131,6 +135,7 @@ export default function NewContainer() {
                 <NewSummary
                     weeks={weeks}
                     days={days}
+                    lmp={lmp}
                     babies={babies}
                     history={history}
                     submitting={submitting}
