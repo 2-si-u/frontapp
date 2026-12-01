@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { updatePregnancyApi } from "@/api/pregnancies/pregnancy.api";
 import type { FetusVO, PregnancyVO } from "@/types/pregnancy/pregnancy.type";
-import NewInput, { GENDER_VALUES, MAX_BABIES, type BabyForm, type GenderIndex } from "../../../new/_components/NewInput";
+import NewInput, { changeHistoryValue, GENDER_VALUES, MAX_BABIES, type BabyForm, type GenderIndex } from "../../../new/_components/NewInput";
 import NewSummary from "../../../new/_components/NewSummary";
 
 // 서버의 태아 정보를 입력 폼 형태로 바꿉니다. 새로 추가하는 태아 id와 겹치지 않도록 id는 서버 값을 그대로 씁니다.
@@ -116,7 +116,7 @@ export default function UpdateContainer({ pregnancy, fetuses }: { pregnancy: Pre
     };
 
     const changeHistory = (index: number, delta: number) => {
-        setHistory((prev) => prev.map((v, i) => (i === index ? Math.max(0, v + delta) : v)));
+        setHistory((prev) => changeHistoryValue(prev, index, delta));
     };
 
     return (

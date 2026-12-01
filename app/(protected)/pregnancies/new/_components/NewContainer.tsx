@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import ExistingPregnancyRedirect from "@/components/pregnancy/ExistingPregnancyRedirect";
 import { createPregnancyApi } from "@/api/pregnancies/pregnancy.api";
-import NewInput, { GENDER_VALUES, MAX_BABIES, type BabyForm } from "./NewInput";
+import NewInput, { changeHistoryValue, GENDER_VALUES, MAX_BABIES, type BabyForm } from "./NewInput";
 import NewSummary from "./NewSummary";
 
 // 임신 등록 화면의 상태와 등록 요청을 맡고, 입력란(NewInput)과 등록 요약(NewSummary)을 합칩니다.
@@ -98,7 +98,7 @@ export default function NewContainer() {
     };
 
     const changeHistory = (index: number, delta: number) => {
-        setHistory((prev) => prev.map((v, i) => (i === index ? Math.max(0, v + delta) : v)));
+        setHistory((prev) => changeHistoryValue(prev, index, delta));
     };
 
     return (

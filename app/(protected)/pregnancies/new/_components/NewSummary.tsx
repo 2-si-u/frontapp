@@ -58,7 +58,7 @@ export default function NewSummary({
                 </div>
                 <div className="mt-6.5 text-xs text-mute">이전 이력</div>
                 <div className="mt-2.5 text-base font-bold">
-                    {`임신 ${history[0] + history[1] + 1}회 · 출산 ${history[1]}회`}
+                    {`임신 ${history[0] + history[1]}회 · 출산 ${history[1]}회`}
                 </div>
             </div>
             {submitError && (

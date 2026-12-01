@@ -1,0 +1,49 @@
+// 백엔드 app/schema/calender_schema.py 와 맞춘 타입입니다.
+
+export interface CalenderScheduleResponseDTO {
+    id: number;
+    calender_id: number;
+    calender_schedule_time: string;
+    calender_schedule_title: string;
+    calender_schedule_memo: string | null;
+    calender_place: string | null;
+    calender_push: boolean;
+}
+
+export interface CalenderScheduleCreateDTO {
+    calender_schedule_time: string;
+    calender_schedule_title: string;
+    calender_schedule_memo: string | null;
+    calender_place: string | null;
+    calender_push: boolean;
+}
+
+// 보낸 필드만 수정됩니다. 시간은 바뀐 경우에만 보내야 합니다(과거 시간 검증 때문).
+export type CalenderScheduleUpdateDTO = Partial<CalenderScheduleCreateDTO>;
+
+export interface CalenderPrenatalRecordDTO {
+    id: number;
+    pren_record_title: string;
+}
+
+export interface CalenderSymptomRecordDTO {
+    id: number;
+    symptoms: string[];
+}
+
+export interface CalenderDayResponseDTO {
+    date: string;
+    schedules: CalenderScheduleResponseDTO[];
+    prenatal_records: CalenderPrenatalRecordDTO[];
+    symptom_records: CalenderSymptomRecordDTO[];
+}
+
+export interface CalenderMonthResponseDTO {
+    year: number;
+    month: number;
+    schedules: CalenderScheduleResponseDTO[];
+    prenatal_record_dates: string[];
+    symptom_record_dates: string[];
+}
+
+export type CalenderFilter = "all" | "schedule" | "record" | "symptom";
