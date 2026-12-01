@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { FOCUS_RING, WRITE_POST_PATH } from "../_constants/feed";
+import { FOCUS_RING, WRITE_POST_PATH } from "@/constants/community/feed";
 
 // 로그인 여부는 화면 상태가 아니라 middleware 가 로그인 쿠키로 판단합니다.
 // 비로그인이면 middleware 가 /login?redirect=/community/new 로 보내고, 로그인 후에는 작성 페이지로 돌아옵니다.

@@ -23,8 +23,8 @@ import {
     MAX_VIDEO_SECONDS,
     MAX_VIDEOS,
     MIN_POLL_OPTIONS,
-} from "../_constants/write";
-import { insertMedia, removeMedia, serializeContent, toEditorContent, toSavedKey, type EditorCursor, type EditorMedia } from "../_utils/editorContent";
+} from "@/constants/community/write";
+import { insertMedia, removeMedia, serializeContent, toEditorContent, toSavedKey, type EditorCursor, type EditorMedia } from "@/lib/community/editorContent";
 import PostContentEditor from "./PostContentEditor";
 import PlaceSearch from "./PlaceSearch";
 

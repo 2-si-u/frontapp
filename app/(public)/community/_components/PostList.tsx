@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { FeedPost } from "@/types/community/communityFeed.type";
-import { FOCUS_RING } from "../_constants/feed";
+import { FOCUS_RING } from "@/constants/community/feed";
 import PostCard from "./PostCard";
 
 interface PostListProps {

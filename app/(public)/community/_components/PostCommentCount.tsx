@@ -1,6 +1,6 @@
 "use client";
 
-import usePostComments from "../_hooks/usePostComments";
+import usePostComments from "@/hooks/community/usePostComments";
 
 interface PostCommentCountProps {
     postId: string;
