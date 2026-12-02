@@ -4,6 +4,7 @@ import Script from "next/script";
 import { LocateFixed, MapPin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { getKakaoMapKey, getKakaoMapSrc, KAKAO_MAP_SCRIPT_ID } from "@/lib/kakaoMap";
+import { facilityCategoryLabel, facilityPinColor } from "@/lib/facilities";
 import type { KakaoMap, KakaoOverlay } from "@/types/facilities/kakao-map.type";
 import type {
   MapBounds,
@@ -150,7 +151,7 @@ export default function KakaoHospitalMap({
           "d",
           "M16 1C7.716 1 1 7.716 1 16c0 10 15 23 15 23s15-13 15-23C31 7.716 24.284 1 16 1Z",
         );
-        shape.setAttribute("class", "fill-primary stroke-white stroke-2");
+        shape.setAttribute("class", "stroke-white stroke-2");
         shape.setAttribute("stroke-linejoin", "round");
         const dot = document.createElementNS(namespace, "circle");
         dot.setAttribute("cx", "16");
@@ -162,9 +163,11 @@ export default function KakaoHospitalMap({
       }
       button.setAttribute(
         "aria-label",
-        `${facility.name}, ${facility.hospital.hospital_type}, 상세 보기`,
+        `${facility.name}, ${facility.hospital.hospital_type}, ${facilityCategoryLabel(facility)}, 상세 보기`,
       );
-      button.title = facility.name;
+      button.title = `${facility.name} · ${facilityCategoryLabel(facility)}`;
+      const shape = button.querySelector("path");
+      if (shape) shape.style.fill = facilityPinColor(facility);
       button.onclick = () => {
         maps.event.preventMap();
         onSelect(facility.key);
@@ -214,7 +217,7 @@ export default function KakaoHospitalMap({
     <div
       className="relative h-150 overflow-hidden rounded-3xl border border-[#DFE9E7] bg-[#F5F9F8]"
       role="region"
-      aria-label="분만 가능 의료기관 지도"
+      aria-label="의료기관 지도"
     >
       {key && (
         <Script

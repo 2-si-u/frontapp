@@ -2,6 +2,7 @@ import { HOSPITAL_TYPES } from "@/types/facilities/facilities.type";
 import type {
   HospitalList,
   HospitalVO,
+  NestepHospitalVO,
 } from "@/types/facilities/facilities.type";
 
 const hospitalsPath =
@@ -33,9 +34,27 @@ function isHospitalVO(value: unknown): value is HospitalVO {
     HOSPITAL_TYPES.some((kind) => kind === value.hospital_type) &&
     typeof value.hospital_name === "string" &&
     typeof value.hospital_address === "string" &&
-    typeof value.hospital_phone === "string" &&
-    typeof value.hospital_night_service === "boolean"
+    (value.hospital_phone === null || typeof value.hospital_phone === "string") &&
+    (value.hospital_night_service === null || typeof value.hospital_night_service === "boolean") &&
+    typeof value.from_delivery_list === "boolean" && typeof value.from_obgyn_list === "boolean"
   );
+}
+
+function isNestepHospitalVO(value: unknown): value is NestepHospitalVO {
+  if (!isObject(value) || !(value.hospital_phone === null || typeof value.hospital_phone === "string")) return false;
+  return isHospitalVO({ ...value, hospital_phone: value.hospital_phone ?? "", hospital_night_service: false });
+}
+
+export async function getNestepHospitals(signal: AbortSignal): Promise<NestepHospitalVO[]> {
+  const baseUrl = process.env.NEXT_PUBLIC_BACKEND_URL?.trim();
+  if (!baseUrl) throw new Error("의료기관 조회 연결을 준비하고 있습니다.");
+  const response = await fetch(`${baseUrl.replace(/\/$/, "")}/maps/nestep-hospitals`, { signal, cache: "no-store" });
+  if (!response.ok) throw new Error("NESTEP 의료진 소속 병원을 불러오지 못했습니다.");
+  const body: unknown = await response.json();
+  if (!isObject(body) || body.success !== true || !Array.isArray(body.data) || !body.data.every(isNestepHospitalVO)) {
+    throw new Error("NESTEP 병원 목록 형식을 확인할 수 없습니다.");
+  }
+  return body.data;
 }
 
 export async function getHospitals(signal: AbortSignal): Promise<HospitalList> {

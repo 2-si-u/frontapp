@@ -253,7 +253,7 @@ export default function JoinAdditional({ nicknameStatus, onNicknameStatusChange 
                     type="text"
                     inputMode="numeric"
                     className={inputClass}
-                    placeholder="010-1234-5678"
+                    placeholder="01012345678"
                     {...register("userPhone", {
                         required: true,
                         // 숫자 이외의 문자는 입력 즉시 제거

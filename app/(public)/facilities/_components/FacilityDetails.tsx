@@ -25,11 +25,11 @@ export default function FacilityDetails({
 
   return (
     <section
-      className="rounded-3xl border border-[#DFE9E7] bg-white p-8"
+      className="rounded-3xl border border-[#DFE9E7] bg-white p-5 sm:p-8"
       aria-live="polite"
       aria-label="선택한 의료기관 정보"
     >
-      <div className="flex items-start justify-between gap-6">
+      <div className="flex flex-col items-start justify-between gap-6 sm:flex-row">
         <div>
           <span className="mb-3 inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm font-semibold text-[#007D68]">
             {hospital.hospital_type}
@@ -61,23 +61,32 @@ export default function FacilityDetails({
           카카오맵 길찾기 <ExternalLink size={16} aria-hidden="true" />
         </a>
       </div>
-      <div className="mt-6 border-t border-[#E5EDE9] pt-6">
-        <div>
-          <h3 className="font-semibold text-[#30493F]">의료기관 정보</h3>
-          <dl className="mt-3 grid grid-cols-[6.25rem_1fr] gap-y-2 text-sm">
-            <dt className="text-[#7B8B85]">종별</dt>
-            <dd>{hospital.hospital_type}</dd>
-            <dt className="text-[#7B8B85]">야간 운영</dt>
-            <dd>
-              {hospital.hospital_night_service
-                ? "야간 운영"
-                : "야간 운영 표시 없음"}
+      <div className="mt-6 border-t border-[#E5EDE9] pt-5">
+        <dl className="flex flex-wrap gap-x-12 gap-y-5 text-sm">
+          <div className="space-y-1.5">
+            <dt className="text-[#7B8B85]">분만 안내</dt>
+            <dd className="font-medium text-[#30493F]">
+              {facility.isDeliveryHospital ? "분만 가능" : "병원에 문의"}
             </dd>
-          </dl>
-          <p className="mt-4 text-xs text-[#7B8B85]">
-            방문 전 기관에 진료 시간과 분만 가능 여부를 확인해 주세요.
-          </p>
-        </div>
+          </div>
+          {facility.hasNestepDoctor && (
+            <div className="space-y-1.5">
+              <dt className="text-[#7B8B85]">NESTEP</dt>
+              <dd className="font-medium text-[#007D68]">의료진 소속</dd>
+            </div>
+          )}
+          {facility.isDeliveryHospital && (
+            <div className="space-y-1.5">
+              <dt className="text-[#7B8B85]">분만기관 야간 정보</dt>
+              <dd className="font-medium text-[#30493F]">
+                {hospital.hospital_night_service === true ? "야간 운영" : hospital.hospital_night_service === false ? "정보 미등록" : "병원에 문의"}
+              </dd>
+            </div>
+          )}
+        </dl>
+        <p className="mt-5 text-xs leading-5 text-[#7B8B85]">
+          진료 시간과 분만 가능 여부는 방문 전 병원에 확인해 주세요.
+        </p>
       </div>
     </section>
   );

@@ -1,0 +1,247 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ChevronLeft, ChevronRight, Info } from "lucide-react";
+import { CalenderApiError, getCalenderDayApi, getCalenderMonthApi } from "@/api/calender/calender.api";
+import { getPregnancyHomeApi } from "@/api/pregnancies/pregnancy-home.api";
+import { formatGestation, getTodayKey, kstDateKey, parseDateKey, shiftMonth } from "@/lib/calender";
+import useAuthStore from "@/stores/useAuthStore";
+import type { CalenderFilter, CalenderScheduleResponseDTO } from "@/types/calender/calender.type";
+import AllSchedulesModal from "./AllSchedulesModal";
+import CalendarGrid from "./CalendarGrid";
+import { CALENDAR_KINDS, FOCUS_RING } from "./calendarKinds";
+import DayDetailPanel from "./DayDetailPanel";
+import ScheduleFormModal from "./ScheduleFormModal";
+
+type ModalState =
+    | { type: "none" }
+    | { type: "all" }
+    | { type: "form"; schedule: CalenderScheduleResponseDTO | null };
+
+const FILTERS: { id: CalenderFilter; label: string }[] = [
+    { id: "all", label: "전체 보기" },
+    { id: "schedule", label: CALENDAR_KINDS.schedule.label },
+    { id: "record", label: CALENDAR_KINDS.record.label },
+    { id: "symptom", label: CALENDAR_KINDS.symptom.label },
+];
+
+const byTime = (a: CalenderScheduleResponseDTO, b: CalenderScheduleResponseDTO) =>
+    a.calender_schedule_time.localeCompare(b.calender_schedule_time);
+
+const groupByDate = <T extends { date: string }>(items: T[]): Map<string, T[]> => {
+    const map = new Map<string, T[]>();
+    for (const item of items) map.set(item.date, [...(map.get(item.date) ?? []), item]);
+    return map;
+};
+
+export default function CalendarContainer({ pregnancyId }: { pregnancyId: string }) {
+    const userId = useAuthStore((state) => state.user?.id);
+    const sessionVersion = useAuthStore((state) => state.sessionVersion);
+    const validId = /^\d+$/.test(pregnancyId) && Number(pregnancyId) > 0;
+    const enabled = validId && (userId !== undefined || sessionVersion === 0);
+
+    const [todayKey] = useState(getTodayKey);
+    const [selectedKey, setSelectedKey] = useState(todayKey);
+    const [view, setView] = useState(() => {
+        const { year, month } = parseDateKey(todayKey);
+        return { year, month };
+    });
+    const [filter, setFilter] = useState<CalenderFilter>("all");
+    const [modal, setModal] = useState<ModalState>({ type: "none" });
+
+    const monthQuery = useQuery({
+        queryKey: ["calender", "month", sessionVersion, userId, pregnancyId, view.year, view.month],
+        queryFn: ({ signal }) => getCalenderMonthApi(pregnancyId, view.year, view.month, signal),
+        enabled,
+        retry: false,
+    });
+    const dayQuery = useQuery({
+        queryKey: ["calender", "day", sessionVersion, userId, pregnancyId, selectedKey],
+        queryFn: ({ signal }) => getCalenderDayApi(pregnancyId, selectedKey, signal),
+        enabled,
+        retry: false,
+    });
+    // 임신 주수 계산용(기준일의 주·일). 실패해도 캘린더는 그대로 보여줍니다.
+    const homeQuery = useQuery({
+        queryKey: ["pregnancy-home", sessionVersion, userId, pregnancyId],
+        queryFn: ({ signal }) => getPregnancyHomeApi(pregnancyId, signal),
+        enabled,
+        retry: false,
+    });
+
+    const monthSchedules = useMemo(() => [...(monthQuery.data?.schedules ?? [])].sort(byTime), [monthQuery.data]);
+    const schedulesByDate = useMemo(() => {
+        const map = new Map<string, CalenderScheduleResponseDTO[]>();
+        for (const schedule of monthSchedules) {
+            const key = kstDateKey(schedule.calender_schedule_time);
+            map.set(key, [...(map.get(key) ?? []), schedule]);
+        }
+        return map;
+    }, [monthSchedules]);
+    const recordsByDate = useMemo(() => groupByDate(monthQuery.data?.prenatal_records ?? []), [monthQuery.data]);
+    const symptomsByDate = useMemo(() => groupByDate(monthQuery.data?.symptom_records ?? []), [monthQuery.data]);
+
+    const home = homeQuery.data;
+    const gestationOf = (dateKey: string) =>
+        home ? formatGestation(home.gestational_weeks, home.gestational_days, home.as_of_date, dateKey) : null;
+
+    const day = dayQuery.data;
+    const daySchedules = useMemo(() => [...(day?.schedules ?? [])].sort(byTime), [day]);
+    const dayTotal = (day?.schedules.length ?? 0) + (day?.prenatal_records.length ?? 0) + (day?.symptom_records.length ?? 0);
+
+    // 이웃 달의 날짜를 누르면 그 달로 넘어갑니다.
+    const selectDate = (dateKey: string) => {
+        const { year, month } = parseDateKey(dateKey);
+        setSelectedKey(dateKey);
+        setView({ year, month });
+    };
+
+    const moveMonth = (delta: number) => setView((current) => shiftMonth(current.year, current.month, delta));
+
+    const goToday = () => selectDate(todayKey);
+
+    const closeModal = () => setModal({ type: "none" });
+
+    const monthError = monthQuery.error ?? dayQuery.error;
+    if (!validId || (monthError instanceof CalenderApiError && (monthError.status === 401 || monthError.status === 404))) {
+        const unauthorized = monthError instanceof CalenderApiError && monthError.status === 401;
+        return (
+            <section role="alert" className="rounded-feed-lg border border-line p-12 text-center font-pretendard text-ink">
+                <h1 className="text-xl font-bold">{unauthorized ? "로그인이 필요해요" : "임신 정보를 찾을 수 없어요"}</h1>
+                <Link
+                    href={unauthorized ? `/login?redirect=${encodeURIComponent(`/pregnancies/${pregnancyId}/calendars`)}` : "/my"}
+                    className={`mt-6 inline-flex h-12 items-center rounded-pill bg-brand px-6 text-small font-bold text-white hover:bg-brand-hover ${FOCUS_RING}`}>
+                    {unauthorized ? "로그인" : "마이페이지"}
+                </Link>
+            </section>
+        );
+    }
+
+    const modalDateKey = modal.type === "form" && modal.schedule ? kstDateKey(modal.schedule.calender_schedule_time) : selectedKey;
+
+    return (
+        <div className="font-pretendard text-ink">
+            <div className="grid grid-cols-[minmax(0,1fr)_310px] items-start gap-6">
+                <section aria-labelledby="calendar-heading" className="rounded-feed-lg border border-line bg-surface p-12">
+                    <div className="flex items-start justify-between gap-4">
+                        <div>
+                            <h1 id="calendar-heading" className="text-[28px] leading-[1.4] font-extrabold">임신 케어 캘린더</h1>
+                            <p className="mt-2 text-small text-mute">검진, 건강 기록, 중요한 일정을 한눈에 관리해요.</p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <button
+                                type="button"
+                                onClick={() => moveMonth(-1)}
+                                aria-label="이전 달"
+                                className={`flex size-10 items-center justify-center rounded-pill bg-surface-alt text-mute hover:text-ink ${FOCUS_RING}`}>
+                                <ChevronLeft size={18} aria-hidden="true" />
+                            </button>
+                            <p className="min-w-34 text-center text-[22px] font-bold" aria-live="polite">{view.year}년 {view.month}월</p>
+                            <button
+                                type="button"
+                                onClick={() => moveMonth(1)}
+                                aria-label="다음 달"
+                                className={`flex size-10 items-center justify-center rounded-pill bg-surface-alt text-mute hover:text-ink ${FOCUS_RING}`}>
+                                <ChevronRight size={18} aria-hidden="true" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={goToday}
+                                className={`h-10 rounded-pill border border-line px-5 text-small font-bold hover:bg-surface-alt ${FOCUS_RING}`}>
+                                오늘
+                            </button>
+                        </div>
+                    </div>
+
+                    <div role="tablist" aria-label="기록 종류" className="mt-8 grid grid-cols-4 rounded-pill bg-surface-alt p-1">
+                        {FILTERS.map(({ id, label }) => {
+                            const active = filter === id;
+                            return (
+                                <button
+                                    key={id}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={active}
+                                    onClick={() => setFilter(id)}
+                                    className={`flex h-13 items-center justify-center gap-2 rounded-pill text-base font-bold ${
+                                        active ? "bg-brand text-white" : "text-mute hover:text-ink"
+                                    } ${FOCUS_RING}`}>
+                                    {id !== "all" && <span className={`size-2 rounded-pill ${CALENDAR_KINDS[id].dot}`} aria-hidden="true" />}
+                                    {label}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <div className="mt-8">
+                        <CalendarGrid
+                            year={view.year}
+                            month={view.month}
+                            selectedKey={selectedKey}
+                            todayKey={todayKey}
+                            filter={filter}
+                            schedulesByDate={schedulesByDate}
+                            recordsByDate={recordsByDate}
+                            symptomsByDate={symptomsByDate}
+                            loading={monthQuery.isPending}
+                            onSelect={selectDate}
+                        />
+                        {monthQuery.isError && (
+                            <p role="alert" className="mt-3 text-small text-mute">
+                                캘린더를 불러오지 못했어요.{" "}
+                                <button type="button" onClick={() => monthQuery.refetch()} className={`font-bold text-brand-text underline ${FOCUS_RING}`}>
+                                    다시 시도
+                                </button>
+                            </p>
+                        )}
+                    </div>
+                </section>
+
+                <DayDetailPanel
+                    pregnancyId={pregnancyId}
+                    dateKey={selectedKey}
+                    isToday={selectedKey === todayKey}
+                    gestation={gestationOf(selectedKey)}
+                    filter={filter}
+                    day={day}
+                    loading={dayQuery.isPending}
+                    error={dayQuery.isError}
+                    monthSchedules={monthSchedules}
+                    onRetry={() => dayQuery.refetch()}
+                    onSelectDate={selectDate}
+                    onSelectSchedule={(schedule) => setModal({ type: "form", schedule })}
+                    onShowAll={() => setModal({ type: "all" })}
+                    onAdd={() => setModal({ type: "form", schedule: null })}
+                />
+            </div>
+
+            <p className="mt-6 flex items-center gap-2 text-small text-mute">
+                <Info size={16} className="shrink-0" aria-hidden="true" />
+                일정은 병원에서 등록한 진료기록과 자동으로 연동돼요. 자세한 진료내용은 병원에 문의하세요.
+            </p>
+
+            {modal.type === "all" && (
+                <AllSchedulesModal
+                    dateKey={selectedKey}
+                    gestation={gestationOf(selectedKey)}
+                    totalCount={dayTotal}
+                    schedules={daySchedules}
+                    onSelect={(schedule) => setModal({ type: "form", schedule })}
+                    onClose={closeModal}
+                />
+            )}
+            {modal.type === "form" && (
+                <ScheduleFormModal
+                    key={modal.schedule?.id ?? "new"}
+                    pregnancyId={pregnancyId}
+                    schedule={modal.schedule}
+                    dateKey={modalDateKey}
+                    gestation={gestationOf(modalDateKey)}
+                    onClose={closeModal}
+                />
+            )}
+        </div>
+    );
+}
