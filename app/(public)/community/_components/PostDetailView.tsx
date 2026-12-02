@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Eye, MessageCircle } from "lucide-react";
-import { parsePostContent, type PostMediaKind } from "@/lib/community/postContent";
+import { parsePostContent } from "@/lib/community/postContent";
+import type { PostMediaKind } from "@/types/community/postContent.type";
 import type { CommunityPostDetail } from "@/types/community/community.type";
 import CommunityCommentSection from "./CommunityCommentSection";
 import CommunityLikeButton from "./CommunityLikeButton";

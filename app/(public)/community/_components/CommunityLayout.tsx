@@ -14,6 +14,7 @@ import {
     getFeedPagePath,
     getWritePostPath,
 } from "@/constants/community/feed";
+import useDailyQuote from "@/hooks/community/useDailyQuote";
 import useHydrated from "@/hooks/community/useHydrated";
 import CategoryList from "./CategoryList";
 import DailyQuoteCard from "./DailyQuoteCard";
@@ -24,8 +25,6 @@ import PostList from "./PostList";
 import PostSearchInput from "./PostSearchInput";
 import SortTabs from "./SortTabs";
 import WritePostButton from "./WritePostButton";
-
-const DAILY_QUOTE = "완벽하지 않아도 괜찮아요.\n오늘도 충분히 잘하고 있어요. 💛";
 
 // 3단 레이아웃입니다. 좌측 패널, 중앙 목록, 우측 패널이 모두 구현되어 있습니다.
 // 폭: 좌 294 / 중앙 682 / 우 288, 단 사이 간격 28 (Desktop N 콘텐츠 1320).
@@ -42,6 +41,7 @@ export default function CommunityLayout() {
     const centerRef = useRef<HTMLElement>(null);
 
     const hydrated = useHydrated();
+    const dailyQuote = useDailyQuote();
     const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
     const posts = useQuery({
@@ -164,7 +164,7 @@ export default function CommunityLayout() {
                 </section>
 
                 <aside aria-label="추천 정보" className="sticky top-26 mt-[61px] flex max-h-[calc(100vh-8rem)] flex-col gap-[17px] overflow-y-auto">
-                    <DailyQuoteCard message={DAILY_QUOTE} />
+                    <DailyQuoteCard message={dailyQuote} />
                     <PopularProductCard products={products.data ?? []} />
                 </aside>
             </div>

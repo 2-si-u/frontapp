@@ -1,10 +1,4 @@
-import type { FeedCategoryId } from "@/types/community/communityFeed.type";
-
-export interface FeedCategory {
-    id: FeedCategoryId;
-    label: string;
-    color: string;
-}
+import type { FeedCategory, FeedCategoryId } from "@/types/community/communityFeed.type";
 
 export const FEED_CATEGORIES: FeedCategory[] = [
     { id: "all", label: "전체 피드", color: "bg-cat-all" },

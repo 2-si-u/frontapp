@@ -4,7 +4,8 @@ import { Fragment, type RefObject, type SyntheticEvent } from "react";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { FOCUS_RING } from "@/constants/community/feed";
 import { PHOTO_ALIGN_CLASSES, PHOTO_ALIGN_OPTIONS, PHOTO_SIZE_OPTIONS, PHOTO_WIDTH_CLASSES } from "@/constants/community/write";
-import { moveMedia, styleMedia, type EditorContent, type EditorCursor } from "@/lib/community/editorContent";
+import { moveMedia, styleMedia } from "@/lib/community/editorContent";
+import type { EditorContent, EditorCursor } from "@/types/community/editorContent.type";
 
 interface PostContentEditorProps {
     id: string;
