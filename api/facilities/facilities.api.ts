@@ -2,7 +2,7 @@ import { HOSPITAL_TYPES } from "@/types/facilities/facilities.type";
 import type {
   HospitalList,
   HospitalVO,
-  NestepHospitalVO,
+  NestepHospitalVO, 
 } from "@/types/facilities/facilities.type";
 
 const hospitalsPath =

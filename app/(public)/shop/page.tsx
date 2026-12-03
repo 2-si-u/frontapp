@@ -1,3 +1,5 @@
+import BabyshopHome from "@/components/shop/home/BabyshopHome";
+
 export default function Page() {
-  return <h1>베이비샵</h1>;
+    return <BabyshopHome />;
 }

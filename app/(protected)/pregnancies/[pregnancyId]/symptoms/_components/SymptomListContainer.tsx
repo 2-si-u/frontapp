@@ -1,0 +1,131 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+    SymptomApiError, deleteSymptomRecordApi, getSymptomListApi, getSymptomSummaryApi,
+} from "@/api/symptoms/symptom.api";
+import { getTodayKey, parseDateKey } from "@/lib/calender";
+import {
+    DEFAULT_PERIOD_VALUE, LIST_PAGE_SIZE, PERIOD_OPTIONS, formatDotDate,
+} from "@/lib/symptom-view";
+import useAuthStore from "@/stores/useAuthStore";
+import type { SymptomListItemDTO, SymptomType } from "@/types/symptom/symptom.type";
+import SymptomListPanel from "./SymptomListPanel";
+import SymptomMonthSummary from "./SymptomMonthSummary";
+
+// 증상 목록 페이지(증상일지 메뉴): 나의 증상 기록(필터·기간·더보기·삭제) + 월 증상 요약
+export default function SymptomListContainer({ pregnancyId }: { pregnancyId: string }) {
+    const queryClient = useQueryClient();
+    const userId = useAuthStore((state) => state.user?.id);
+    const sessionVersion = useAuthStore((state) => state.sessionVersion);
+    const validId = /^\d+$/.test(pregnancyId) && Number(pregnancyId) > 0;
+    const enabled = validId && (userId !== undefined || sessionVersion === 0);
+
+    const [todayKey] = useState(getTodayKey);
+    const [periodValue, setPeriodValue] = useState(DEFAULT_PERIOD_VALUE);
+    const [selectedSymptoms, setSelectedSymptoms] = useState<SymptomType[]>([]);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
+
+    const periodDays = PERIOD_OPTIONS.find((option) => option.value === periodValue)?.days ?? null;
+    const baseKey = ["symptom", sessionVersion, userId, pregnancyId] as const;
+
+    // 기간·증상 필터가 적용된 목록 (이전 기록 더보기는 다음 페이지를 이어서 불러온다)
+    const listQuery = useInfiniteQuery({
+        queryKey: [...baseKey, "list", periodDays, selectedSymptoms],
+        queryFn: ({ pageParam, signal }) =>
+            getSymptomListApi(
+                pregnancyId,
+                { periodDays, symptoms: selectedSymptoms, offset: pageParam, limit: LIST_PAGE_SIZE },
+                signal,
+            ),
+        initialPageParam: 0,
+        getNextPageParam: (last) => (last.has_more ? last.offset + last.limit : undefined),
+        enabled,
+        retry: false,
+    });
+
+    // 필터와 상관없이 기록이 하나라도 있는지 (없을 때만 "아직 기록된 증상이 없어요" 빈 화면)
+    const anyQuery = useQuery({
+        queryKey: [...baseKey, "any"],
+        queryFn: ({ signal }) =>
+            getSymptomListApi(pregnancyId, { periodDays: null, symptoms: [], offset: 0, limit: 1 }, signal),
+        enabled,
+        retry: false,
+    });
+
+    const summaryQuery = useQuery({
+        queryKey: [...baseKey, "summary"],
+        queryFn: ({ signal }) => getSymptomSummaryApi(pregnancyId, signal),
+        enabled,
+        retry: false,
+    });
+
+    const deleteMutation = useMutation({
+        mutationFn: (item: SymptomListItemDTO) => deleteSymptomRecordApi(pregnancyId, item.id),
+        onSuccess: () => {
+            setDeleteError(null);
+            queryClient.invalidateQueries({ queryKey: ["symptom"] });
+            queryClient.invalidateQueries({ queryKey: ["calender"] });
+        },
+        onError: (error) => setDeleteError(error.message),
+    });
+
+    const handleDelete = (item: SymptomListItemDTO) => {
+        if (!window.confirm(`${formatDotDate(item.record_date)} 증상 기록을 삭제할까요? 삭제한 기록은 되돌릴 수 없어요.`)) return;
+        deleteMutation.mutate(item);
+    };
+
+    const toggleSymptom = (symptom: SymptomType) =>
+        setSelectedSymptoms((current) =>
+            current.includes(symptom) ? current.filter((item) => item !== symptom) : [...current, symptom],
+        );
+
+    const firstError = listQuery.error ?? anyQuery.error ?? summaryQuery.error;
+    const unauthorized = firstError instanceof SymptomApiError && firstError.status === 401;
+    // 404 중에서도 "임신 정보" 오류만 안내 화면으로 보여주고, 그 밖의 오류(서버 라우트 없음 등)는 실제 메시지를 목록 영역에 표시한다.
+    const pregnancyMissing =
+        firstError instanceof SymptomApiError && firstError.status === 404 && firstError.message.includes("임신 정보");
+    if (!validId || unauthorized || pregnancyMissing) {
+        return (
+            <section role="alert" className="rounded-feed-lg border border-line p-12 text-center font-pretendard text-ink">
+                <h1 className="text-xl font-bold">{unauthorized ? "로그인이 필요해요" : "임신 정보를 찾을 수 없어요"}</h1>
+                <Link
+                    href={unauthorized ? `/login?redirect=${encodeURIComponent(`/pregnancies/${pregnancyId}/symptoms`)}` : "/my"}
+                    className="mt-6 inline-flex h-12 items-center rounded-pill bg-brand px-6 text-small font-bold text-white hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-text">
+                    {unauthorized ? "로그인" : "마이페이지"}
+                </Link>
+            </section>
+        );
+    }
+
+    const items = listQuery.data?.pages.flatMap((page) => page.items) ?? [];
+    const loading = listQuery.isPending || anyQuery.isPending;
+    const errorMessage = listQuery.error?.message ?? anyQuery.error?.message ?? deleteError;
+    const hasAnyRecord = (anyQuery.data?.total_count ?? 0) > 0;
+    const month = summaryQuery.data?.month ?? parseDateKey(todayKey).month;
+
+    return (
+        <div className="grid grid-cols-[minmax(0,1fr)_422px] items-stretch gap-6 font-pretendard">
+            <SymptomListPanel
+                pregnancyId={pregnancyId}
+                todayKey={todayKey}
+                items={items}
+                loading={loading}
+                errorMessage={errorMessage}
+                hasAnyRecord={hasAnyRecord}
+                selectedSymptoms={selectedSymptoms}
+                periodValue={periodValue}
+                hasMore={listQuery.hasNextPage}
+                loadingMore={listQuery.isFetchingNextPage}
+                deletingId={deleteMutation.isPending ? deleteMutation.variables?.id ?? null : null}
+                onToggleSymptom={toggleSymptom}
+                onChangePeriod={setPeriodValue}
+                onLoadMore={() => listQuery.fetchNextPage()}
+                onDelete={handleDelete}
+            />
+            <SymptomMonthSummary pregnancyId={pregnancyId} month={month} summary={summaryQuery.data} />
+        </div>
+    );
+}

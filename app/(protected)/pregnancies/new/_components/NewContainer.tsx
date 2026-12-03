@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import ExistingPregnancyRedirect from "@/components/pregnancy/ExistingPregnancyRedirect";
 import { createPregnancyApi } from "@/api/pregnancies/pregnancy.api";
 import NewInput, { changeHistoryValue, GENDER_VALUES, getLmpWeeks, MAX_BABIES, MAX_GESTATIONAL_WEEKS, type BabyForm } from "./NewInput";
@@ -18,6 +19,7 @@ export default function NewContainer() {
 
     // ── 등록하기: 임신 정보와 태아 정보를 한 요청으로 서버에 저장
     const router = useRouter();
+    const queryClient = useQueryClient();
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState("");
 
@@ -72,6 +74,12 @@ export default function NewContainer() {
             });
             const pregnancyId = result.data?.pregnancy.id;
             if (pregnancyId === undefined) throw new Error("등록 결과를 확인할 수 없습니다.");
+            // 등록 전에 조회한 빈 목록이 복원되지 않도록 관련 캐시를 갱신합니다.
+            await Promise.all([["my-dashboard"], ["my-care-context"]].map(async (queryKey) => {
+                await queryClient.cancelQueries({ queryKey });
+                queryClient.removeQueries({ queryKey, type: "inactive" });
+                await queryClient.invalidateQueries({ queryKey });
+            }));
             // 등록 화면이 히스토리에 남지 않도록 replace로 이동합니다.
             router.replace(`/pregnancies/${pregnancyId}`);
         } catch (e) {

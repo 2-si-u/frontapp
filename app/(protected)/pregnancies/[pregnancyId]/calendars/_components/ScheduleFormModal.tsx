@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useForm, useWatch } from "react-hook-form";
-import { Bell, CheckCircle2, ChevronDown, Clock, MapPin, Pencil, Plus, X } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { CalendarDays, CheckCircle2, ChevronDown, Clock, MapPin, Pencil, Plus, Stethoscope, X } from "lucide-react";
+import { myPageRequest, type CareContext } from "@/api/user/my-page.api";
 import {
     createCalenderScheduleApi,
     deleteCalenderScheduleApi,
@@ -22,7 +23,7 @@ interface ScheduleFormValues {
     time: string;
     place: string;
     memo: string;
-    push: boolean;
+    doctor: string;
 }
 
 interface ScheduleFormModalProps {
@@ -48,7 +49,6 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
         register,
         handleSubmit,
         control,
-        setValue,
         setError,
         formState: { errors, dirtyFields },
     } = useForm<ScheduleFormValues>({
@@ -57,7 +57,7 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
             time: initialTime,
             place: schedule?.calender_place ?? "",
             memo: schedule?.calender_schedule_memo ?? "",
-            push: schedule?.calender_push ?? false,
+            doctor: "",
         },
     });
 
@@ -68,10 +68,20 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
     );
 
     const memoLength = (useWatch({ control, name: "memo" }) ?? "").length;
-    const push = useWatch({ control, name: "push" });
+    const doctorId = useWatch({ control, name: "doctor" });
+    const care = useQuery({
+        queryKey: ["my-care-context"],
+        queryFn: ({ signal }) => myPageRequest<CareContext>("/pregnancies/care-context", { signal }),
+        enabled: !isEdit,
+    });
+    const doctors = care.data?.requests.filter((item) =>
+        item.pregnancy_id === Number(pregnancyId) && item.status === "APPROVED" && item.doctor_available !== false) ?? [];
+    const selectedDoctor = doctors.find((item) => String(item.doctor_id) === doctorId);
+    const visitPlace = selectedDoctor?.doctor_hospital.trim();
 
     const handleSuccess = () => {
         queryClient.invalidateQueries({ queryKey: ["calender"] });
+        queryClient.invalidateQueries({ queryKey: ["pregnancy-home"] });
         onClose();
     };
 
@@ -79,7 +89,7 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
         mutationFn: (values: ScheduleFormValues) => {
             const time = toKstIso(dateKey, values.time);
             const title = values.title.trim();
-            const place = values.place.trim() || null;
+            const place = visitPlace || values.place.trim() || null;
             const memo = values.memo.trim() || null;
 
             if (!schedule) {
@@ -88,7 +98,8 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
                     calender_schedule_title: title,
                     calender_schedule_memo: memo,
                     calender_place: place,
-                    calender_push: values.push,
+                    calender_push: false,
+                    doctor_id: values.doctor ? Number(values.doctor) : null,
                 });
             }
 
@@ -98,7 +109,6 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
             if (dirtyFields.time) dto.calender_schedule_time = time;
             if (dirtyFields.place) dto.calender_place = place;
             if (dirtyFields.memo) dto.calender_schedule_memo = memo;
-            if (dirtyFields.push) dto.calender_push = values.push;
             if (Object.keys(dto).length === 0) return Promise.resolve(null);
             return updateCalenderScheduleApi(pregnancyId, schedule.id, dto);
         },
@@ -106,11 +116,20 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
     });
 
     const deleteMutation = useMutation({
-        mutationFn: () => deleteCalenderScheduleApi(pregnancyId, schedule!.id),
+        mutationFn: () => schedule?.reservation_id
+            ? myPageRequest(`/pregnancies/${pregnancyId}/calenders/visits/${schedule.reservation_id}/cancel`, {
+                method: "POST", body: JSON.stringify({ expected_version: schedule.version }),
+            })
+            : deleteCalenderScheduleApi(pregnancyId, schedule!.id),
         onSuccess: handleSuccess,
+        onError: () => void queryClient.invalidateQueries({ queryKey: ["calender"] }),
     });
 
     const onSubmit = (values: ScheduleFormValues) => {
+        if (!isEdit && values.doctor && !selectedDoctor) {
+            setError("doctor", { message: "검진받을 의료진을 다시 선택해 주세요." });
+            return;
+        }
         const timeChanged = !isEdit || dirtyFields.time;
         if (timeChanged && isPastTime(toKstIso(dateKey, values.time))) {
             setError("time", { message: "일정 시간은 현재 시각 이후여야 해요." });
@@ -121,6 +140,44 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
 
     const serverError = saveMutation.error?.message ?? deleteMutation.error?.message ?? null;
     const isPending = saveMutation.isPending || deleteMutation.isPending;
+
+    if (schedule?.reservation_id) return (
+        <ModalFrame label="검진 방문 일정 상세" onClose={onClose}>
+            <p className="text-small font-bold text-brand-text">검진 방문 일정</p>
+            <h2 className="mt-2 wrap-anywhere text-2xl font-extrabold">{schedule.calender_schedule_title}</h2>
+            <dl className="mt-5 divide-y divide-line border-y border-line text-small [&>div]:grid [&>div]:grid-cols-[6.5rem_minmax(0,1fr)] [&>div]:items-start [&>div]:gap-2 [&>div]:py-3 [&_dt]:flex [&_dt]:items-center [&_dt]:gap-2 [&_dt]:text-mute [&_dd]:wrap-anywhere [&_dd]:font-semibold">
+                <div>
+                    <dt><CalendarDays size={16} aria-hidden="true" /> 방문 일시</dt>
+                    <dd>{formatDayTitle(dateKey)} · {kstTimeValue(schedule.calender_schedule_time)}{gestation && <span className="mt-0.5 block font-normal text-mute">{gestation}</span>}</dd>
+                </div>
+                <div>
+                    <dt><Stethoscope size={16} aria-hidden="true" /> 검진 의료진</dt>
+                    <dd>{schedule.doctor_name || "등록된 정보 없음"}</dd>
+                </div>
+                <div>
+                    <dt><MapPin size={16} aria-hidden="true" /> {schedule.calender_place || !schedule.doctor_hospital ? "방문 장소" : "소속 병원"}</dt>
+                    <dd>{schedule.calender_place || schedule.doctor_hospital || "등록된 정보 없음"}</dd>
+                </div>
+                {typeof schedule.created_by_mother === "boolean" && <div>
+                    <dt>일정 등록</dt>
+                    <dd>{schedule.created_by_mother ? "내가 등록" : "의료진이 등록"}</dd>
+                </div>}
+            </dl>
+            {schedule.calender_schedule_memo && <div className="mt-4 rounded-feed-lg bg-brand-subtle px-4 py-3 text-small">
+                <p className="font-bold text-brand-text">내 메모</p>
+                <p className="mt-1 whitespace-pre-wrap wrap-anywhere leading-relaxed">{schedule.calender_schedule_memo}</p>
+            </div>}
+            {serverError && <p role="alert" className="mt-3 text-warning">{serverError}</p>}
+            {confirmDelete && <p className="mt-4 text-small text-mute">취소하면 해당 의료진의 방문 일정에도 반영돼요.</p>}
+            <div className="mt-6 flex justify-end gap-4">
+                <button type="button" disabled={isPending} className={FOCUS_RING} onClick={() => confirmDelete ? setConfirmDelete(false) : onClose()}>{confirmDelete ? "돌아가기" : "닫기"}</button>
+                <button type="button" disabled={isPending} className={`font-bold text-warning ${FOCUS_RING}`}
+                    onClick={() => confirmDelete ? deleteMutation.mutate() : setConfirmDelete(true)}>
+                    {isPending ? "취소하는 중…" : confirmDelete ? "방문 일정 취소 확정" : "방문 일정 취소"}
+                </button>
+            </div>
+        </ModalFrame>
+    );
 
     return (
         <ModalFrame label={isEdit ? "일정 수정" : "일정 추가"} onClose={onClose}>
@@ -188,18 +245,39 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
                         {errors.time && <p role="alert" className="mt-1.5 text-caption text-warning">{errors.time.message}</p>}
                     </div>
 
+                    {!isEdit && <div>
+                        <label htmlFor="schedule-doctor" className="mb-2 block text-small font-bold">검진받을 의료진</label>
+                        <div className={fieldClass}>
+                            <Stethoscope size={16} className="shrink-0 text-mute" aria-hidden="true" />
+                            <select id="schedule-doctor" aria-describedby="schedule-doctor-help"
+                                aria-invalid={errors.doctor ? true : undefined}
+                                className={`${inputClass} cursor-pointer appearance-none`} {...register("doctor")}>
+                                <option value="">개인 일정으로 등록</option>
+                                {doctors.map((item) => <option key={item.id} value={item.doctor_id}>{item.doctor_name} · {item.doctor_hospital}</option>)}
+                            </select>
+                            <ChevronDown size={16} className="pointer-events-none shrink-0 text-mute" aria-hidden="true" />
+                        </div>
+                        <p id="schedule-doctor-help" className="mt-2 text-caption text-mute">
+                            {care.isError ? "연결된 의료진을 불러오지 못했어요." :
+                                care.isLoading ? "연결된 의료진을 불러오는 중이에요." :
+                                doctors.length ? "이 의료진에게 검진받으러 가는 일정이에요. 일정과 메모는 해당 의료진도 볼 수 있어요." :
+                                "마이페이지에서 의료진을 연결하면 검진 방문 일정을 등록할 수 있어요."}
+                        </p>
+                        {errors.doctor && <p role="alert" className="mt-1.5 text-caption text-warning">{errors.doctor.message}</p>}
+                    </div>}
+
                     <div>
-                        <label htmlFor="schedule-place" className="mb-2 block text-small font-bold">병원 · 장소</label>
+                        <label htmlFor="schedule-place" className="mb-2 block text-small font-bold">방문 장소</label>
                         <div className={fieldClass}>
                             <MapPin size={16} className="shrink-0 text-mute" aria-hidden="true" />
-                            <input
-                                id="schedule-place"
-                                type="text"
-                                placeholder="병원 또는 장소를 입력해 주세요"
-                                className={inputClass}
-                                {...register("place")}
-                            />
+                            {/* 검진 장소를 표시하는 동안 개인 일정에 입력한 장소는 폼에 보관합니다. */}
+                            <Controller name="place" control={control} render={({ field }) => (
+                                <input {...field} id="schedule-place" type="text" value={visitPlace || field.value}
+                                    readOnly={Boolean(visitPlace)} maxLength={200}
+                                    placeholder="병원 또는 장소를 입력해 주세요" className={inputClass} />
+                            )} />
                         </div>
+                        {visitPlace && <p className="mt-2 text-caption text-mute">선택한 의료진의 소속 병원이 입력됐어요.</p>}
                     </div>
 
                     <div>
@@ -215,23 +293,6 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
                             />
                             <p className="mt-2 text-caption text-mute">{memoLength} / {MEMO_MAX_LENGTH}</p>
                         </div>
-                    </div>
-
-                    <div className="flex items-center gap-3 rounded-feed-lg bg-brand-subtle px-4 py-3.5">
-                        <Bell size={18} className="shrink-0 text-brand-text" aria-hidden="true" />
-                        <div className="min-w-0 flex-1">
-                            <p id="schedule-push-label" className="text-small font-bold">일정 알림 받기</p>
-                            <p className="mt-0.5 text-caption text-mute">하루 전 · 1시간 전에 알려드려요</p>
-                        </div>
-                        <button
-                            type="button"
-                            role="switch"
-                            aria-checked={push}
-                            aria-labelledby="schedule-push-label"
-                            onClick={() => setValue("push", !push, { shouldDirty: true })}
-                            className={`relative h-7 w-12 shrink-0 rounded-pill transition-colors ${push ? "bg-brand" : "bg-line"} ${FOCUS_RING}`}>
-                            <span className={`absolute top-1 size-5 rounded-pill bg-surface transition-all ${push ? "left-6" : "left-1"}`} />
-                        </button>
                     </div>
                 </div>
 
