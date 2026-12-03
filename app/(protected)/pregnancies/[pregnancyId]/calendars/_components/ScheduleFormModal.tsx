@@ -74,7 +74,7 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
         enabled: !isEdit,
     });
     const doctors = care.data?.requests.filter((item) =>
-        item.pregnancy_id === Number(pregnancyId) && item.status === "APPROVED") ?? [];
+        item.pregnancy_id === Number(pregnancyId) && item.status === "APPROVED" && item.doctor_available !== false) ?? [];
 
     const handleSuccess = () => {
         queryClient.invalidateQueries({ queryKey: ["calender"] });

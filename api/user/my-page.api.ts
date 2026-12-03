@@ -27,6 +27,7 @@ export interface CareDoctor { id: number; doctor_name: string; doctor_hospital: 
 export interface CareContext {
     requests: (CareDoctor & {
         doctor_id: number;
+        doctor_available?: boolean;
         pregnancy_id: number;
         status: string;
         approved_at: string | null;

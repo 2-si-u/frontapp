@@ -76,7 +76,7 @@ export default function DoctorConnection({ pregnancies }: { pregnancies: Pregnan
         {(hospitals.isError || doctors.isError || request.isError) && <p role="alert" className="text-sm text-red-700">{(request.error ?? hospitals.error ?? doctors.error)?.message}</p>}
         {request.isSuccess && <p role="status" className="text-sm text-teal-700">의료진에게 연결 요청을 보냈어요.</p>}
         {pending.map((item) =>
-            <p key={item.id} className="text-sm text-slate-600">{item.doctor_hospital} · {item.doctor_name} · 수락 대기</p>)}
+            <p key={item.id} className="text-sm text-slate-600">{item.doctor_hospital} · {item.doctor_name} · {item.doctor_available === false ? "현재 연결 불가" : "수락 대기"}</p>)}
 
         <section aria-labelledby="connected-doctors" className="mt-6 border-t border-slate-100 pt-6">
             <h3 id="connected-doctors" className="mb-3 text-lg font-extrabold">연결된 의료진</h3>
@@ -99,6 +99,7 @@ export default function DoctorConnection({ pregnancies }: { pregnancies: Pregnan
                                 </span>
                                 <div>
                                     <p className="font-bold">{item.doctor_name} 의료진</p>
+                                    {item.doctor_available === false && <p className="mt-1 text-xs text-slate-600">현재 연결 불가</p>}
                                     <p className="mt-1 text-sm text-slate-600">{item.doctor_hospital}</p>
                                     {(babyNames || approvedDate) && <p className="mt-1 text-xs text-slate-600">
                                         {[babyNames, approvedDate && `${approvedDate} 연결`].filter(Boolean).join(" · ")}

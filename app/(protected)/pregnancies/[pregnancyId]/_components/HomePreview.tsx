@@ -11,7 +11,7 @@ export function CareTeam({ pregnancyId }: { pregnancyId: number }) {
         queryKey: ["my-care-context"],
         queryFn: ({ signal }) => myPageRequest<CareContext>("/pregnancies/care-context", { signal }),
     });
-    const doctors = care.data?.requests.filter((row) => row.pregnancy_id === pregnancyId && row.status === "APPROVED") ?? [];
+    const doctors = care.data?.requests.filter((row) => row.pregnancy_id === pregnancyId && row.status === "APPROVED" && row.doctor_available !== false) ?? [];
     return <section className="mt-10" aria-labelledby="care-team-heading">
         <div className="flex items-center justify-between">
             <h2 id="care-team-heading" className="text-lg font-bold">담당 의료진</h2>
