@@ -1,0 +1,37 @@
+// GET /main 응답 (백엔드 app/schema/main_schema.py 와 같은 이름을 씁니다)
+export interface MainJourneyDTO {
+    pregnancy_id: number;
+    gestational_weeks: number;
+    gestational_days: number;
+    due_date: string; // YYYY-MM-DD
+}
+
+export interface MainScheduleDTO {
+    id: number;
+    source: "calendar" | "reservation";
+    title: string;
+    scheduled_at: string;
+}
+
+export interface MainMonthScheduleDTO {
+    total_count: number;
+    items: MainScheduleDTO[];
+}
+
+export interface MainPopularPostDTO {
+    id: number;
+    category: string;
+    title: string;
+    author_name: string;
+    thumbnail_url: string | null;
+}
+
+export interface MainPageDTO {
+    is_logged_in: boolean;
+    journey: MainJourneyDTO | null;
+    month_schedule: MainMonthScheduleDTO | null;
+    popular_posts: MainPopularPostDTO[];
+}
+
+// 개인 정보 영역의 화면 상태: 불러오는 중, 실패, 비로그인, 임신 정보 없음, 정상
+export type MainStatus = "loading" | "error" | "guest" | "empty" | "ready";
