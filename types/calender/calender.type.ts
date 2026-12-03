@@ -2,7 +2,10 @@
 
 export interface CalenderScheduleResponseDTO {
     id: number;
-    calender_id: number;
+    calender_id: number | null;
+    reservation_id?: number | null;
+    doctor_name?: string | null;
+    version?: number | null;
     calender_schedule_time: string;
     calender_schedule_title: string;
     calender_schedule_memo: string | null;
@@ -11,6 +14,7 @@ export interface CalenderScheduleResponseDTO {
 }
 
 export interface CalenderScheduleCreateDTO {
+    doctor_id?: number | null;
     calender_schedule_time: string;
     calender_schedule_title: string;
     calender_schedule_memo: string | null;
@@ -19,7 +23,7 @@ export interface CalenderScheduleCreateDTO {
 }
 
 // 보낸 필드만 수정됩니다. 시간은 바뀐 경우에만 보내야 합니다(과거 시간 검증 때문).
-export type CalenderScheduleUpdateDTO = Partial<CalenderScheduleCreateDTO>;
+export type CalenderScheduleUpdateDTO = Partial<Omit<CalenderScheduleCreateDTO, "doctor_id">>;
 
 export interface CalenderPrenatalRecordDTO {
     id: number;

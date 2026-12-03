@@ -1,0 +1,84 @@
+"use client";
+
+import { useEffect, useId, useState, type ChangeEvent } from "react";
+import Image from "next/image";
+import { Camera, UserRound } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { saveProfileImage, type MyDashboardData } from "@/api/user/my-page.api";
+
+const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+const button = "rounded-full border border-slate-200 px-5 py-2 text-sm font-bold enabled:cursor-pointer disabled:cursor-default disabled:opacity-40";
+
+export default function ProfilePhoto({ savedUrl }: { savedUrl: string | null }) {
+    const fileInputId = useId();
+    const queryClient = useQueryClient();
+
+    // 아직 저장하지 않은 파일과 미리보기 주소를 함께 보관합니다.
+    const [selection, setSelection] = useState<{ file: File; url: string } | null>(null);
+    const [error, setError] = useState("");
+    const [failedImageUrl, setFailedImageUrl] = useState<string>();
+    const displayUrl = selection?.url ?? savedUrl;
+
+    // 파일을 교체하거나 미리보기를 닫으면 브라우저 메모리를 정리합니다.
+    useEffect(() => {
+        return () => { if (selection) URL.revokeObjectURL(selection.url); };
+    }, [selection]);
+
+    // 저장 결과로 기존 사진을 갱신하고 선택 상태를 비웁니다.
+    const upload = useMutation({
+        mutationFn: saveProfileImage,
+        onSuccess: ({ user_profile_image_url }) => {
+            queryClient.setQueryData<MyDashboardData>(["my-dashboard"], (previous) =>
+                previous ? { ...previous, user_profile_image_url } : previous);
+            setSelection(null);
+        },
+        onError: () => {
+            setSelection(null);
+        },
+    });
+
+    function selectPhoto(event: ChangeEvent<HTMLInputElement>) {
+        const file = event.currentTarget.files?.[0];
+        event.currentTarget.value = "";
+        if (!file) return;
+        upload.reset();
+        setError("");
+        setSelection(null);
+        if (!allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+            setError("5MB 이하의 JPG·PNG·WEBP 사진을 선택해 주세요.");
+            return;
+        }
+        setSelection({ file, url: URL.createObjectURL(file) });
+    }
+
+    function cancelPhoto() {
+        // 미리보기만 비우면 서버에 저장된 기존 이미지가 다시 표시됩니다.
+        setSelection(null);
+        setError("");
+        upload.reset();
+    }
+
+    const canChange = Boolean(selection) && !upload.isPending;
+    return <div className="mb-5 flex flex-col items-center">
+        <div className="relative">
+            <div className="relative grid size-32 place-items-center overflow-hidden rounded-full border-4 border-primary bg-teal-50">
+                {displayUrl && displayUrl !== failedImageUrl
+                    ? <Image src={displayUrl} alt="프로필 사진" fill sizes="128px" unoptimized className="object-cover" onError={() => setFailedImageUrl(displayUrl)} />
+                    : <UserRound aria-hidden className="size-14 text-teal-700" />}
+            </div>
+            <input id={fileInputId} type="file" accept={allowedTypes.join(",")} disabled={upload.isPending}
+                className="peer sr-only" aria-label="프로필 사진 선택" onChange={selectPhoto} />
+            <label htmlFor={fileInputId} title="프로필 사진 선택"
+                className="absolute -right-1 bottom-0 grid size-11 cursor-pointer place-items-center rounded-full border-2 border-white bg-[#062344] text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-wait">
+                <Camera aria-hidden className="size-4" />
+            </label>
+        </div>
+        <div className="mt-3 flex gap-2">
+            <button type="button" className={button + " bg-[#062344] text-white"} disabled={!canChange}
+                onClick={() => { if (selection) upload.mutate(selection.file); }}>{upload.isPending ? "저장 중…" : "저장"}</button>
+            <button type="button" className={button} disabled={!canChange} onClick={cancelPhoto}>취소</button>
+        </div>
+        {(error || upload.error) && <p role="alert" className="mt-2 text-sm text-red-700">{error || upload.error?.message}</p>}
+        {upload.isSuccess && <p role="status" className="sr-only">프로필 사진을 저장했어요.</p>}
+    </div>;
+}

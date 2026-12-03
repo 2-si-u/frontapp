@@ -9,7 +9,8 @@ import { getPregnancyHomeApi, PregnancyHomeError } from "@/api/pregnancies/pregn
 import useAuthStore from "@/stores/useAuthStore";
 import type { PregnancyHomeDTO } from "@/types/pregnancy/pregnancy-home.type";
 import HomeEndRequest from "./HomeEndRequest";
-import { CareTeamPreview, WeeklyPreview } from "./HomePreview";
+import { CareTeam, HomeSummary } from "./HomePreview";
+import { kstDateKey } from "@/lib/calender";
 
 const actionClass = "inline-flex h-12.5 items-center justify-center rounded-full px-6 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
 
@@ -31,7 +32,6 @@ function HomeContent({ data }: { data: PregnancyHomeDTO }) {
     const stats = [
         { label: "증상일지", value: data.counts.symptom_records, href: `${base}/symptoms` },
         { label: "병원 기록", value: data.counts.prenatal_records, href: `${base}/records` },
-        { label: "사진", value: data.counts.photos, href: null },
         { label: "이달 일정", value: data.counts.month_schedules, href: `${base}/calendars` },
     ];
 
@@ -59,13 +59,13 @@ function HomeContent({ data }: { data: PregnancyHomeDTO }) {
                             </div>
                             <Link href={`${base}/update`} className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">수정</Link>
                         </div>
-                        <div className="mt-10 grid grid-cols-4 divide-x divide-[#D3F1EB]">
-                            {stats.map(({ label, value, href }, index) => {
-                                const content = <><span className={`block text-2xl font-semibold leading-7 ${index === 3 ? "text-primary" : ""}`}>{value?.toLocaleString("ko-KR") ?? "—"}</span><span className="mt-1 block text-xs text-[#7A8194]">{label}</span></>;
-                                return href ? <Link key={label} href={href} className="text-center focus-visible:outline-2 focus-visible:outline-primary">{content}</Link> : <div key={label} className="text-center" title="사진 앨범은 준비 중입니다.">{content}</div>;
-                            })}
+                        <div className="mt-10 grid grid-cols-3 divide-x divide-[#D3F1EB]">
+                            {stats.map(({ label, value, href }) => <Link key={label} href={href} className="text-center focus-visible:outline-2 focus-visible:outline-primary">
+                                <span className="block text-2xl font-semibold leading-7">{value.toLocaleString("ko-KR")}</span>
+                                <span className="mt-1 block text-xs text-[#7A8194]">{label}</span>
+                            </Link>)}
                         </div>
-                        <CareTeamPreview />
+                        {data.pregnancy_status === "PREBIRTH" && <CareTeam pregnancyId={data.pregnancy_id} />}
                     </div>
                     <section className="flex min-w-0 flex-col lg:border-l lg:border-[#E9ECF1] lg:pl-7.5" aria-labelledby="journey-heading">
                         <h2 id="journey-heading" className="text-2xl font-bold">우리의 40주 여정</h2>
@@ -93,7 +93,7 @@ function HomeContent({ data }: { data: PregnancyHomeDTO }) {
                             <span className="flex size-25 shrink-0 items-center justify-center rounded-full bg-[#E3FAF5]"><CalendarDays size={44} strokeWidth={1.8} className="text-primary" aria-hidden="true" /></span>
                             <div className="min-w-0 flex-1"><h3 className="break-words text-[28px] font-bold">{schedule.title}</h3><p className="mt-4 text-sm text-[#7A8194]">이달의 일정 {data.counts.month_schedules}건</p><p className="mt-4 text-sm font-semibold">임신 {schedule.gestational_weeks}주차</p></div>
                             <div className="min-w-40 border-l border-[#E9ECF1] pl-10"><p className="text-sm text-[#7A8194]">예정일</p><p className="mt-3 text-[28px] font-bold text-primary">{scheduleDate(schedule.scheduled_at)}</p>{schedule.place && <p className="mt-2 max-w-44 break-words text-sm text-[#7A8194]">{schedule.place}</p>}</div>
-                            <div className="flex w-35 shrink-0 flex-col gap-6"><Link href={`${base}/calendars?source=${schedule.source}&scheduleId=${schedule.id}`} className={`${actionClass} bg-primary text-white`}>일정 확인</Link><button type="button" disabled title="일정 수정은 캘린더에서 제공할 예정입니다." className={`${actionClass} border border-[#E9ECF1] disabled:cursor-default`}>일정 변경</button></div>
+                            <Link href={`${base}/calendars?date=${kstDateKey(schedule.scheduled_at)}`} className={`${actionClass} bg-primary text-white`}>일정 확인</Link>
                         </div>
                     ) : (
                         <div className="mt-9 flex min-h-36 items-center gap-8 rounded-2xl bg-[#FAFCFC] px-8">
@@ -103,7 +103,7 @@ function HomeContent({ data }: { data: PregnancyHomeDTO }) {
                 </section>
                 {data.pregnancy_status === "PREBIRTH" && <HomeEndRequest pregnancyId={data.pregnancy_id} fetuses={data.fetuses} initialRequests={data.end_requests ?? []} />}
             </div>
-            <WeeklyPreview />
+            <HomeSummary data={data} />
         </div>
     );
 }

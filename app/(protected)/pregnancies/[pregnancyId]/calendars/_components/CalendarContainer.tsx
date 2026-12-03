@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Info } from "lucide-react";
@@ -28,7 +29,7 @@ const FILTERS: { id: CalenderFilter; label: string }[] = [
 ];
 
 const byTime = (a: CalenderScheduleResponseDTO, b: CalenderScheduleResponseDTO) =>
-    a.calender_schedule_time.localeCompare(b.calender_schedule_time);
+    new Date(a.calender_schedule_time).getTime() - new Date(b.calender_schedule_time).getTime();
 
 const groupByDate = <T extends { date: string }>(items: T[]): Map<string, T[]> => {
     const map = new Map<string, T[]>();
@@ -43,9 +44,13 @@ export default function CalendarContainer({ pregnancyId }: { pregnancyId: string
     const enabled = validId && (userId !== undefined || sessionVersion === 0);
 
     const [todayKey] = useState(getTodayKey);
-    const [selectedKey, setSelectedKey] = useState(todayKey);
+    const requestedDay = useSearchParams().get("date");
+    const initialDay = requestedDay && /^20\d\d-\d\d-\d\d$/.test(requestedDay)
+        && Number.isFinite(Date.parse(requestedDay)) && new Date(requestedDay).toISOString().slice(0, 10) === requestedDay
+        ? requestedDay : todayKey;
+    const [selectedKey, setSelectedKey] = useState(initialDay);
     const [view, setView] = useState(() => {
-        const { year, month } = parseDateKey(todayKey);
+        const { year, month } = parseDateKey(initialDay);
         return { year, month };
     });
     const [filter, setFilter] = useState<CalenderFilter>("all");
@@ -219,7 +224,7 @@ export default function CalendarContainer({ pregnancyId }: { pregnancyId: string
 
             <p className="mt-6 flex items-center gap-2 text-small text-mute">
                 <Info size={16} className="shrink-0" aria-hidden="true" />
-                일정은 병원에서 등록한 진료기록과 자동으로 연동돼요. 자세한 진료내용은 병원에 문의하세요.
+                개인 일정과 담당 의료진과 공유한 방문 일정을 함께 확인할 수 있어요.
             </p>
 
             {modal.type === "all" && (
