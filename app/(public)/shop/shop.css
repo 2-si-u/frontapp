@@ -1,0 +1,24 @@
+/* 베이비샵 전용 색상/애니메이션. globals.css 를 건드리지 않고 bs-* 클래스만 생성한다. */
+@import "tailwindcss/theme.css" theme(reference);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source inline("{,hover:,group-hover:,placeholder:}{bg,text,border,fill,from}-bs-{mint,mint-soft,yellow,yellow-soft,purple,ink,sub,cream}{,/40,/60,/70,/80}");
+@source inline("animate-bs-toast");
+
+@theme static {
+    --color-bs-mint: #00C49A;
+    --color-bs-mint-soft: #D9F5EC;
+    --color-bs-yellow: #FFF35C;
+    --color-bs-yellow-soft: #FFF7A8;
+    --color-bs-purple: #6D4FD9;
+    --color-bs-ink: #2B2B2B;
+    --color-bs-sub: #8A8A8A;
+    --color-bs-cream: #F7F5EF;
+
+    --animate-bs-toast: bs-toast 0.25s ease-out both;
+
+    @keyframes bs-toast {
+        from { opacity: 0; transform: translate(-50%, 8px); }
+        to { opacity: 1; transform: translate(-50%, 0); }
+    }
+}
