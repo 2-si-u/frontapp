@@ -5,6 +5,8 @@ export interface CalenderScheduleResponseDTO {
     calender_id: number | null;
     reservation_id?: number | null;
     doctor_name?: string | null;
+    doctor_hospital?: string | null;
+    created_by_mother?: boolean | null;
     version?: number | null;
     calender_schedule_time: string;
     calender_schedule_title: string;

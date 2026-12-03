@@ -42,7 +42,7 @@ export default function ModalFrame({ label, onClose, children }: ModalFrameProps
                 aria-modal="true"
                 aria-label={label}
                 tabIndex={-1}
-                className="w-110 max-w-full rounded-3xl border border-line bg-surface p-8 text-ink outline-none">
+                className="max-h-[calc(100dvh-3rem)] w-110 max-w-full overflow-y-auto rounded-3xl border border-line bg-surface p-6 text-ink outline-none sm:p-8">
                 {children}
             </div>
         </div>
