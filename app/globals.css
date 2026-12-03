@@ -141,6 +141,7 @@ button {
 @theme {
 
     /* 커스텀 컬러 */
+    --color-track: #D0D0D0; /* 메인 페이지 40주 바의 남은 주차 */
     --color-primary: var(--primary);
     --color-nav: var(--nav-foreground);
     --color-sub-1: var(--brand-sub-1);
