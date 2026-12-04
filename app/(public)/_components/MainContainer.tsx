@@ -3,8 +3,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { getMainPageApi } from "@/api/main/main.api";
 import useAuthStore from "@/stores/useAuthStore";
+import useLoginPromptStore from "@/stores/useLoginPromptStore";
 import type { MainStatus } from "@/types/main/main.type";
+import { PREVIEW_JOURNEY, PREVIEW_MONTH_SCHEDULE, PREVIEW_POSTS } from "../_data/guest-preview";
 import AppDownloadSection from "./AppDownloadSection";
+import FloatingStartButton from "./FloatingStartButton";
 import HeroSection from "./HeroSection";
 import JourneySection from "./JourneySection";
 import PopularPostSection from "./PopularPostSection";
@@ -15,6 +18,8 @@ import ShopSection from "./ShopSection";
 export default function MainContainer() {
     const userId = useAuthStore((state) => state.user?.id);
     const sessionVersion = useAuthStore((state) => state.sessionVersion);
+    const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+    const openLoginPrompt = useLoginPromptStore((state) => state.open);
     // 로그인·로그아웃이 일어나면 키가 바뀌어 다시 조회합니다.
     const { data, isError, refetch } = useQuery({
         queryKey: ["main-page", sessionVersion, userId],
@@ -25,19 +30,25 @@ export default function MainContainer() {
 
     const status: MainStatus = data
         ? !data.is_logged_in ? "guest" : data.journey ? "ready" : "empty"
-        : isError ? "error" : "loading";
+        : isError ? (isAuthenticated ? "error" : "guest") : "loading";
+    // 비로그인 방문자에게는 예시 데이터를 보여주고, 회원 전용 항목을 누르면 로그인을 안내합니다.
+    const isGuest = status === "guest";
+    const handleRequireLogin = isGuest ? openLoginPrompt : undefined;
+    // 커뮤니티는 비로그인도 볼 수 있으므로 실제 인기글을 보여주고, 글이 하나도 없을 때만 예시 글로 채웁니다.
+    const isPreviewPosts = isGuest && !data?.popular_posts.length;
     const journey = data?.journey ?? null;
     const handleRetry = () => void refetch();
 
     return (
         // data-full-bleed: UserPageLayout 이 이 화면만 본문 폭을 화면 전체로 넓힙니다.
         <div data-full-bleed className="bg-surface">
-            <HeroSection startHref={journey ? `/pregnancies/${journey.pregnancy_id}` : "/pregnancies/new"} />
-            <JourneySection status={status} journey={journey} onRetry={handleRetry} />
-            <ScheduleSection status={status} journey={journey} monthSchedule={data?.month_schedule ?? null} />
-            <PopularPostSection posts={data?.popular_posts} isError={!data && isError} onRetry={handleRetry} />
+            <HeroSection />
+            <JourneySection status={status} journey={isGuest ? PREVIEW_JOURNEY : journey} onRetry={handleRetry} />
+            <ScheduleSection status={status} journey={journey} monthSchedule={isGuest ? PREVIEW_MONTH_SCHEDULE : data?.month_schedule ?? null} onRequireLogin={handleRequireLogin} />
+            <PopularPostSection posts={isPreviewPosts ? PREVIEW_POSTS : data?.popular_posts} isPreview={isPreviewPosts} isError={!data && status === "error"} onRetry={handleRetry} />
             <ShopSection />
             <AppDownloadSection />
+            <FloatingStartButton href={journey ? `/pregnancies/${journey.pregnancy_id}` : "/pregnancies/new"} />
         </div>
     );
 }
