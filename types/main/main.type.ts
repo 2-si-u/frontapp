@@ -26,6 +26,11 @@ export interface MainPopularPostDTO {
     thumbnail_url: string | null;
 }
 
+// 인기글 카드 표시용. category_label 은 비로그인 예시 글처럼 게시판 이름을 직접 지정할 때만 씁니다.
+export interface MainPostCard extends MainPopularPostDTO {
+    category_label?: string;
+}
+
 export interface MainPageDTO {
     is_logged_in: boolean;
     journey: MainJourneyDTO | null;

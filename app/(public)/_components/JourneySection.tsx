@@ -3,22 +3,24 @@ import Link from "next/link";
 import type { MainJourneyDTO, MainStatus } from "@/types/main/main.type";
 
 // 타임라인의 눈금 주차와 가로 위치(px, 1320 본문 기준). 시안처럼 구간 폭이 모두 같습니다.
+// 바는 1123 에서 끝나고, 그 오른쪽(본문 안)에 엄마가 섭니다. 좁은 화면에서도 엄마가 잘리지 않습니다.
 const MILESTONES = [
     { week: 1, x: 11 },
-    { week: 10, x: 335 },
-    { week: 20, x: 660 },
-    { week: 30, x: 985 },
-    { week: 40, x: 1310 },
+    { week: 10, x: 289 },
+    { week: 20, x: 567 },
+    { week: 30, x: 845 },
+    { week: 40, x: 1123 },
 ];
 
 const TOTAL_WEEKS = 40;
-const BAR_END_X = MILESTONES[MILESTONES.length - 1].x;
+const BAR_START_X = MILESTONES[0].x;
 
-// 아기가 산모 일러스트와 겹치지 않는 가장 왼쪽 위치. 이보다 적게 남으면 아기는 엄마 곁에 머뭅니다.
-const BABY_MIN_X = 235;
+// 엄마는 게이지 바 끝의 오른쪽에 서고, 바를 다 채우면 아기가 바 끝에서 엄마를 만납니다.
+// 아기가 산모 일러스트와 겹치지 않는 가장 오른쪽 위치
+const BABY_MAX_X = 1043;
 // 말풍선이 산모 얼굴을 가리거나 화면 밖으로 나가지 않는 중심 위치 범위 (꼬리는 계속 아기를 가리킵니다)
-const BUBBLE_MIN_X = 310;
-const BUBBLE_MAX_X = 1200;
+const BUBBLE_MIN_X = 120;
+const BUBBLE_MAX_X = 963;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -37,12 +39,6 @@ const formatDueDate = (value: string) => {
     return `${year}년 ${month}월 ${day}일`;
 };
 
-// 개인 정보를 보여줄 수 없는 상태에서 카드 안에 표시할 안내
-const NOTICES = {
-    guest: { text: "로그인하면 우리 아기의 주수와 예정일을 확인할 수 있어요.", label: "로그인", href: "/login" },
-    empty: { text: "임신 정보를 등록하면 40주 여정이 시작돼요.", label: "임신 정보 등록", href: "/pregnancies/new" },
-};
-
 const actionClass = "inline-flex h-11 shrink-0 items-center rounded-pill bg-primary px-6 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
 
 interface JourneySectionProps {
@@ -54,11 +50,11 @@ interface JourneySectionProps {
 // "우리의 40주 여정": 현재 주수·예정일 카드와 주차 타임라인
 export default function JourneySection({ status, journey, onRetry }: JourneySectionProps) {
     const weeks = journey ? `${journey.gestational_weeks}주 ${journey.gestational_days}일` : "";
-    // 출산까지의 카운트다운: 아기는 "남은 주차"(40 - 지난 주차) 눈금에 있고, 주차가 늘수록 왼쪽의 엄마에게 다가갑니다.
+    // 게이지는 왼쪽에서 오른쪽으로 찹니다. 아기는 지난 주차 위치에 있고, 주차가 늘수록 오른쪽의 엄마에게 다가갑니다.
     const elapsed = journey ? Math.min(TOTAL_WEEKS, journey.gestational_weeks + journey.gestational_days / 7) : 0;
-    // 초록색(지난 주차)은 fillX 부터 오른쪽 끝까지, 회색(남은 주차)은 그 왼쪽입니다.
-    const fillX = elapsed > 0 ? weekToX(TOTAL_WEEKS - elapsed) : BAR_END_X;
-    const babyX = Math.max(BABY_MIN_X, fillX);
+    // 초록색(지난 주차)은 왼쪽 끝부터 fillX 까지, 회색(남은 주차)은 그 오른쪽입니다.
+    const fillX = elapsed > 0 ? weekToX(elapsed) : BAR_START_X;
+    const babyX = Math.min(BABY_MAX_X, fillX);
     const bubbleShift = clamp(babyX, BUBBLE_MIN_X, BUBBLE_MAX_X) - babyX;
     const remainingDays = journey ? Math.max(0, TOTAL_WEEKS * 7 - (journey.gestational_weeks * 7 + journey.gestational_days)) : TOTAL_WEEKS * 7;
     const progressText = journey
@@ -80,10 +76,10 @@ export default function JourneySection({ status, journey, onRetry }: JourneySect
                 <p className="absolute inset-x-0 top-[273px] text-center text-[20px] leading-[30px] text-ink">하루하루 더 가까워지는 엄마와 아기의 특별한 여정을 함께해요.</p>
 
                 <div className="absolute top-[363px] left-[274px] flex h-[177px] w-[772px] items-center rounded-[20px] bg-white/50" aria-live="polite">
-                    {status === "guest" || status === "empty" ? (
+                    {status === "empty" ? (
                         <div className="flex w-full items-center justify-between gap-8 px-14">
-                            <p className="text-[20px] font-bold break-keep text-ink">{NOTICES[status].text}</p>
-                            <Link href={NOTICES[status].href} className={actionClass}>{NOTICES[status].label}</Link>
+                            <p className="text-[20px] font-bold break-keep text-ink">임신 정보를 등록하면 40주 여정이 시작돼요.</p>
+                            <Link href="/pregnancies/new" className={actionClass}>임신 정보 등록</Link>
                         </div>
                     ) : status === "error" ? (
                         <div className="flex w-full items-center justify-between gap-8 px-14" role="alert">
@@ -112,7 +108,7 @@ export default function JourneySection({ status, journey, onRetry }: JourneySect
 
                 <Image src="/assets/images/main/journey-heart.png" alt="" width={70} height={66} className="absolute top-[366px] -left-[72px]" />
                 <Image src="/assets/images/main/journey-squiggle.png" alt="" width={76} height={58} className="absolute top-[190px] left-[1346px]" />
-                <Image src="/assets/images/main/journey-mom.png" alt="" width={223} height={335} unoptimized className="absolute top-[478px] left-[2px]" />
+                <Image src="/assets/images/main/journey-mom.png" alt="" width={207} height={374} className="absolute top-[497px] left-[1113px] -scale-x-100" />
 
                 {journey && (
                     <div className="absolute top-[565px] w-[276px] -translate-x-1/2" style={{ left: babyX }}>
@@ -120,7 +116,7 @@ export default function JourneySection({ status, journey, onRetry }: JourneySect
                             지금, {weeks}
                         </p>
                         <span aria-hidden="true" className="absolute top-[66px] left-1/2 -translate-x-1/2 border-x-[11px] border-t-[18px] border-x-transparent border-t-surface" />
-                        <Image src="/assets/images/main/journey-baby.png" alt="" width={153} height={185} unoptimized className="mx-auto mt-[18px]" />
+                        <Image src="/assets/images/main/journey-baby.png" alt="" width={153} height={185} unoptimized className="mx-auto mt-[18px] -scale-x-100" />
                     </div>
                 )}
 
@@ -128,16 +124,15 @@ export default function JourneySection({ status, journey, onRetry }: JourneySect
                     {MILESTONES.map(({ week, x }, index) => {
                         const barLeft = x + 20;
                         const barWidth = index < MILESTONES.length - 1 ? MILESTONES[index + 1].x - x - 40 : 0;
-                        const filledWidth = elapsed > 0 ? clamp(barLeft + barWidth - fillX, 0, barWidth) : 0;
+                        const filledWidth = elapsed > 0 ? clamp(fillX - barLeft, 0, barWidth) : 0;
                         return (
                             <div key={week} aria-hidden="true">
-                                <span className={`absolute top-0 h-[22px] w-5 -translate-x-1/2 rounded-full ${elapsed > 0 && x >= fillX ? "bg-primary" : "bg-track"}`} style={{ left: x }} />
+                                <span className={`absolute top-0 h-[22px] w-5 -translate-x-1/2 rounded-full ${elapsed > 0 && x <= fillX ? "bg-primary" : "bg-track"}`} style={{ left: x }} />
                                 {barWidth > 0 && (
                                     <span className="absolute top-px h-5 overflow-hidden rounded-pill bg-track" style={{ left: barLeft, width: barWidth }}>
-                                        <span className="absolute inset-y-0 right-0 bg-primary" style={{ width: filledWidth }} />
+                                        <span className="absolute inset-y-0 left-0 bg-primary" style={{ width: filledWidth }} />
                                     </span>
                                 )}
-                                <span className="absolute top-[34px] -translate-x-1/2 text-[20px] whitespace-nowrap text-mute-light" style={{ left: x }}>{week}주</span>
                             </div>
                         );
                     })}
