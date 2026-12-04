@@ -23,7 +23,7 @@ export default function AppDownloadSection() {
                         </li>
                     ))}
                 </ul>
-                <Image src="/assets/images/main/app-baby.png" alt="" width={578} height={444} className="absolute top-[482px] left-[322px]" />
+                <Image src="/assets/images/main/app-baby.png" alt="" width={578} height={444} className="absolute bottom-0 left-[322px]" />
             </div>
         </section>
     );
