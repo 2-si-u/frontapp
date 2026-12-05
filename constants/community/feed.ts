@@ -1,10 +1,4 @@
-import type { FeedCategoryId } from "@/types/community/communityFeed.type";
-
-export interface FeedCategory {
-    id: FeedCategoryId;
-    label: string;
-    color: string;
-}
+import type { FeedCategory, FeedCategoryId } from "@/types/community/communityFeed.type";
 
 export const FEED_CATEGORIES: FeedCategory[] = [
     { id: "all", label: "전체 피드", color: "bg-cat-all" },
@@ -17,8 +11,11 @@ export const FEED_CATEGORIES: FeedCategory[] = [
 
 export const FEED_PAGE_SIZE = 10;
 export const SEARCH_DEBOUNCE_MS = 300;
-// 오늘의 인기상품을 다시 읽는 간격
-export const POPULAR_REFETCH_MS = 5 * 60_000;
+// 오늘의 인기상품: 상위 5개를 매일 09:00(KST)에 갱신합니다.
+export const POPULAR_PRODUCT_LIMIT = 5;
+export const POPULAR_REFRESH_HOUR = 9;
+// 서버 집계가 09:00 직후에 바뀌므로, 경계 시각보다 조금 늦게 다시 읽습니다.
+export const POPULAR_REFRESH_DELAY_MS = 5_000;
 
 export const WRITE_POST_PATH = "/community/new";
 export const LOGIN_PATH = "/login";

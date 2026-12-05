@@ -41,3 +41,24 @@ export const createPostComment = (postId: string, content: string) =>
 
 export const deletePostComment = (postId: string, commentId: number) =>
     request<null>(`${postId}/comments/${commentId}`, { method: "DELETE" });
+
+export type PostReportReason = "MEDICAL_MISINFO" | "ADVERTISING" | "ABUSE" | "PRIVACY" | "ETC";
+
+// 게시글 신고 (회원당 게시글 1번). 중복 신고·내 글 신고는 서버 안내 문구를 그대로 보여줍니다.
+export const reportCommunityPost = async (postId: string, reason: PostReportReason, note: string) => {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/communities/posts/${postId}/reports`, {
+        method: "POST",
+        credentials: "include",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason, note }),
+    }).catch(() => null);
+    if (response?.status === 401) throw new Error(LOGIN_REQUIRED_MESSAGE);
+    if (response?.ok) return;
+    const body: { detail?: unknown } | null = await response?.json().catch(() => null) ?? null;
+    throw new Error(
+        response && (response.status === 400 || response.status === 409) && typeof body?.detail === "string"
+            ? body.detail
+            : REQUEST_FAILED_MESSAGE,
+    );
+};

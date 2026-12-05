@@ -9,6 +9,7 @@ import { getCurrentUserApi } from "@/api/auth/auth.api";
 import { myPageRequest, type MyDashboardData, type PregnancySummary } from "@/api/user/my-page.api";
 import useAuthStore from "@/stores/useAuthStore";
 import DoctorConnection, { action, field } from "./DoctorConnection";
+import MyPosts from "./MyPosts";
 import ProfilePhoto from "./ProfilePhoto";
 
 const card = "rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_4px_20px_#0623440a] md:p-8";
@@ -203,6 +204,11 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                 {guardianRequest.error && <p role="alert" className="w-full text-sm text-red-700">{guardianRequest.error.message}</p>}
                 {guardianRequest.isSuccess && <p role="status" className="w-full text-sm text-teal-700">산모에게 보호자 연결 요청을 보냈어요.</p>}
             </form>
+        </section>
+
+        <section id="my-posts" aria-labelledby="my-posts-heading" className="scroll-mt-24">
+            <h2 id="my-posts-heading" className={title}>내가 쓴 글</h2>
+            <div className={card}><MyPosts /></div>
         </section>
     </div>;
 }

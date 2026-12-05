@@ -1,10 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { KakaoSdkStatus } from "@/types/community/kakaoSdk.type";
 
 const LOAD_TIMEOUT_MS = 15_000;
-
-export type KakaoSdkStatus = "loading" | "ready" | "failed";
 
 // next/script 의 onReady·onError 에 연결합니다. status 가 ready 면 window.kakao.maps 를 바로 쓸 수 있습니다.
 export default function useKakaoSdk(enabled: boolean) {

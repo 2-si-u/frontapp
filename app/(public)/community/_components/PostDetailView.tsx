@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Eye, MessageCircle } from "lucide-react";
-import { parsePostContent, type PostMediaKind } from "@/lib/community/postContent";
+import { parsePostContent } from "@/lib/community/postContent";
+import type { PostMediaKind } from "@/types/community/postContent.type";
 import type { CommunityPostDetail } from "@/types/community/community.type";
 import CommunityCommentSection from "./CommunityCommentSection";
 import CommunityLikeButton from "./CommunityLikeButton";
@@ -8,6 +9,7 @@ import PostAttachments from "./PostAttachments";
 import PostCommentCount from "./PostCommentCount";
 import { PostPhoto, PostVideo } from "./PostMedia";
 import PostOwnerActions from "./PostOwnerActions";
+import PostReportButton from "./PostReportButton";
 import PostViewCount from "./PostViewCount";
 import RelativeTime from "./RelativeTime";
 
@@ -101,6 +103,7 @@ export default function PostDetailView({ post }: PostDetailViewProps) {
                             <Eye aria-hidden="true" className="size-3.5" />
                             조회 <PostViewCount key={post.id} postId={post.id} initialCount={post.views} />
                         </span>
+                        <PostReportButton key={post.id} postId={post.id} />
                     </div>
 
                     <CommunityCommentSection key={post.id} postId={post.id} initialCount={post.comments} />

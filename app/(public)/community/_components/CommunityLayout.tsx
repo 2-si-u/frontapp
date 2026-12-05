@@ -9,12 +9,15 @@ import type { FeedCategoryId, FeedSort } from "@/types/community/communityFeed.t
 import {
     FEED_CATEGORIES,
     FEED_PAGE_SIZE,
-    POPULAR_REFETCH_MS,
+    POPULAR_PRODUCT_LIMIT,
+    POPULAR_REFRESH_DELAY_MS,
     SEARCH_DEBOUNCE_MS,
     getFeedPagePath,
     getWritePostPath,
 } from "@/constants/community/feed";
+import useDailyQuote from "@/hooks/community/useDailyQuote";
 import useHydrated from "@/hooks/community/useHydrated";
+import { getMsUntilNextPopularRefresh } from "@/lib/community/popularProducts";
 import CategoryList from "./CategoryList";
 import DailyQuoteCard from "./DailyQuoteCard";
 import JoinPromoBanner from "./JoinPromoBanner";
@@ -24,8 +27,6 @@ import PostList from "./PostList";
 import PostSearchInput from "./PostSearchInput";
 import SortTabs from "./SortTabs";
 import WritePostButton from "./WritePostButton";
-
-const DAILY_QUOTE = "완벽하지 않아도 괜찮아요.\n오늘도 충분히 잘하고 있어요. 💛";
 
 // 3단 레이아웃입니다. 좌측 패널, 중앙 목록, 우측 패널이 모두 구현되어 있습니다.
 // 폭: 좌 294 / 중앙 682 / 우 288, 단 사이 간격 28 (Desktop N 콘텐츠 1320).
@@ -42,6 +43,7 @@ export default function CommunityLayout() {
     const centerRef = useRef<HTMLElement>(null);
 
     const hydrated = useHydrated();
+    const dailyQuote = useDailyQuote();
     const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
     const posts = useQuery({
@@ -56,8 +58,12 @@ export default function CommunityLayout() {
     const products = useQuery({
         queryKey: ["community", "popular-products"],
         queryFn: getPopularProducts,
-        // 화면을 켜 둔 채 09:00 가 지나도 새 목록이 보이도록 주기적으로 다시 읽습니다.
-        refetchInterval: POPULAR_REFETCH_MS,
+        select: (data) => data.slice(0, POPULAR_PRODUCT_LIMIT),
+        // 목록은 하루 한 번 09:00(KST)에만 바뀌므로, 받은 시각 이후 첫 09:00 까지는 다시 읽지 않습니다.
+        staleTime: (query) => getMsUntilNextPopularRefresh(query.state.dataUpdatedAt),
+        // 화면을 켜 둔 채 09:00 가 지나면 새 목록을 읽습니다.
+        // 백그라운드 탭에서는 타이머가 멈추지만, 데이터가 오래되었으므로 화면으로 돌아올 때 다시 읽습니다.
+        refetchInterval: () => getMsUntilNextPopularRefresh(Date.now()) + POPULAR_REFRESH_DELAY_MS,
     });
 
     const writeHref = getWritePostPath(category);
@@ -164,8 +170,13 @@ export default function CommunityLayout() {
                 </section>
 
                 <aside aria-label="추천 정보" className="sticky top-26 mt-[61px] flex max-h-[calc(100vh-8rem)] flex-col gap-[17px] overflow-y-auto">
-                    <DailyQuoteCard message={DAILY_QUOTE} />
-                    <PopularProductCard products={products.data ?? []} />
+                    <DailyQuoteCard message={dailyQuote} />
+                    <PopularProductCard
+                        products={products.data ?? []}
+                        fetchedAt={products.dataUpdatedAt}
+                        loading={products.isPending}
+                        error={products.isError}
+                    />
                 </aside>
             </div>
         </div>

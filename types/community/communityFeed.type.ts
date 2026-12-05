@@ -4,6 +4,13 @@ export type FeedAuthorTag = "예비맘" | "육아맘";
 
 export type FeedSort = "popular" | "latest";
 
+// 카테고리 목록의 한 항목입니다. color 는 점 표시에 쓰는 Tailwind 클래스입니다.
+export interface FeedCategory {
+    id: FeedCategoryId;
+    label: string;
+    color: string;
+}
+
 // 커뮤니티 피드(목록) 화면 전용 형식입니다. 필드는 docs/screens/community.md 9번 데이터 계약과 같습니다.
 export interface FeedPost {
     id: number;
