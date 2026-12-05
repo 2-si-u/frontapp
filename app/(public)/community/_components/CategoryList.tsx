@@ -1,5 +1,4 @@
-import type { FeedCategoryId } from "@/types/community/communityFeed.type";
-import type { FeedCategory } from "@/constants/community/feed";
+import type { FeedCategory, FeedCategoryId } from "@/types/community/communityFeed.type";
 import CategoryItem from "./CategoryItem";
 
 interface CategoryListProps {

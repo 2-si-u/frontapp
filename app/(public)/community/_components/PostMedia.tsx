@@ -1,4 +1,4 @@
-import type { PostPhotoAlign, PostPhotoSize } from "@/lib/community/postContent";
+import type { PostPhotoAlign, PostPhotoSize } from "@/types/community/postContent.type";
 import { FOCUS_RING } from "@/constants/community/feed";
 import { PHOTO_ALIGN_CLASSES, PHOTO_WIDTH_CLASSES } from "@/constants/community/write";
 

@@ -1,4 +1,4 @@
-import type { PostPhotoAlign, PostPhotoSize } from "@/lib/community/postContent";
+import type { PostPhotoAlign, PostPhotoSize } from "@/types/community/postContent.type";
 import type { CommunityCategory, CommunityPrefix } from "@/types/community/community.type";
 
 export const BOARDS: CommunityCategory[] = ["임신 이야기", "육아 이야기", "우리 동네", "건강·병원", "살림·추천"];

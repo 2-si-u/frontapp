@@ -55,3 +55,43 @@ export function saveProfileImage(file: File) {
         method: "PUT", body: form,
     });
 }
+
+// ── 알림함 (게시글 블라인드 · 수정 요청 · 블라인드 해제) ──
+export interface UserNotificationItem {
+    id: number;
+    type: "POST_BLOCKED" | "POST_EDIT_REQUESTED" | "POST_UNBLOCKED" | string;
+    title: string;
+    body: string;
+    link: string | null;
+    created_at: string;
+    read: boolean;
+}
+
+export const getMyNotifications = () =>
+    myPageRequest<{ unread_count: number; items: UserNotificationItem[] }>("/users/me/notifications");
+
+// ids 를 비우면 전체를 읽음 처리합니다.
+export const readMyNotifications = (ids?: number[]) =>
+    myPageRequest<{ updated: number }>(
+        `/users/me/notifications/read${ids?.length ? `?${ids.map((id) => `ids=${id}`).join("&")}` : ""}`,
+        { method: "POST" },
+    );
+
+// ── 내가 쓴 글 (게시중 + 블라인드) ──
+export interface MyPostItem {
+    id: number;
+    title: string;
+    category: string;
+    status: "POSTING" | "BLOCKED";
+    created_at: string;
+    likes: number;
+    comments: number;
+    views: number;
+    blocked_reason: string | null;
+    blocked_at: string | null;
+}
+
+export const getMyPosts = (page: number, size = 5) =>
+    myPageRequest<{ items: MyPostItem[]; total: number; blocked_count: number; page: number; size: number }>(
+        `/users/me/posts?page=${page}&size=${size}`,
+    );
