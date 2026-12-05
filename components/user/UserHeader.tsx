@@ -25,7 +25,7 @@ export default function UserHeader() {
                         sizes="34px"
                         className="h-auto w-8.5 object-contain"
                     />
-                    <span>NESTEP</span>
+                    <span className="font-nanum-square-round font-extrabold">NESTEP</span>
                 </Link>
                 <nav className="min-w-0" aria-label="주요 메뉴">
                     <ul className="m-0 flex w-max list-none items-center gap-10 p-0">

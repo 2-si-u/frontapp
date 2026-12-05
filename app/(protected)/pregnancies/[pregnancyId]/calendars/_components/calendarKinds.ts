@@ -9,24 +9,24 @@ export const CALENDAR_KINDS: Record<
 > = {
     schedule: {
         label: "일정",
-        dot: "bg-sub-2",
-        bar: "border-sub-2",
-        cellBg: "bg-promo-bg",
-        chip: "bg-promo-bg text-promo-link",
+        dot: "bg-cal-schedule",
+        bar: "border-cal-schedule",
+        cellBg: "bg-cal-schedule-bg",
+        chip: "bg-surface text-cal-schedule",
     },
     record: {
         label: "진료기록",
-        dot: "bg-brand",
-        bar: "border-brand",
-        cellBg: "bg-brand-subtle",
-        chip: "bg-brand-subtle text-brand-text",
+        dot: "bg-cal-record",
+        bar: "border-cal-record",
+        cellBg: "bg-cal-record-bg",
+        chip: "bg-surface text-cal-record",
     },
     symptom: {
         label: "증상일지",
-        dot: "bg-cat-health",
-        bar: "border-cat-health",
-        cellBg: "bg-cat-health/15",
-        chip: "bg-cat-health/15 text-warning",
+        dot: "bg-cal-symptom",
+        bar: "border-cal-symptom",
+        cellBg: "bg-cal-symptom-bg",
+        chip: "bg-surface text-cal-symptom",
     },
 };
 
