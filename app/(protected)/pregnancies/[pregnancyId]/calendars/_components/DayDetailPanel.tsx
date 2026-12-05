@@ -29,7 +29,7 @@ interface DayDetailPanelProps {
 
 const MONTH_SCHEDULE_LIMIT = 3;
 const SECTION_ITEM_LIMIT = 1;
-const itemBoxClass = "flex items-center gap-2 rounded-feed-md border border-l-4 border-line bg-surface px-2.5 py-2.5 text-left";
+const itemBoxClass = "flex items-center gap-2 rounded-feed-md border border-l-4 px-2.5 py-2.5 text-left";
 
 function SectionHeader({ kind, count, onShowAll }: { kind: CalendarKind; count: number; onShowAll?: () => void }) {
     const { label, dot } = CALENDAR_KINDS[kind];
@@ -119,7 +119,7 @@ export default function DayDetailPanel({
                                     <button
                                         type="button"
                                         onClick={() => onSelectSchedule(schedule)}
-                                        className={`${itemBoxClass} w-full ${CALENDAR_KINDS.schedule.bar} hover:bg-surface-alt ${FOCUS_RING}`}>
+                                        className={`${itemBoxClass} w-full ${CALENDAR_KINDS.schedule.bar} ${CALENDAR_KINDS.schedule.cellBg} hover:brightness-97 ${FOCUS_RING}`}>
                                         <KindChip kind="schedule" />
                                         <span className="min-w-0 flex-1 truncate text-small font-bold">{schedule.calender_schedule_title}</span>
                                         <span className="shrink-0 text-caption text-mute">
@@ -141,7 +141,7 @@ export default function DayDetailPanel({
                                 <li key={record.id}>
                                     <Link
                                         href={`${base}/records/${record.id}`}
-                                        className={`${itemBoxClass} ${CALENDAR_KINDS.record.bar} hover:bg-surface-alt ${FOCUS_RING}`}>
+                                        className={`${itemBoxClass} ${CALENDAR_KINDS.record.bar} ${CALENDAR_KINDS.record.cellBg} hover:brightness-97 ${FOCUS_RING}`}>
                                         <KindChip kind="record" />
                                         <span className="min-w-0 flex-1 truncate text-small font-bold">{record.pren_record_title}</span>
                                         <ChevronRight size={14} className="shrink-0 text-mute" aria-hidden="true" />
@@ -160,7 +160,7 @@ export default function DayDetailPanel({
                                 <li key={symptom.id}>
                                     <Link
                                         href={`${base}/symptoms/${symptom.id}`}
-                                        className={`${itemBoxClass} ${CALENDAR_KINDS.symptom.bar} hover:bg-surface-alt ${FOCUS_RING}`}>
+                                        className={`${itemBoxClass} ${CALENDAR_KINDS.symptom.bar} ${CALENDAR_KINDS.symptom.cellBg} hover:brightness-97 ${FOCUS_RING}`}>
                                         <KindChip kind="symptom" />
                                         <span className="min-w-0 flex-1 truncate text-small font-bold">{formatSymptoms(symptom.symptoms)}</span>
                                         <ChevronRight size={14} className="shrink-0 text-mute" aria-hidden="true" />

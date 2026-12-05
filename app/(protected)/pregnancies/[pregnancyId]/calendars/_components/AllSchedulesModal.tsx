@@ -48,7 +48,7 @@ export default function AllSchedulesModal({ dateKey, gestation, totalCount, sche
                         <button
                             type="button"
                             onClick={() => onSelect(schedule)}
-                            className={`flex h-25 w-full items-center gap-3 rounded-feed-lg border border-l-4 border-line ${kind.bar} bg-surface px-4 py-3.5 text-left hover:bg-surface-alt ${FOCUS_RING}`}>
+                            className={`flex h-25 w-full items-center gap-3 rounded-feed-lg border border-l-4 ${kind.bar} ${kind.cellBg} px-4 py-3.5 text-left hover:brightness-97 ${FOCUS_RING}`}>
                             <span className="min-w-0 flex-1">
                                 <span className="flex items-center justify-between gap-3">
                                     <span className="flex min-w-0 items-center gap-2">

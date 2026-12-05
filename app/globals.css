@@ -180,6 +180,14 @@ button {
     --color-cat-health: #E0808F;
     --color-cat-living: #6BBF93;
 
+    /* 캘린더 기록 종류 색 (진한 색: 점·테두리 / 연한 색: 항목 박스 배경) */
+    --color-cal-schedule: #7C5CE6;
+    --color-cal-schedule-bg: #F4F0FF;
+    --color-cal-record: #3F8CEB;
+    --color-cal-record-bg: #EEF5FF;
+    --color-cal-symptom: #F08A3C;
+    --color-cal-symptom-bg: #FFF4EA;
+
     /* 커뮤니티 피드 라디우스 */
     --radius-feed-sm: 5px;
     --radius-feed-md: 8px;
