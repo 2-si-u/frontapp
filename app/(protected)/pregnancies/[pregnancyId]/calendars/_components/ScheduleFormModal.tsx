@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm, useWatch } from "react-hook-form";
 import { CalendarDays, CheckCircle2, ChevronDown, Clock, MapPin, Pencil, Plus, Stethoscope, X } from "lucide-react";
-import { myPageRequest, type CareContext } from "@/api/user/my-page.api";
+import { myPageRequest } from "@/api/user/my-page.api";
 import {
     createCalenderScheduleApi,
     deleteCalenderScheduleApi,
@@ -23,7 +23,6 @@ interface ScheduleFormValues {
     time: string;
     place: string;
     memo: string;
-    doctor: string;
 }
 
 interface ScheduleFormModalProps {
@@ -57,7 +56,6 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
             time: initialTime,
             place: schedule?.calender_place ?? "",
             memo: schedule?.calender_schedule_memo ?? "",
-            doctor: "",
         },
     });
 
@@ -68,17 +66,6 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
     );
 
     const memoLength = (useWatch({ control, name: "memo" }) ?? "").length;
-    const doctorId = useWatch({ control, name: "doctor" });
-    const care = useQuery({
-        queryKey: ["my-care-context"],
-        queryFn: ({ signal }) => myPageRequest<CareContext>("/pregnancies/care-context", { signal }),
-        enabled: !isEdit,
-    });
-    const doctors = care.data?.requests.filter((item) =>
-        item.pregnancy_id === Number(pregnancyId) && item.status === "APPROVED" && item.doctor_available !== false) ?? [];
-    const selectedDoctor = doctors.find((item) => String(item.doctor_id) === doctorId);
-    const visitPlace = selectedDoctor?.doctor_hospital.trim();
-
     const handleSuccess = () => {
         queryClient.invalidateQueries({ queryKey: ["calender"] });
         queryClient.invalidateQueries({ queryKey: ["pregnancy-home"] });
@@ -89,7 +76,7 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
         mutationFn: (values: ScheduleFormValues) => {
             const time = toKstIso(dateKey, values.time);
             const title = values.title.trim();
-            const place = visitPlace || values.place.trim() || null;
+            const place = values.place.trim() || null;
             const memo = values.memo.trim() || null;
 
             if (!schedule) {
@@ -99,7 +86,6 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
                     calender_schedule_memo: memo,
                     calender_place: place,
                     calender_push: false,
-                    doctor_id: values.doctor ? Number(values.doctor) : null,
                 });
             }
 
@@ -126,10 +112,6 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
     });
 
     const onSubmit = (values: ScheduleFormValues) => {
-        if (!isEdit && values.doctor && !selectedDoctor) {
-            setError("doctor", { message: "검진받을 의료진을 다시 선택해 주세요." });
-            return;
-        }
         const timeChanged = !isEdit || dirtyFields.time;
         if (timeChanged && isPastTime(toKstIso(dateKey, values.time))) {
             setError("time", { message: "일정 시간은 현재 시각 이후여야 해요." });
@@ -245,39 +227,13 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
                         {errors.time && <p role="alert" className="mt-1.5 text-caption text-warning">{errors.time.message}</p>}
                     </div>
 
-                    {!isEdit && <div>
-                        <label htmlFor="schedule-doctor" className="mb-2 block text-small font-bold">검진받을 의료진</label>
-                        <div className={fieldClass}>
-                            <Stethoscope size={16} className="shrink-0 text-mute" aria-hidden="true" />
-                            <select id="schedule-doctor" aria-describedby="schedule-doctor-help"
-                                aria-invalid={errors.doctor ? true : undefined}
-                                className={`${inputClass} cursor-pointer appearance-none`} {...register("doctor")}>
-                                <option value="">개인 일정으로 등록</option>
-                                {doctors.map((item) => <option key={item.id} value={item.doctor_id}>{item.doctor_name} · {item.doctor_hospital}</option>)}
-                            </select>
-                            <ChevronDown size={16} className="pointer-events-none shrink-0 text-mute" aria-hidden="true" />
-                        </div>
-                        <p id="schedule-doctor-help" className="mt-2 text-caption text-mute">
-                            {care.isError ? "연결된 의료진을 불러오지 못했어요." :
-                                care.isLoading ? "연결된 의료진을 불러오는 중이에요." :
-                                doctors.length ? "이 의료진에게 검진받으러 가는 일정이에요. 일정과 메모는 해당 의료진도 볼 수 있어요." :
-                                "마이페이지에서 의료진을 연결하면 검진 방문 일정을 등록할 수 있어요."}
-                        </p>
-                        {errors.doctor && <p role="alert" className="mt-1.5 text-caption text-warning">{errors.doctor.message}</p>}
-                    </div>}
-
                     <div>
                         <label htmlFor="schedule-place" className="mb-2 block text-small font-bold">방문 장소</label>
                         <div className={fieldClass}>
                             <MapPin size={16} className="shrink-0 text-mute" aria-hidden="true" />
-                            {/* 검진 장소를 표시하는 동안 개인 일정에 입력한 장소는 폼에 보관합니다. */}
-                            <Controller name="place" control={control} render={({ field }) => (
-                                <input {...field} id="schedule-place" type="text" value={visitPlace || field.value}
-                                    readOnly={Boolean(visitPlace)} maxLength={200}
-                                    placeholder="병원 또는 장소를 입력해 주세요" className={inputClass} />
-                            )} />
+                            <input id="schedule-place" type="text" maxLength={200} className={inputClass}
+                                placeholder="병원 또는 장소를 입력해 주세요" {...register("place")} />
                         </div>
-                        {visitPlace && <p className="mt-2 text-caption text-mute">선택한 의료진의 소속 병원이 입력됐어요.</p>}
                     </div>
 
                     <div>
