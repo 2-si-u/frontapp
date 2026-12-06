@@ -38,13 +38,17 @@ const groupByDate = <T extends { date: string }>(items: T[]): Map<string, T[]> =
 };
 
 export default function CalendarContainer({ pregnancyId }: { pregnancyId: string }) {
+    const requestedDay = useSearchParams().get("date");
+    return <CalendarContent key={`${pregnancyId}:${requestedDay ?? ""}`} pregnancyId={pregnancyId} requestedDay={requestedDay} />;
+}
+
+function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; requestedDay: string | null }) {
     const userId = useAuthStore((state) => state.user?.id);
     const sessionVersion = useAuthStore((state) => state.sessionVersion);
     const validId = /^\d+$/.test(pregnancyId) && Number(pregnancyId) > 0;
     const enabled = validId && (userId !== undefined || sessionVersion === 0);
 
     const [todayKey] = useState(getTodayKey);
-    const requestedDay = useSearchParams().get("date");
     const initialDay = requestedDay && /^20\d\d-\d\d-\d\d$/.test(requestedDay)
         && Number.isFinite(Date.parse(requestedDay)) && new Date(requestedDay).toISOString().slice(0, 10) === requestedDay
         ? requestedDay : todayKey;

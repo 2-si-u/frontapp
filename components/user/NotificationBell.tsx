@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, EyeOff, PencilLine, RotateCcw } from "lucide-react";
-import { getMyNotifications, readMyNotifications, type UserNotificationItem } from "@/api/user/my-page.api";
+import { Bell, CalendarDays, EyeOff, PencilLine, RotateCcw } from "lucide-react";
+import { getMyNotifications, NOTIFICATIONS_QUERY_KEY, readMyNotifications, type UserNotificationItem } from "@/api/user/my-page.api";
 import useAuthStore from "@/stores/useAuthStore";
 
-const QUERY_KEY = ["user", "notifications"];
+const QUERY_KEY = [...NOTIFICATIONS_QUERY_KEY, "unread"];
 
 const ICON: Record<string, { icon: typeof Bell; className: string }> = {
     POST_BLOCKED: { icon: EyeOff, className: "bg-red-50 text-red-600" },
     POST_EDIT_REQUESTED: { icon: PencilLine, className: "bg-amber-50 text-amber-700" },
     POST_UNBLOCKED: { icon: RotateCcw, className: "bg-brand-subtle text-primary" },
+    APPOINTMENT_CREATED: { icon: CalendarDays, className: "bg-brand-subtle text-brand-text" },
 };
 
 function timeAgo(iso: string) {
@@ -34,16 +35,23 @@ export default function NotificationBell() {
 
     const notifications = useQuery({
         queryKey: QUERY_KEY,
-        queryFn: getMyNotifications,
+        queryFn: ({ signal }) => getMyNotifications({ unreadOnly: true, signal }),
         enabled: isAuthenticated,
         refetchInterval: 60_000,
-        refetchOnWindowFocus: true,
+        refetchOnWindowFocus: "always",
         retry: false,
     });
 
     const markRead = useMutation({
         mutationFn: (ids?: number[]) => readMyNotifications(ids),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY }),
+        onSuccess: (_result, ids) => {
+            queryClient.setQueryData<Awaited<ReturnType<typeof getMyNotifications>>>(QUERY_KEY, (current) => current && ({
+                ...current,
+                unread_count: ids ? Math.max(0, current.unread_count - _result.updated) : 0,
+                items: ids ? current.items.filter((item) => !ids.includes(item.id)) : [],
+            }));
+            return queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY });
+        },
     });
 
     useEffect(() => {
@@ -79,7 +87,10 @@ export default function NotificationBell() {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 aria-label={unread ? `알림 ${unread}개 안 읽음` : "알림"}
-                onClick={() => setIsOpen((value) => !value)}
+                onClick={() => {
+                    if (!isOpen) void notifications.refetch();
+                    setIsOpen(!isOpen);
+                }}
                 className="relative flex size-11 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-brand-subtle hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
                 <Bell className="size-5" aria-hidden="true" />
                 {unread > 0 && (
@@ -105,6 +116,7 @@ export default function NotificationBell() {
                         )}
                     </div>
                     <ul className="max-h-105 overflow-y-auto">
+                        {markRead.isError && <li role="alert" className="px-4 py-3 text-sm text-warning">읽음 상태를 저장하지 못했어요. 다시 시도해 주세요.</li>}
                         {notifications.isError && (
                             <li className="px-4 py-8 text-center text-sm text-slate-500">알림을 불러오지 못했어요.</li>
                         )}
@@ -147,6 +159,10 @@ export default function NotificationBell() {
                             );
                         })}
                     </ul>
+                    <Link href="/my/notifications" onClick={() => setIsOpen(false)}
+                        className="block border-t border-slate-100 px-4 py-3 text-center text-sm font-semibold text-brand-text hover:bg-brand-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+                        알림 기록 보기
+                    </Link>
                 </div>
             )}
         </div>

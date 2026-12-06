@@ -67,8 +67,14 @@ export interface UserNotificationItem {
     read: boolean;
 }
 
-export const getMyNotifications = () =>
-    myPageRequest<{ unread_count: number; items: UserNotificationItem[] }>("/users/me/notifications");
+export const NOTIFICATIONS_QUERY_KEY = ["user", "notifications"];
+
+export const getMyNotifications = ({ page = 1, unreadOnly = false, signal }: {
+    page?: number; unreadOnly?: boolean; signal?: AbortSignal;
+} = {}) =>
+    myPageRequest<{ unread_count: number; items: UserNotificationItem[]; has_more: boolean }>(
+        `/users/me/notifications?page=${page}&unread_only=${unreadOnly}`, { signal },
+    );
 
 // ids 를 비우면 전체를 읽음 처리합니다.
 export const readMyNotifications = (ids?: number[]) =>
