@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronRight, ChevronUp, CreditCard, Smartphone } from "lucide-react";
@@ -8,6 +8,7 @@ import { formatPrice } from "@/api/shop/shop.data";
 import { COUPON, summarize } from "@/api/shop/shop.order";
 import { ShippingInfo } from "@/types/shop/shop.type";
 import useBabyshopStore from "@/stores/shop/useBabyshopStore";
+import useShippingStore from "@/stores/shop/useShippingStore";
 import OrderShell, { BrandBanner } from "./OrderShell";
 import OrderItems from "./OrderItems";
 import CardOptions from "./CardOptions";
@@ -31,13 +32,7 @@ const EASY_PAYS = [
     { name: "카카오페이", color: "text-[#3A2A10]" },
 ];
 
-// 목업: 시안의 예시 배송지
-const DEFAULT_SHIPPING: ShippingInfo = {
-    name: "김서연",
-    phone: "010-0000-0000",
-    address: "(우편번호) 서울시 ○○구 ○○로 123 · ○○아파트 101동 1001호",
-    request: "문 앞에 놓아주세요",
-};
+const EMPTY_SHIPPING: ShippingInfo = { name: "", phone: "", address: "", request: "" };
 
 const SHIPPING_FIELDS: { key: keyof ShippingInfo; label: string; width: string }[] = [
     { key: "name", label: "받는 분", width: "w-[285px]" },
@@ -56,7 +51,14 @@ export default function OrderFormPage() {
     const useCoupon = useBabyshopStore((s) => s.useCoupon);
     const { setUseCoupon, completeOrder, showToast } = useBabyshopStore.getState();
 
-    const [shipping, setShipping] = useState(DEFAULT_SHIPPING);
+    // 지난 주문의 배송지가 있으면 채워서 잠가 두고, "배송지 변경"을 눌러야 고칠 수 있다.
+    const saved = useShippingStore((s) => s.saved);
+    const saveShipping = useShippingStore((s) => s.saveShipping);
+    const [draft, setDraft] = useState<ShippingInfo | null>(null);
+    const [editing, setEditing] = useState(false);
+    const nameInput = useRef<HTMLInputElement>(null);
+    const shipping = draft ?? saved ?? EMPTY_SHIPPING;
+    const locked = saved !== null && !editing;
     const [method, setMethod] = useState<PayMethod>("easy");
     const [easy, setEasy] = useState(EASY_PAYS[0].name);
     const [card, setCard] = useState("");
@@ -65,6 +67,15 @@ export default function OrderFormPage() {
     const [paying, setPaying] = useState(false);
     const [choosingCoupon, setChoosingCoupon] = useState(false);
     const [done, setDone] = useState(false);
+    // 화면을 벗어난 뒤에도 상태가 보존되므로, 다음 주문 때 빈 화면이 나오지 않게 되돌린다.
+    useEffect(() => () => setDone(false), []);
+
+    const toggleEditing = () => {
+        if (editing) { setDraft(null); setEditing(false); return; }
+        setEditing(true);
+        // 잠금이 풀린 다음에 첫 칸으로 이동한다.
+        requestAnimationFrame(() => nameInput.current?.focus());
+    };
 
     const sum = summarize(items, useCoupon);
     const allAgreed = agree.every(Boolean);
@@ -84,9 +95,14 @@ export default function OrderFormPage() {
         const date = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
         const payment = [methodLabel, detail].filter(Boolean).join(" / ") + (method === "deposit" ? " (입금 대기)" : "");
         setDone(true);
+        setPaying(false);
+        setAgree([false, false]);
+        saveShipping(shipping);
+        setDraft(null);
+        setEditing(false);
         completeOrder({ number: `${date}-${String(now.getTime()).slice(-6)}`, items, shipping, total: sum.total, point: sum.point, payment });
         router.replace("/shop/order-complete");
-    }, [methodLabel, method, items, shipping, sum.total, sum.point, completeOrder, router]);
+    }, [methodLabel, method, items, shipping, sum.total, sum.point, completeOrder, saveShipping, router]);
 
     if (!hydrated || done) return <OrderShell step={2}><div className="min-h-96" /></OrderShell>;
 
@@ -111,12 +127,14 @@ export default function OrderFormPage() {
                             {SHIPPING_FIELDS.map((f) => (
                                 <label key={f.key} className="flex items-center text-sm">
                                     <span className="w-30.5 shrink-0 text-bs-sub">{f.label}</span>
-                                    <input id={`shipping-${f.key}`} value={shipping[f.key]} onChange={(e) => setShipping((s) => ({ ...s, [f.key]: e.target.value }))}
-                                        className={cn("h-12 max-w-full rounded-2xl border border-black/8 px-4 text-[#284C45]", f.width)} />
+                                    <input id={`shipping-${f.key}`} ref={f.key === "name" ? nameInput : undefined} readOnly={locked} value={shipping[f.key]}
+                                        onChange={(e) => setDraft({ ...shipping, [f.key]: e.target.value })}
+                                        className={cn("h-12 max-w-full rounded-2xl border border-black/8 px-4 text-[#284C45]", locked && "bg-black/[0.03] outline-none", f.width)} />
                                 </label>
                             ))}
-                            <button type="button" onClick={() => { setShipping({ name: "", phone: "", address: "", request: "" }); document.getElementById("shipping-name")?.focus(); }}
-                                className="absolute right-6 top-6 h-12 w-38 rounded-full border border-bs-mint bg-bs-mint-soft/40 text-sm font-bold text-bs-mint">배송지 변경</button>
+                            {/* 저장된 배송지가 없을 때는 이미 입력할 수 있으므로 첫 칸으로만 이동한다. */}
+                            <button type="button" onClick={() => (saved ? toggleEditing() : nameInput.current?.focus())}
+                                className="absolute right-6 top-6 h-12 w-38 rounded-full border border-bs-mint bg-bs-mint-soft/40 text-sm font-bold text-bs-mint">{saved && editing ? "변경 취소" : "배송지 변경"}</button>
                         </div>
                     </section>
 
@@ -136,7 +154,7 @@ export default function OrderFormPage() {
                                     <div role="radiogroup" aria-label="쿠폰 선택" className="ml-32.5 mt-3 w-full space-y-2">
                                         {[[true, `${COUPON.name} -${formatPrice(COUPON.amount)} (${formatPrice(COUPON.minPrice)} 이상)`], [false, "적용 안 함"]].map(([value, label]) => (
                                             <label key={String(label)} className="flex cursor-pointer items-center gap-3 py-1">
-                                                <input type="radio" name="coupon" checked={useCoupon === value} onChange={() => { setUseCoupon(Boolean(value)); setChoosingCoupon(false); }} className="size-4 accent-[#00C49A]" />
+                                                <input type="radio" name="coupon" checked={useCoupon === value} onChange={() => { setUseCoupon(Boolean(value)); setChoosingCoupon(false); }} className="size-4 accent-[#00CBA8]" />
                                                 {label}
                                             </label>
                                         ))}
@@ -153,7 +171,7 @@ export default function OrderFormPage() {
                             {METHODS.map((m) => (
                                 <div key={m.key} className={cn(method === m.key && m.key === "easy" && "-mx-2 rounded-2xl bg-[#F4FAF8] px-2", method === m.key && m.key === "card" && "-mx-2 my-1 rounded-2xl !border border-bs-mint bg-[#F1FBFB] px-[7px]")}>
                                     <label className={cn("flex cursor-pointer items-center pl-1.5 text-[19px] text-[#284C45]", m.key === method && m.key === "easy" ? "h-19" : m.key === method && m.key === "card" ? "h-17" : "h-[89px]")}>
-                                        <input type="radio" name="pay" checked={method === m.key} onChange={() => setMethod(m.key)} className="size-5.5 shrink-0 cursor-pointer appearance-none rounded-full border border-black/15 bg-white checked:border-[#00C49A] checked:bg-[#00C49A] checked:shadow-[inset_0_0_0_4px_white]" />
+                                        <input type="radio" name="pay" checked={method === m.key} onChange={() => setMethod(m.key)} className="size-5.5 shrink-0 cursor-pointer appearance-none rounded-full border border-black/15 bg-white checked:border-bs-mint checked:bg-bs-mint checked:shadow-[inset_0_0_0_4px_white]" />
                                         <span className="ml-5 flex w-11 justify-center" aria-hidden="true">{m.icon}</span>
                                         <span className="ml-5">{m.label}</span>
                                         {m.key === "easy" && <ChevronDown className={cn("ml-7 size-5 transition", method !== "easy" && "-rotate-90")} aria-hidden="true" />}
@@ -205,12 +223,12 @@ export default function OrderFormPage() {
                     <p className="mt-6 rounded-xl bg-bs-mint-soft/60 py-2.5 text-center text-xs font-bold leading-5 text-bs-mint">총 {formatPrice(sum.discount + sum.coupon)} 할인 · {sum.point.toLocaleString("ko-KR")}P 적립 예정</p>
                     <div className="mt-8 space-y-4 text-xs">
                         <label className="!mb-6 flex items-center gap-2.5 font-bold">
-                            <input type="checkbox" checked={allAgreed} onChange={() => setAgree([!allAgreed, !allAgreed])} className="size-4 accent-[#00C49A]" />
+                            <input type="checkbox" checked={allAgreed} onChange={() => setAgree([!allAgreed, !allAgreed])} className="size-4 accent-[#00CBA8]" />
                             주문 내용을 확인하고 전체 동의합니다.
                         </label>
                         {["[필수] 구매 조건 및 결제 진행 동의", "[필수] 개인정보 수집·이용 및 제공 동의"].map((text, i) => (
                             <label key={text} className="flex items-center gap-2.5 text-bs-sub">
-                                <input type="checkbox" checked={agree[i]} onChange={() => setAgree((a) => a.map((v, j) => (j === i ? !v : v)))} className="size-4 accent-[#00C49A]" />
+                                <input type="checkbox" checked={agree[i]} onChange={() => setAgree((a) => a.map((v, j) => (j === i ? !v : v)))} className="size-4 accent-[#00CBA8]" />
                                 {text}
                             </label>
                         ))}

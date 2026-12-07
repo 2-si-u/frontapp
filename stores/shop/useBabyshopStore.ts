@@ -13,6 +13,8 @@ const useBabyshopStore = create(
                 wishlist: [] as number[],
                 query: "",
                 category: "all" as CategoryKey,
+                // 메인 상단 메뉴에서 고른 분류. "all" 이면 기본 메인 화면
+                menu: "all" as CategoryKey,
                 toast: null as { id: number; message: string } | null,
                 useCoupon: false,
                 // 주문서에 올라간 상품
@@ -28,6 +30,8 @@ const useBabyshopStore = create(
             (set) => ({
                 setQuery: (query: string) => set({ query }),
                 setCategory: (category: CategoryKey) => set({ category }),
+                // 상단 메뉴는 아래 "취향대로 골라보세요"의 검색어·필터와 따로 움직인다.
+                selectMenu: (menu: CategoryKey) => set({ menu }),
                 showToast: (message: string) => set({ toast: toToast(message) }),
                 hideToast: () => set({ toast: null }),
                 toggleWish: (id: number) =>

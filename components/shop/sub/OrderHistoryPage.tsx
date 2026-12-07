@@ -8,6 +8,7 @@ import { orderDate, SAMPLE_ORDERS, toHistory } from "@/api/shop/shop.history";
 import { BrandBanner } from "../order/OrderShell";
 import OrderCard from "./OrderCard";
 import { cn } from "@/lib/utils";
+import YellowBanner from "../YellowBanner";
 
 const PERIODS = [
     { months: 1, label: "1개월" },
@@ -129,14 +130,14 @@ export default function OrderHistoryPage() {
                 </>
             )}
 
-            <div className="mt-18 flex min-h-26.5 items-center gap-6.5 rounded-3xl bg-[#FEF083] pl-12.75 pr-7.5">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white"><Clover className="size-5 text-[#B8A23A]" aria-hidden="true" /></span>
+            <YellowBanner className="mt-18 flex h-31.75 items-center gap-10.5 pl-13 pr-10.5">
+                <Clover className="size-5 shrink-0 text-[#B8A23A]" aria-hidden="true" />
                 <div className="flex-1">
-                    <p className="text-[21px] font-bold text-[#284C45]">엄마와 아기의 일상에 작은 혜택</p>
-                    <p className="mt-1.5 text-sm text-[#9C8B2E]">베이비샵의 다양한 혜택을 확인해 보세요.</p>
+                    <p className="text-[22px] font-bold text-[#284C45]">엄마와 아기의 일상에 작은 혜택</p>
+                    <p className="mt-1.5 text-[15px] text-[#A69D57]">베이비샵의 다양한 혜택을 확인해 보세요.</p>
                 </div>
                 <Link href="/shop/coupon" className="flex h-11 w-51 items-center justify-center rounded-full bg-white text-[13px] font-bold text-[#284C45] transition hover:bg-bs-mint hover:text-white">혜택 확인하기</Link>
-            </div>
+            </YellowBanner>
             <BrandBanner large className="mt-13.5 h-[99px] px-12.75" />
         </main>
     );

@@ -3,15 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, Gift, Heart, Minus, Plus, Ticket, Truck, X } from "lucide-react";
+import { Check, Gift, Heart, Minus, Plus, Truck, X } from "lucide-react";
 import { CATEGORIES, discountRate, formatPrice, getProduct, PRODUCTS } from "@/api/shop/shop.data";
-import { cartKey, COUPON, MAX_QUANTITY, summarize } from "@/api/shop/shop.order";
+import { cartKey, MAX_QUANTITY, summarize } from "@/api/shop/shop.order";
 import useBabyshopStore from "@/stores/shop/useBabyshopStore";
 import ProductThumb from "../ProductThumb";
 import MintBanner from "../MintBanner";
 import OrderShell from "./OrderShell";
 import Checkbox from "./Checkbox";
 import RecommendCard from "./RecommendCard";
+import YellowBanner from "../YellowBanner";
 
 // 시안의 추천 상품 순서와 순위 배지
 const PICK_ORDER = [1, 3, 6, 7, 4];
@@ -27,8 +28,7 @@ export default function CartPage() {
     const router = useRouter();
     const hydrated = useBabyshopStore((s) => s.hydrated);
     const cart = useBabyshopStore((s) => s.cart);
-    const useCoupon = useBabyshopStore((s) => s.useCoupon);
-    const { setQuantity, changeOption, removeFromCart, setUseCoupon, startCheckout, showToast } = useBabyshopStore.getState();
+    const { setQuantity, changeOption, removeFromCart, startCheckout, showToast } = useBabyshopStore.getState();
     // 기본은 전체 선택이라, 선택을 푼 항목만 기억한다.
     const [unchecked, setUnchecked] = useState<string[]>([]);
     const [editing, setEditing] = useState<string | null>(null);
@@ -53,16 +53,6 @@ export default function CartPage() {
         <OrderShell step={1} count={cart.length}>
             <div className="mt-6 flex items-start gap-32">
                 <section aria-label="장바구니 상품" className="min-w-0 flex-1">
-                    <div className="-ml-1.5 flex h-[50px] items-center rounded-[48px/12px] border border-bs-purple bg-[#FFEC66] px-16">
-                        <Ticket className="size-6 text-bs-purple" aria-hidden="true" />
-                        <p className="ml-10 flex-1 leading-4 text-bs-purple">
-                            <span className="block text-[10px]">첫 구매 고객님께</span>
-                            <b className="text-[13px]">{formatPrice(COUPON.amount)} 할인쿠폰</b>
-                        </p>
-                        <button type="button" disabled={useCoupon} onClick={() => { setUseCoupon(true); showToast("쿠폰을 받았어요. 주문서에서 적용돼요."); }}
-                            className="mr-5 flex items-center gap-8 text-[11px] font-bold text-bs-purple disabled:cursor-default disabled:opacity-60">{useCoupon ? "받음" : "받기"}<ChevronDown className="size-4" aria-hidden="true" /></button>
-                    </div>
-
                     {cart.length === 0 ? (
                         <div className="py-24 text-center">
                             <p className="text-xl font-bold text-[#284C45]">장바구니가 비어 있어요</p>
@@ -71,7 +61,7 @@ export default function CartPage() {
                         </div>
                     ) : (
                         <>
-                            <div className="mt-11 flex items-center justify-between">
+                            <div className="mt-8.5 flex items-center justify-between">
                                 <label className="flex items-center gap-3 text-sm font-bold">
                                     <Checkbox checked={allChecked} onChange={() => setUnchecked(allChecked ? cart.map(cartKey) : [])} />
                                     전체 선택 <span className="font-normal text-bs-sub">({selected.length}/{cart.length})</span>
@@ -161,13 +151,13 @@ export default function CartPage() {
                 </aside>
             </div>
 
-            <div className="mt-20 flex h-17 items-center gap-11 rounded-2xl bg-[#FEF083] px-9">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white"><Heart className="size-4 text-[#C9A91F]" /></span>
+            <YellowBanner className="mt-20 flex h-23.5 items-center gap-23 pl-25.75">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white"><Heart className="size-4 text-[#C9A91F]" /></span>
                 <div>
-                    <p className="text-[13px] font-bold text-[#5C5114]">엄마의 쉼도, 소중한 준비니까.</p>
+                    <p className="text-[13px] font-bold text-[#5A4A00]">엄마의 쉼도, 소중한 준비니까.</p>
                     <p className="mt-1 text-xs text-[#8A7D3A]">장바구니 상품은 30일 동안 보관돼요. 품절되거나 가격이 내려가면 알려드릴게요.</p>
                 </div>
-            </div>
+            </YellowBanner>
 
             <MintBanner className="mt-12 grid h-[86px] grid-cols-[341px_341px_1fr] items-center !rounded-2xl !px-9 !py-0">
                 {SERVICES.map(({ icon: Icon, title, desc }) => (

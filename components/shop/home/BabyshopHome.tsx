@@ -6,10 +6,13 @@ import WeekBanner from "./WeekBanner";
 import ProductSection from "./ProductSection";
 import EventCards from "./EventCards";
 import FilterSection from "./FilterSection";
+import CategoryProducts from "./CategoryProducts";
 import BabyshopFooterBanner from "../BabyshopFooterBanner";
 import { getProduct } from "@/api/shop/shop.data";
+import useBabyshopStore from "@/stores/shop/useBabyshopStore";
 
 export default function BabyshopHome() {
+    const menu = useBabyshopStore((s) => s.menu);
     const pick = (ids: number[]) => ids.map((id) => getProduct(id)!);
     const top10 = pick([1, 3, 6, 7, 8, 5, 9, 4, 2, 10]);
     const best = pick([1, 2, 10, 11]);
@@ -22,26 +25,36 @@ export default function BabyshopHome() {
                 <div className="mt-28.75">
                     <WeekBanner />
                 </div>
-                <div className="mt-22.5">
-                    <ProductSection
-                        eyebrow="MOM'S FAVORITES"
-                        title="산모 인기·추천 상품 Best"
-                        desc="엄마의 편안한 하루를 위한 아이템을 모았어요."
-                        products={top10}
-                        expandable
-                    />
-                </div>
-                <div className="mt-25">
-                    <ProductSection
-                        title="처음 만나는, 우리 아기 베스트"
-                        desc="작은 일상에 포근함을 더하는 인기 아이템"
-                        products={best}
-                    />
-                </div>
-                <div className="mt-37">
+                {/* 메뉴 아이콘은 민트 배너 바로 아래의 상품 영역만 바꾸고, 그 아래 구성은 그대로 둔다. */}
+                {menu === "all" ? (
+                    <>
+                        <div className="mt-22.5">
+                            <ProductSection
+                                eyebrow="MOM'S FAVORITES"
+                                title="산모 인기·추천 상품 Best"
+                                desc="엄마의 편안한 하루를 위한 아이템을 모았어요."
+                                products={top10}
+                                expandable
+                            />
+                        </div>
+                        <div className="mt-25">
+                            <ProductSection
+                                title="처음 만나는, 우리 아기 베스트"
+                                desc="작은 일상에 포근함을 더하는 인기 아이템"
+                                products={best}
+                            />
+                        </div>
+                    </>
+                ) : (
+                    <div className="mt-22.5">
+                        {/* key: 분류를 바꾸면 더보기 상태를 처음으로 되돌린다. */}
+                        <CategoryProducts key={menu} category={menu} />
+                    </div>
+                )}
+                <div className={menu === "all" ? "mt-37" : "mt-31"}>
                     <EventCards />
                 </div>
-                <div className="mt-43.5">
+                <div className={menu === "all" ? "mt-43.5" : "mt-30"}>
                     <FilterSection />
                 </div>
                 <div className="mx-auto mt-22 max-w-280.5 [&>div]:py-10">
