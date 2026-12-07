@@ -58,6 +58,22 @@ export interface Inquiry {
     secret?: boolean;
 }
 
+// 상품 상세 본문에 쓰는 상품별 소개 문구
+export interface DetailCopy {
+    eyebrow: string;
+    headline: [first: string, second: string];
+    intro: string;
+    bannerEyebrow: string;
+    bannerTitle: [first: string, second: string];
+    bannerDesc: string;
+    points: { label: string; desc: string }[];
+    paletteTitle: string;
+    // 상품 컷이 잘리면 안 되는 상품은 contain
+    imageFit: "cover" | "contain";
+    // 색상별 사진이 없으면 색상 견본만 보여준다
+    swatchOnly?: boolean;
+}
+
 export interface CartItem {
     productId: number;
     option: string;
@@ -78,4 +94,27 @@ export interface Order {
     total: number;
     point: number;
     payment: string;
+}
+
+// 내가 작성한 리뷰
+export interface MyReview extends Omit<Review, "photo"> {
+    productId: number;
+    option: string;
+    orderNumber: string;
+    // 줄여서 저장한 data URL
+    photos: string[];
+}
+
+export type InquiryType = "상품 정보" | "옵션·사이즈" | "재입고" | "기타";
+
+// 내가 작성한 상품 문의
+export interface MyInquiry {
+    id: number;
+    productId: number;
+    type: InquiryType;
+    title: string;
+    content: string;
+    date: string;
+    photos: string[];
+    secret: boolean;
 }

@@ -1,15 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Star } from "lucide-react";
 import { Product } from "@/types/shop/shop.type";
-import { REVIEWS } from "@/api/shop/shop.data";
+import { getReviews } from "@/api/shop/shop.detail";
 import ProductThumb from "../ProductThumb";
 import Pagination from "./Pagination";
-import useBabyshopStore from "@/stores/shop/useBabyshopStore";
+import SectionTitle from "./SectionTitle";
+import useBoardStore from "@/stores/shop/useBoardStore";
 import { cn } from "@/lib/utils";
 
 const PER_PAGE = 3;
+const PHOTO_SLOTS = 3;
 
 // 시안의 점수 분포(128건 중 4점 21, 3점 4, 2·1점 0)를 상품의 리뷰 수에 맞춰 환산
 function distribution(total: number): [score: number, count: number][] {
@@ -19,81 +22,91 @@ function distribution(total: number): [score: number, count: number][] {
 }
 
 export default function ReviewSection({ product }: { product: Product }) {
-    const showToast = useBabyshopStore((s) => s.showToast);
+    const router = useRouter();
+    const allMine = useBoardStore((s) => s.reviews);
     const [page, setPage] = useState(1);
 
-    const dist = distribution(product.reviewCount);
+    // 내가 쓴 리뷰를 맨 앞에 두고 개수·평점·분포에도 더한다.
+    const mine = allMine.filter((r) => r.productId === product.id);
+    const total = product.reviewCount + mine.length;
+    const rating = mine.length
+        ? Math.round(((product.rating * product.reviewCount + mine.reduce((sum, r) => sum + r.rating, 0)) / total) * 10) / 10
+        : product.rating;
+    const dist = distribution(product.reviewCount).map(([score, n]) => [score, n + mine.filter((r) => r.rating === score).length] as const);
     const max = Math.max(1, ...dist.map(([, n]) => n));
-    const pages = Math.ceil(REVIEWS.length / PER_PAGE);
-    const items = REVIEWS.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+    const reviews = [
+        ...mine.map((r) => ({ ...r, photo: r.photos[0] as string | undefined })),
+        ...getReviews(product.id).map((r) => ({
+            ...r,
+            option: product.options[(r.id - 1) % product.options.length].name,
+            photo: r.photo ? product.images[(r.id - 1) % product.images.length] : undefined,
+        })),
+    ];
+    const pages = Math.ceil(reviews.length / PER_PAGE);
+    const items = reviews.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+    // 후기 사진이 모자란 칸은 반투명 박스로 채운다
+    const photos = reviews.some((r) => r.photo) ? product.images.slice(0, 2) : [];
 
     return (
         <div className="px-3">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h2 className="text-[32px] font-bold text-[#2A4B43]">함께 써본 엄마들의 이야기</h2>
-                    <p className="mt-4 text-[13px] text-bs-sub">먼저 사용해 본 엄마들의 솔직한 이야기를 만나보세요.</p>
-                </div>
-                <button type="button" onClick={() => showToast("구매 후 리뷰를 작성할 수 있어요.")}
-                    className="h-13 w-50 rounded-full border border-bs-mint text-[15px] font-bold text-bs-mint transition hover:bg-bs-mint hover:text-white">
-                    리뷰 작성하기
-                </button>
-            </div>
+            <SectionTitle
+                eyebrow="REVIEW" title="함께 써본 엄마들의 이야기" desc="먼저 사용해 본 엄마들의 솔직한 이야기를 만나보세요."
+                action={
+                    <button type="button" onClick={() => router.push(`/shop/review?productId=${product.id}`)}
+                        className="h-12 rounded-full border border-bs-mint bg-white px-10 text-sm font-bold text-bs-mint transition hover:bg-bs-mint hover:text-white">
+                        리뷰 작성하기
+                    </button>
+                }
+            />
 
-            <div className="mt-11 grid grid-cols-1 gap-8 rounded-3xl bg-[#7358D9] px-8 py-8 text-white md:grid-cols-[1fr_1.45fr_1.85fr] md:items-center md:gap-12">
+            <div className="grid grid-cols-1 gap-8 rounded-3xl bg-[#7359D9] px-8 py-10 text-white md:grid-cols-[1fr_1.45fr_1.85fr] md:items-center md:gap-12 md:px-12">
                 <div className="text-center">
-                    <p className="text-[32px] font-bold leading-none">{product.rating}</p>
-                    <p className="mt-6 flex justify-center gap-1">{[0, 1, 2, 3, 4].map((i) => <Star key={i} className="size-5 fill-bs-yellow text-bs-yellow" />)}</p>
-                    <p className="mt-4 text-[13px]">{product.reviewCount}개의 소중한 리뷰</p>
+                    <p className="text-[40px] font-bold leading-none">{rating}</p>
+                    <p className="mt-4 flex justify-center gap-1" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <Star key={i} className="size-5 fill-bs-yellow text-bs-yellow" />)}</p>
+                    <p className="mt-4 text-[13px]">{total}개의 소중한 리뷰</p>
                 </div>
                 <ul className="space-y-3 text-[13px]">
                     {dist.map(([score, n]) => (
-                        <li key={score} className="flex items-center gap-6">
+                        <li key={score} className="flex items-center gap-4">
                             <span className="w-6 shrink-0">{score}점</span>
-                            <span className="h-[7px] flex-1 overflow-hidden rounded-full bg-[#E9E9E9]">
-                                <span className="block h-full rounded-full bg-[#00C9A7]" style={{ width: `${(n / max) * 100}%` }} />
+                            <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#E9E9E9]">
+                                <span className="block h-full rounded-full bg-bs-mint" style={{ width: `${(n / max) * 100}%` }} />
                             </span>
-                            <span className="w-8 shrink-0 text-center">{n}</span>
+                            <span className="w-8 shrink-0 text-right">{n}</span>
                         </li>
                     ))}
                 </ul>
                 <div>
                     <p className="mb-4 text-sm font-bold">사진으로 만나는 사용 후기</p>
                     <div className="grid max-w-115 grid-cols-3 gap-3.5">
-                        {[0, 1, 2].map((i) => {
-                            const src = product.images[i];
-                            return i < 2 && src ? (
-                                <ProductThumb key={i} emoji={product.emoji} tint={product.tint} src={src} alt={`${product.name} 후기 사진 ${i + 1}`} size="sm" className="aspect-[1.48/1] w-full rounded-xl" />
-                            ) : (
-                                <div key={i} className="aspect-[1.48/1] w-full rounded-xl bg-white/50" aria-hidden="true" />
-                            );
-                        })}
+                        {Array.from({ length: PHOTO_SLOTS }, (_, i) => photos[i] ? (
+                            <ProductThumb key={i} emoji={product.emoji} tint={product.tint} src={photos[i]} alt={`${product.name} 후기 사진 ${i + 1}`} size="sm" className="aspect-[1.48/1] w-full rounded-xl" />
+                        ) : (
+                            <div key={i} className="aspect-[1.48/1] w-full rounded-xl bg-white/45" aria-hidden="true" />
+                        ))}
                     </div>
                 </div>
             </div>
 
-            <h3 className="mt-16 mb-6 text-xl font-bold text-[#2A4B43]">전체 리뷰 {product.reviewCount}</h3>
+            <h3 className="mt-16 mb-5 text-xl font-bold tracking-tight text-bs-ink">전체 리뷰 <span className="text-bs-mint">{total}</span></h3>
 
-            <ul>
+            <ul className="space-y-4">
                 {items.map((r) => (
-                    <li key={r.id} className="flex justify-between gap-6 border-b border-black/10 px-2 py-7">
-                        <div className="min-w-0 text-[#2A4B43]">
-                            <p className="flex gap-0.5" aria-label={`별점 ${r.rating}점`}>
-                                {[0, 1, 2, 3, 4].map((i) => <Star key={i} className={cn("size-4", i < r.rating ? "fill-[#EDBB3A] text-[#EDBB3A]" : "text-gray-300")} />)}
-                            </p>
-                            <p className="mt-3 text-xs text-bs-sub">{r.author} · 구매 인증</p>
-                            <p className="mt-2.5 text-lg font-bold">{r.title}</p>
-                            <p className="mt-2.5 text-[15px] leading-relaxed">{r.content}</p>
-                            <p className="mt-2.5 text-[13px] text-bs-sub">선택 옵션 | {product.options[(r.id - 1) % product.options.length].name}</p>
+                    <li key={r.id} className="flex justify-between gap-6 rounded-3xl border border-black/5 bg-white p-7 md:px-9">
+                        <div className="min-w-0 text-bs-ink">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                <p className="flex gap-0.5" aria-label={`별점 ${r.rating}점`}>
+                                    {[0, 1, 2, 3, 4].map((i) => <Star key={i} className={cn("size-4", i < r.rating ? "fill-[#EDBB3A] text-[#EDBB3A]" : "text-gray-300")} />)}
+                                </p>
+                                <p className="text-xs text-bs-sub">{r.author} · 구매 인증 · {r.date}</p>
+                            </div>
+                            <p className="mt-4 break-keep text-base font-bold">{r.title}</p>
+                            <p className="mt-2 whitespace-pre-line break-words text-sm leading-7 text-bs-ink/80">{r.content}</p>
+                            <p className="mt-4 inline-block rounded-full bg-[#F8F9F6] px-3 py-1 text-xs text-bs-sub">선택 옵션 | {r.option}</p>
                         </div>
-                        <div className="flex shrink-0 items-start gap-10 pt-9">
-                            <span className="hidden text-sm text-bs-sub sm:block">{r.date}</span>
-                            {r.photo ? (
-                                <ProductThumb emoji={product.emoji} tint={product.tint} src={product.images[(r.id - 1) % product.images.length]} alt={`${r.author} 후기 사진`} size="sm" className="h-22 w-27 rounded-2xl" />
-                            ) : (
-                                <span className="h-22 w-27" aria-hidden="true" />
-                            )}
-                        </div>
+                        {r.photo && (
+                            <ProductThumb emoji={product.emoji} tint={product.tint} src={r.photo} alt={`${r.author} 후기 사진`} size="sm" className="h-22 w-27 shrink-0 self-center rounded-2xl" />
+                        )}
                     </li>
                 ))}
             </ul>

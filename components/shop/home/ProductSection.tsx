@@ -9,7 +9,7 @@ import MoreButton from "./MoreButton";
 interface Props {
     eyebrow?: string;
     title: string;
-    desc: string;
+    desc?: string;
     products: Product[];
     // true: 목록 펼치기/접기, false: 아래 전체 상품 영역으로 이동
     expandable?: boolean;

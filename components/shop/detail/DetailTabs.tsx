@@ -7,13 +7,19 @@ import ReviewSection from "./ReviewSection";
 import InquirySection from "./InquirySection";
 import ShippingGuide from "./ShippingGuide";
 import ExchangeGuide from "./ExchangeGuide";
+import useBoardStore from "@/stores/shop/useBoardStore";
 import { cn } from "@/lib/utils";
 
+// 섹션 경계: 상단 구분선 + 넉넉한 여백
+const SECTION = "scroll-mt-40 border-t border-black/10 py-24";
+
 export default function DetailTabs({ product }: { product: Product }) {
+    const myReviews = useBoardStore((s) => s.reviews.filter((r) => r.productId === product.id).length);
+    const myInquiries = useBoardStore((s) => s.inquiries.filter((q) => q.productId === product.id).length);
     const TABS = [
         { id: "desc", label: "상품 상세" },
-        { id: "review", label: `리뷰 ${product.reviewCount}` },
-        { id: "inquiry", label: `상품 문의 ${product.inquiryCount}` },
+        { id: "review", label: `리뷰 ${product.reviewCount + myReviews}` },
+        { id: "inquiry", label: `상품 문의 ${product.inquiryCount + myInquiries}` },
         { id: "shipping", label: "배송안내" },
         { id: "exchange", label: "교환/반품 안내" },
     ];
@@ -26,7 +32,7 @@ export default function DetailTabs({ product }: { product: Product }) {
             let current = "desc";
             for (const id of ids) {
                 const section = document.getElementById(`sec-${id}`);
-                if (section && section.getBoundingClientRect().top <= 140) current = id;
+                if (section && section.getBoundingClientRect().top <= 165) current = id;
             }
             setActive(current);
         };
@@ -44,21 +50,21 @@ export default function DetailTabs({ product }: { product: Product }) {
 
     return (
         <div>
-            <div role="tablist" className="sticky top-0 z-20 grid grid-cols-5 gap-2 bg-white/95 py-3 backdrop-blur">
+            <div role="tablist" className="sticky top-20 z-20 grid grid-cols-5 gap-4 px-1 py-3">
                 {TABS.map((t) => (
                     <button key={t.id} role="tab" type="button" aria-selected={active === t.id} onClick={() => go(t.id)}
-                        className={cn("rounded-full border py-2.5 text-xs font-semibold transition",
-                            active === t.id ? "border-bs-mint bg-bs-mint text-white" : "border-black/10 text-bs-sub hover:bg-bs-cream")}>
+                        className={cn("h-11 rounded-full border px-1 text-sm font-bold shadow-[0_5px_14px_rgba(0,0,0,0.09)] transition",
+                            active === t.id ? "border-bs-mint bg-bs-mint text-white" : "border-[#E8EEEC] bg-white text-bs-sub hover:text-bs-mint")}>
                         {t.label}
                     </button>
                 ))}
             </div>
-            <div className="space-y-24 pt-10">
-                <section id="sec-desc" className="scroll-mt-20"><DescriptionSection product={product} /></section>
-                <section id="sec-review" className="scroll-mt-20"><ReviewSection product={product} /></section>
-                <section id="sec-inquiry" className="scroll-mt-20"><InquirySection product={product} /></section>
-                <section id="sec-shipping" className="scroll-mt-20"><ShippingGuide /></section>
-                <section id="sec-exchange" className="scroll-mt-20"><ExchangeGuide /></section>
+            <div>
+                <section id="sec-desc" className="scroll-mt-40 pt-12 pb-24"><DescriptionSection product={product} /></section>
+                <section id="sec-review" className={SECTION}><ReviewSection key={myReviews} product={product} /></section>
+                <section id="sec-inquiry" className={SECTION}><InquirySection key={myInquiries} product={product} /></section>
+                <section id="sec-shipping" className={SECTION}><ShippingGuide /></section>
+                <section id="sec-exchange" className={cn(SECTION, "pb-0")}><ExchangeGuide /></section>
             </div>
         </div>
     );

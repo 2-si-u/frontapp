@@ -13,7 +13,7 @@ interface SectionHeaderProps {
 
 export default function SectionHeader({ eyebrow, title, desc, align = "left", action, large }: SectionHeaderProps) {
     return (
-        <div className={`${large ? "mb-10" : "mb-8"} flex items-end justify-between gap-4 ${align === "center" ? "flex-col items-center text-center" : ""}`}>
+        <div className={`${large ? (desc ? "mb-10" : "mb-16") : "mb-8"} flex items-end justify-between gap-4 ${align === "center" ? "flex-col items-center text-center" : ""}`}>
             <div className={align === "center" ? "flex flex-col items-center" : ""}>
                 {eyebrow && (
                     <span className={`${large ? "mb-5 px-12 py-2" : "mb-3 px-3 py-1"} inline-block rounded-full bg-bs-mint-soft text-[11px] font-bold tracking-widest text-bs-mint`}>

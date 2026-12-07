@@ -2,11 +2,11 @@
 @import "tailwindcss/theme.css" theme(reference);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 
-@source inline("{,hover:,group-hover:,placeholder:}{bg,text,border,fill,from}-bs-{mint,mint-soft,yellow,yellow-soft,purple,ink,sub,cream}{,/40,/60,/70,/80}");
+@source inline("{,hover:,group-hover:,placeholder:,marker:,checked:}{bg,text,border,fill,from}-bs-{mint,mint-soft,yellow,yellow-soft,purple,ink,sub,cream}{,/40,/60,/70,/80}");
 @source inline("animate-bs-toast");
 
 @theme static {
-    --color-bs-mint: #00C49A;
+    --color-bs-mint: #00CBA8;
     --color-bs-mint-soft: #D9F5EC;
     --color-bs-yellow: #FFF35C;
     --color-bs-yellow-soft: #FFF7A8;
@@ -21,4 +21,17 @@
         from { opacity: 0; transform: translate(-50%, 8px); }
         to { opacity: 1; transform: translate(-50%, 0); }
     }
+}
+
+/* 상품 상세 페이지 전용 색상 (시안 public/assets/images/shop/product.png 기준). 다른 베이비샵 화면에는 적용되지 않는다. */
+.bs-detail {
+    --color-bs-mint: #00CBA8;
+    --color-bs-mint-soft: #E9F9F4;
+    --color-bs-yellow: #FFEC65;
+    --color-bs-yellow-soft: #FFF7C1;
+    --color-bs-purple: #7359D9;
+    --color-bs-ink: #2A4B43;
+    --color-bs-sub: #6F827D;
+    --color-bs-cream: #F8F6F2;
+    color: var(--color-bs-ink);
 }
