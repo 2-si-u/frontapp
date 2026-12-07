@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, ChevronRight } from "lucide-react";
 import { getPregnancyHomeApi, PregnancyHomeError } from "@/api/pregnancies/pregnancy-home.api";
+import useGuardianView from "@/hooks/pregnancy/useGuardianView";
 import useAuthStore from "@/stores/useAuthStore";
 import type { PregnancyHomeDTO } from "@/types/pregnancy/pregnancy-home.type";
 import HomeEndRequest from "./HomeEndRequest";
@@ -23,6 +24,7 @@ function scheduleDate(value: string) {
 function HomeContent({ data }: { data: PregnancyHomeDTO }) {
     const [selectedFetusId, setSelectedFetusId] = useState<number | null>(null);
     const [selectedScheduleKey, setSelectedScheduleKey] = useState<string | null>(null);
+    const { readOnly, canWrite } = useGuardianView();
     const base = `/pregnancies/${data.pregnancy_id}`;
     const fetus = data.fetuses.find((item) => item.id === selectedFetusId) ?? data.fetuses[0];
     const name = fetus?.fetus_name ?? "우리 아이";
@@ -40,7 +42,7 @@ function HomeContent({ data }: { data: PregnancyHomeDTO }) {
             <div className="col-span-12 rounded-3xl border border-[#E9ECF1] bg-white px-6 pt-8 pb-12 shadow-[0_4px_20px_rgb(9_39_77/0.06)] lg:col-span-9">
                 <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] lg:gap-6">
                     <div className="min-w-0">
-                        <h1 className="text-2xl font-bold">우리 아이 프로필</h1>
+                        <h1 className="text-2xl font-bold">{readOnly ? "아이 프로필" : "우리 아이 프로필"}</h1>
                         {data.fetuses.length > 1 && (
                             <div className="mt-4 flex flex-wrap gap-2" aria-label="아이 선택">
                                 {data.fetuses.map((item) => <button type="button" key={item.id} aria-pressed={item.id === fetus?.id} onClick={() => setSelectedFetusId(item.id)} className={`rounded-full px-3 py-1.5 text-sm ${item.id === fetus?.id ? "bg-primary text-white" : "bg-[#F5F7F9]"}`}>{item.fetus_name}</button>)}
@@ -57,7 +59,7 @@ function HomeContent({ data }: { data: PregnancyHomeDTO }) {
                                     <span className="text-[#7A8194]">예정일 {data.due_date.replaceAll("-", ".")}</span>
                                 </div>
                             </div>
-                            <Link href={`${base}/update`} className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">수정</Link>
+                            {canWrite && <Link href={`${base}/update`} className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">수정</Link>}
                         </div>
                         <div className="mt-10 grid grid-cols-3 divide-x divide-[#D3F1EB]">
                             {stats.map(({ label, value, href }) => <Link key={label} href={href} className="text-center focus-visible:outline-2 focus-visible:outline-primary">
@@ -65,7 +67,7 @@ function HomeContent({ data }: { data: PregnancyHomeDTO }) {
                                 <span className="mt-1 block text-xs text-[#7A8194]">{label}</span>
                             </Link>)}
                         </div>
-                        {data.pregnancy_status === "PREBIRTH" && <CareTeam pregnancyId={data.pregnancy_id} />}
+                        {canWrite && data.pregnancy_status === "PREBIRTH" && <CareTeam pregnancyId={data.pregnancy_id} />}
                     </div>
                     <section className="flex min-w-0 flex-col lg:border-l lg:border-[#E9ECF1] lg:pl-7.5" aria-labelledby="journey-heading">
                         <h2 id="journey-heading" className="text-2xl font-bold">우리의 40주 여정</h2>
@@ -101,7 +103,7 @@ function HomeContent({ data }: { data: PregnancyHomeDTO }) {
                         </div>
                     )}
                 </section>
-                {data.pregnancy_status === "PREBIRTH" && <HomeEndRequest pregnancyId={data.pregnancy_id} fetuses={data.fetuses} initialRequests={data.end_requests ?? []} />}
+                {canWrite && data.pregnancy_status === "PREBIRTH" && <HomeEndRequest pregnancyId={data.pregnancy_id} fetuses={data.fetuses} initialRequests={data.end_requests ?? []} />}
             </div>
             <HomeSummary data={data} />
         </div>

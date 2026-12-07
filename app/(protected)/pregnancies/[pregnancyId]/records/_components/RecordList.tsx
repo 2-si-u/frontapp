@@ -5,9 +5,11 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, ClipboardList, MapPin } from "lucide-react";
 import { getPrenatalRecords } from "@/api/pregnancies/prenatal-record.api";
+import useGuardianView from "@/hooks/pregnancy/useGuardianView";
 import RecordDetails, { cardClass, RecordNotice } from "./RecordDetails";
 
 export default function RecordList({ pregnancyId }: { pregnancyId: string }) {
+    const { readOnly } = useGuardianView();
     const [page, setPage] = useState(1);
     const [selectedId, select] = useState<number>();
     const query = useQuery({
@@ -21,7 +23,7 @@ export default function RecordList({ pregnancyId }: { pregnancyId: string }) {
 
     return <div className="grid items-start gap-6 text-ink md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section className={cardClass} aria-labelledby="record-list-title">
-            <h1 id="record-list-title" className="text-2xl font-extrabold">나의 진료 내역</h1>
+            <h1 id="record-list-title" className="text-2xl font-extrabold">{readOnly ? "진료 내역" : "나의 진료 내역"}</h1>
             <p className="mt-2 text-sm text-mute">의료진이 등록한 진료기록을 확인할 수 있어요.</p>
             {query.isPending && <p role="status" className="mt-8 text-sm text-mute">진료기록을 불러오는 중이에요.</p>}
             {query.isError && <div role="alert" className="mt-8"><p>{query.error.message}</p><button onClick={() => void query.refetch()} className="mt-3 font-bold text-brand-text underline">다시 시도</button></div>}

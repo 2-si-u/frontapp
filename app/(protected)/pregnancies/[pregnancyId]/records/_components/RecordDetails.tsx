@@ -83,7 +83,7 @@ export default function RecordDetails({ pregnancyId, id, preview = false }: { pr
                 <p className="mt-3 font-semibold">{nextVisit.title}</p>
                 <p className="mt-1 text-sm text-mute">{formatDayTitle(nextDate)} · {formatTimeLabel(nextVisit.scheduled_at)}</p>
             </div>
-            <Link href={`${base}/calenders?date=${nextDate}`} className={buttonClass}>캘린더에서 보기</Link>
+            <Link href={`${base}/calendars?date=${nextDate}`} className={buttonClass}>캘린더에서 보기</Link>
         </section>}
     </article>;
 }

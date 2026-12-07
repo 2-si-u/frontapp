@@ -10,6 +10,7 @@ import { getTodayKey, parseDateKey } from "@/lib/calender";
 import {
     DEFAULT_PERIOD_VALUE, LIST_PAGE_SIZE, PERIOD_OPTIONS, formatDotDate,
 } from "@/lib/symptom-view";
+import useGuardianView from "@/hooks/pregnancy/useGuardianView";
 import useAuthStore from "@/stores/useAuthStore";
 import type { SymptomListItemDTO, SymptomType } from "@/types/symptom/symptom.type";
 import SymptomListPanel from "./SymptomListPanel";
@@ -18,6 +19,7 @@ import SymptomMonthSummary from "./SymptomMonthSummary";
 // 증상 목록 페이지(증상일지 메뉴): 나의 증상 기록(필터·기간·더보기·삭제) + 월 증상 요약
 export default function SymptomListContainer({ pregnancyId }: { pregnancyId: string }) {
     const queryClient = useQueryClient();
+    const { canWrite } = useGuardianView();
     const userId = useAuthStore((state) => state.user?.id);
     const sessionVersion = useAuthStore((state) => state.sessionVersion);
     const validId = /^\d+$/.test(pregnancyId) && Number(pregnancyId) > 0;
@@ -110,6 +112,7 @@ export default function SymptomListContainer({ pregnancyId }: { pregnancyId: str
         <div className="grid grid-cols-[minmax(0,1fr)_422px] items-stretch gap-6 font-pretendard">
             <SymptomListPanel
                 pregnancyId={pregnancyId}
+                canWrite={canWrite}
                 todayKey={todayKey}
                 items={items}
                 loading={loading}
@@ -125,7 +128,7 @@ export default function SymptomListContainer({ pregnancyId }: { pregnancyId: str
                 onLoadMore={() => listQuery.fetchNextPage()}
                 onDelete={handleDelete}
             />
-            <SymptomMonthSummary pregnancyId={pregnancyId} month={month} summary={summaryQuery.data} />
+            <SymptomMonthSummary pregnancyId={pregnancyId} canWrite={canWrite} month={month} summary={summaryQuery.data} />
         </div>
     );
 }

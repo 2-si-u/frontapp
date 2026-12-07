@@ -11,6 +11,7 @@ interface AllSchedulesModalProps {
     gestation: string | null;
     totalCount: number;
     schedules: CalenderScheduleResponseDTO[];
+    readOnly: boolean;
     onSelect: (schedule: CalenderScheduleResponseDTO) => void;
     onClose: () => void;
 }
@@ -19,7 +20,7 @@ const kind = CALENDAR_KINDS.schedule;
 // 일정이 이 개수를 넘으면 목록 안에서 스크롤합니다. 목록 높이(max-h-137)는 항목 5개(h-25 × 5 + 간격 12 × 4) 기준입니다.
 const VISIBLE_COUNT = 5;
 
-export default function AllSchedulesModal({ dateKey, gestation, totalCount, schedules, onSelect, onClose }: AllSchedulesModalProps) {
+export default function AllSchedulesModal({ dateKey, gestation, totalCount, schedules, readOnly, onSelect, onClose }: AllSchedulesModalProps) {
     return (
         <ModalFrame label="일정 전체보기" onClose={onClose}>
             <div className="flex items-center justify-between border-b border-line pb-4">
@@ -47,8 +48,9 @@ export default function AllSchedulesModal({ dateKey, gestation, totalCount, sche
                     <li key={schedule.id}>
                         <button
                             type="button"
+                            disabled={readOnly}
                             onClick={() => onSelect(schedule)}
-                            className={`flex h-25 w-full items-center gap-3 rounded-feed-lg border border-l-4 ${kind.bar} ${kind.cellBg} px-4 py-3.5 text-left hover:brightness-97 ${FOCUS_RING}`}>
+                            className={`flex h-25 w-full items-center gap-3 rounded-feed-lg border border-l-4 ${kind.bar} ${kind.cellBg} px-4 py-3.5 text-left enabled:hover:brightness-97 ${FOCUS_RING}`}>
                             <span className="min-w-0 flex-1">
                                 <span className="flex items-center justify-between gap-3">
                                     <span className="flex min-w-0 items-center gap-2">
@@ -60,7 +62,7 @@ export default function AllSchedulesModal({ dateKey, gestation, totalCount, sche
                                 {schedule.calender_place && <span className="mt-1.5 block truncate text-caption text-mute">{schedule.calender_place}</span>}
                                 {schedule.calender_schedule_memo && <span className="mt-1 block truncate text-caption">{schedule.calender_schedule_memo}</span>}
                             </span>
-                            <ChevronRight size={16} className="shrink-0 text-mute" aria-hidden="true" />
+                            {!readOnly && <ChevronRight size={16} className="shrink-0 text-mute" aria-hidden="true" />}
                         </button>
                     </li>
                 ))}

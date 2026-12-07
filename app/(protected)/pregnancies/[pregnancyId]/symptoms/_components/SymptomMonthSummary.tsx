@@ -8,6 +8,7 @@ import IntensityBar from "./IntensityBar";
 
 interface SymptomMonthSummaryProps {
     pregnancyId: string;
+    canWrite: boolean;
     month: number;
     summary: SymptomSummaryResponseDTO | undefined;
 }
@@ -16,7 +17,7 @@ interface SymptomMonthSummaryProps {
 const RANK_OPACITY = [1, 0.55, 0.5, 0.45];
 
 // 오른쪽 카드 "N월 증상 요약": 이번 달 기록으로 만든 요약 + 오늘 기록하기 버튼
-export default function SymptomMonthSummary({ pregnancyId, month, summary }: SymptomMonthSummaryProps) {
+export default function SymptomMonthSummary({ pregnancyId, canWrite, month, summary }: SymptomMonthSummaryProps) {
     const recordedDays = summary?.recorded_days ?? 0;
     const hasRecords = recordedDays > 0;
     const averageCondition = summary?.average_condition ? getConditionOption(summary.average_condition) : null;
@@ -139,11 +140,11 @@ export default function SymptomMonthSummary({ pregnancyId, month, summary }: Sym
                 </Link>
             </div>
 
-            <Link
+            {canWrite && <Link
                 href={`/pregnancies/${pregnancyId}/symptoms/today`}
                 className="mt-auto inline-flex h-[57px] w-full items-center justify-center rounded-full bg-[#00CBA8] text-[16px] font-bold text-white shadow-[0_10px_24px_rgb(0_203_168/0.25)] transition-colors hover:bg-[#00B898] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A98C]">
                 + 오늘 증상 기록하기
-            </Link>
+            </Link>}
         </aside>
     );
 }
