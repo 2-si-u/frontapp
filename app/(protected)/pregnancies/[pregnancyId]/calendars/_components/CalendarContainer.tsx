@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Info } from "lucide-react";
 import { CalenderApiError, getCalenderDayApi, getCalenderMonthApi } from "@/api/calender/calender.api";
 import { getPregnancyHomeApi } from "@/api/pregnancies/pregnancy-home.api";
 import { formatGestation, getTodayKey, kstDateKey, parseDateKey, shiftMonth } from "@/lib/calender";
 import useAuthStore from "@/stores/useAuthStore";
+import { useCalendarNavigationStore, type CalendarNavigationRequest } from "@/stores/useCalendarNavigationStore";
 import type { CalenderFilter, CalenderScheduleResponseDTO } from "@/types/calender/calender.type";
 import AllSchedulesModal from "./AllSchedulesModal";
 import CalendarGrid from "./CalendarGrid";
@@ -38,8 +39,31 @@ const groupByDate = <T extends { date: string }>(items: T[]): Map<string, T[]> =
 };
 
 export default function CalendarContainer({ pregnancyId }: { pregnancyId: string }) {
-    const requestedDay = useSearchParams().get("date");
-    return <CalendarContent key={`${pregnancyId}:${requestedDay ?? ""}`} pregnancyId={pregnancyId} requestedDay={requestedDay} />;
+    const linkedDate = useSearchParams().get("date");
+    const pending = useCalendarNavigationStore((state) => state.pending);
+    const calendarRequest = pending?.pregnancyId === pregnancyId ? pending : null;
+    const [selection, setSelection] = useState<CalendarNavigationRequest | null>(null);
+
+    // 같은 캘린더에 열린 상태에서도 알림을 다시 누르면 그 날짜를 선택합니다.
+    if (calendarRequest && calendarRequest !== selection) {
+        setSelection(calendarRequest);
+    }
+
+    useEffect(() => {
+        if (calendarRequest) {
+            useCalendarNavigationStore.getState().consume(calendarRequest.id);
+        }
+    }, [calendarRequest]);
+
+    const selectedRequest = selection?.pregnancyId === pregnancyId ? selection : null;
+    const requestedDay = linkedDate ?? selectedRequest?.date ?? null;
+    return (
+        <CalendarContent
+            key={`${pregnancyId}:${requestedDay ?? ""}:${selectedRequest?.id ?? ""}`}
+            pregnancyId={pregnancyId}
+            requestedDay={requestedDay}
+        />
+    );
 }
 
 function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; requestedDay: string | null }) {
