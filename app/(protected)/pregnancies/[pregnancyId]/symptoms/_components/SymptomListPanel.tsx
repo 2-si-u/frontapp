@@ -7,6 +7,7 @@ import SymptomListRow from "./SymptomListRow";
 
 interface SymptomListPanelProps {
     pregnancyId: string;
+    canWrite: boolean;
     todayKey: string;
     items: SymptomListItemDTO[];
     loading: boolean;
@@ -25,14 +26,14 @@ interface SymptomListPanelProps {
 
 // 왼쪽 카드 "나의 증상 기록": 증상 필터, 기간 선택, 날짜별 기록 목록, 이전 기록 더보기
 export default function SymptomListPanel({
-    pregnancyId, todayKey, items, loading, errorMessage, hasAnyRecord, selectedSymptoms, periodValue,
+    pregnancyId, canWrite, todayKey, items, loading, errorMessage, hasAnyRecord, selectedSymptoms, periodValue,
     hasMore, loadingMore, deletingId, onToggleSymptom, onChangePeriod, onLoadMore, onDelete,
 }: SymptomListPanelProps) {
     const showEmptyState = !loading && !errorMessage && !hasAnyRecord;
 
     return (
-        <section aria-label="나의 증상 기록" className="flex min-h-[970px] flex-col rounded-3xl border border-[#ECEEF3] bg-white px-[44px] pb-[44px] pt-[42px] shadow-[0_6px_18px_rgb(0_0_0/0.06)]">
-            <h2 className="text-[24px] font-bold leading-9 text-[#1B2340]">나의 증상 기록</h2>
+        <section aria-label="증상 기록" className="flex min-h-[970px] flex-col rounded-3xl border border-[#ECEEF3] bg-white px-[44px] pb-[44px] pt-[42px] shadow-[0_6px_18px_rgb(0_0_0/0.06)]">
+            <h2 className="text-[24px] font-bold leading-9 text-[#1B2340]">{canWrite ? "나의 증상 기록" : "증상 기록"}</h2>
             <p className="mt-1 text-[12px] leading-5 text-[#A4AAB8]">날짜별로 기록한 컨디션과 증상을 한눈에 확인해요</p>
 
             <div className="mt-[20px] flex items-start justify-between gap-6">
@@ -73,7 +74,7 @@ export default function SymptomListPanel({
 
             {loading && <p className="mt-16 text-center text-[14px] text-[#A4AAB8]">증상 기록을 불러오고 있어요.</p>}
             {errorMessage && <p role="alert" className="mt-16 text-center text-[14px] text-[#C2415D]">{errorMessage}</p>}
-            {showEmptyState && <SymptomEmptyState pregnancyId={pregnancyId} />}
+            {showEmptyState && <SymptomEmptyState pregnancyId={pregnancyId} canWrite={canWrite} />}
 
             {!loading && !errorMessage && hasAnyRecord && items.length === 0 && (
                 <p className="mt-16 text-center text-[14px] text-[#A4AAB8]">선택한 조건에 맞는 증상 기록이 없어요.</p>
@@ -85,6 +86,7 @@ export default function SymptomListPanel({
                         <SymptomListRow
                             key={item.id}
                             pregnancyId={pregnancyId}
+                            canWrite={canWrite}
                             item={item}
                             isToday={item.record_date === todayKey}
                             deleting={deletingId === item.id}

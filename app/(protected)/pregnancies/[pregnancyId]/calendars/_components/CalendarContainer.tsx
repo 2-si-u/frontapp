@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, Info } from "lucide-react";
 import { CalenderApiError, getCalenderDayApi, getCalenderMonthApi } from "@/api/calender/calender.api";
 import { getPregnancyHomeApi } from "@/api/pregnancies/pregnancy-home.api";
 import { formatGestation, getTodayKey, kstDateKey, parseDateKey, shiftMonth } from "@/lib/calender";
+import useGuardianView from "@/hooks/pregnancy/useGuardianView";
 import useAuthStore from "@/stores/useAuthStore";
 import { useCalendarNavigationStore, type CalendarNavigationRequest } from "@/stores/useCalendarNavigationStore";
 import type { CalenderFilter, CalenderScheduleResponseDTO } from "@/types/calender/calender.type";
@@ -67,6 +68,7 @@ export default function CalendarContainer({ pregnancyId }: { pregnancyId: string
 }
 
 function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; requestedDay: string | null }) {
+    const { readOnly, canWrite } = useGuardianView();
     const userId = useAuthStore((state) => state.user?.id);
     const sessionVersion = useAuthStore((state) => state.sessionVersion);
     const validId = /^\d+$/.test(pregnancyId) && Number(pregnancyId) > 0;
@@ -246,13 +248,14 @@ function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; r
                     onSelectDate={selectDate}
                     onSelectSchedule={(schedule) => setModal({ type: "form", schedule })}
                     onShowAll={() => setModal({ type: "all" })}
+                    canWrite={canWrite}
                     onAdd={() => setModal({ type: "form", schedule: null })}
                 />
             </div>
 
             <p className="mt-6 flex items-center gap-2 text-small text-mute">
                 <Info size={16} className="shrink-0" aria-hidden="true" />
-                개인 일정과 담당 의료진과 공유한 방문 일정을 함께 확인할 수 있어요.
+                {readOnly ? "산모의 개인 일정과 방문 일정을 확인할 수 있어요." : "개인 일정과 담당 의료진과 공유한 방문 일정을 함께 확인할 수 있어요."}
             </p>
 
             {modal.type === "all" && (
@@ -261,11 +264,12 @@ function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; r
                     gestation={gestationOf(selectedKey)}
                     totalCount={dayTotal}
                     schedules={daySchedules}
+                    readOnly={!canWrite}
                     onSelect={(schedule) => setModal({ type: "form", schedule })}
                     onClose={closeModal}
                 />
             )}
-            {modal.type === "form" && (
+            {canWrite && modal.type === "form" && (
                 <ScheduleFormModal
                     key={modal.schedule?.id ?? "new"}
                     pregnancyId={pregnancyId}

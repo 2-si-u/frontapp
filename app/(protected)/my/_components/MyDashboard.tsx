@@ -215,7 +215,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                     {linked.length > 2 && <button className={secondary} aria-expanded={shown("linked")} onClick={() => more("linked")}>{shown("linked") ? "접기" : "더보기"}</button>}
                 </div>
                 <div className="space-y-3"><h3 className="text-xl font-bold">{activeLink ? `${activeLink.name}님의 임신 기록` : "산모의 임신 기록"} <span className="text-xs text-teal-800">열람 전용</span></h3>
-                    {activeLink ? <PregnancyCard record={activeLink.pregnancy} linkedOn={activeLink.approved_at} /> : <Empty>볼 수 있는 임신 기록이 없어요.</Empty>}
+                    {activeLink ? <Link href={`/pregnancies/${activeLink.pregnancy.id}`} aria-label={`${activeLink.name}님의 임신 기록 보기`} className="block rounded-2xl hover:ring-2 hover:ring-primary"><PregnancyCard record={activeLink.pregnancy} linkedOn={activeLink.approved_at} /></Link> : <Empty>볼 수 있는 임신 기록이 없어요.</Empty>}
                 </div>
             </div>
             <form className={card + " mt-4 flex flex-wrap items-center justify-between gap-4"} onSubmit={(event) => { event.preventDefault(); guardianRequest.mutate(code.trim()); }}>

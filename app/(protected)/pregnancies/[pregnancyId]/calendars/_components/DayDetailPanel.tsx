@@ -20,6 +20,7 @@ interface DayDetailPanelProps {
     loading: boolean;
     error: boolean;
     monthSchedules: CalenderScheduleResponseDTO[];
+    canWrite: boolean;
     onRetry: () => void;
     onSelectDate: (dateKey: string) => void;
     onSelectSchedule: (schedule: CalenderScheduleResponseDTO) => void;
@@ -69,6 +70,7 @@ export default function DayDetailPanel({
     loading,
     error,
     monthSchedules,
+    canWrite,
     onRetry,
     onSelectDate,
     onSelectSchedule,
@@ -118,7 +120,7 @@ export default function DayDetailPanel({
                                 <li key={schedule.id}>
                                     <button
                                         type="button"
-                                        onClick={() => onSelectSchedule(schedule)}
+                                        onClick={() => canWrite ? onSelectSchedule(schedule) : onShowAll()}
                                         className={`${itemBoxClass} w-full ${CALENDAR_KINDS.schedule.bar} ${CALENDAR_KINDS.schedule.cellBg} hover:brightness-97 ${FOCUS_RING}`}>
                                         <KindChip kind="schedule" />
                                         <span className="min-w-0 flex-1 truncate text-small font-bold">{schedule.calender_schedule_title}</span>
@@ -200,13 +202,13 @@ export default function DayDetailPanel({
                 )}
             </section>
 
-            <button
+            {canWrite && <button
                 type="button"
                 onClick={onAdd}
                 className={`mt-8 flex h-15 w-full items-center justify-center gap-2 rounded-pill bg-brand text-title font-bold text-white hover:bg-brand-hover ${FOCUS_RING}`}>
                 <Pencil size={16} aria-hidden="true" />
                 일정 추가
-            </button>
+            </button>}
         </aside>
     );
 }

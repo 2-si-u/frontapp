@@ -8,6 +8,7 @@ import { SymptomApiError, deleteSymptomRecordApi, getSymptomDetailApi } from "@/
 import { getPregnancyHomeApi } from "@/api/pregnancies/pregnancy-home.api";
 import { formatGestation, getTodayKey } from "@/lib/calender";
 import { formatDotDate } from "@/lib/symptom-view";
+import useGuardianView from "@/hooks/pregnancy/useGuardianView";
 import useAuthStore from "@/stores/useAuthStore";
 import SafetyNotice from "./SafetyNotice";
 import SymptomDetailMain from "./SymptomDetailMain";
@@ -16,6 +17,7 @@ import SymptomDetailSide from "./SymptomDetailSide";
 // 증상 상세 페이지: 한 날짜의 증상 기록을 보여주고, 삭제하면 목록으로 돌아간다.
 export default function SymptomDetailContainer({ pregnancyId, recordId }: { pregnancyId: string; recordId: string }) {
     const router = useRouter();
+    const { canWrite } = useGuardianView();
     const queryClient = useQueryClient();
     const userId = useAuthStore((state) => state.user?.id);
     const sessionVersion = useAuthStore((state) => state.sessionVersion);
@@ -92,6 +94,8 @@ export default function SymptomDetailContainer({ pregnancyId, recordId }: { preg
     const home = homeQuery.data;
     const gestation = home ? formatGestation(home.gestational_weeks, home.gestational_days, home.as_of_date, detail.record_date) : null;
     const isToday = detail.record_date === todayKey;
+    // 보호자는 수정·삭제 버튼을 볼 수 없습니다.
+    const viewDetail = { ...detail, writable: detail.writable && canWrite };
 
     const handleDelete = () => {
         if (!window.confirm(`${formatDotDate(detail.record_date)} 증상 기록을 삭제할까요? 삭제한 기록은 되돌릴 수 없어요.`)) return;
@@ -104,14 +108,14 @@ export default function SymptomDetailContainer({ pregnancyId, recordId }: { preg
             <div className="grid grid-cols-[minmax(0,1fr)_422px] items-start gap-6">
                 <SymptomDetailMain
                     pregnancyId={pregnancyId}
-                    detail={detail}
+                    detail={viewDetail}
                     gestation={gestation}
                     isToday={isToday}
                     deleting={deleteMutation.isPending}
                     deleteError={deleteError}
                     onDelete={handleDelete}
                 />
-                <SymptomDetailSide pregnancyId={pregnancyId} detail={detail} isToday={isToday} />
+                <SymptomDetailSide pregnancyId={pregnancyId} detail={viewDetail} isToday={isToday} />
             </div>
             <SafetyNotice />
         </div>

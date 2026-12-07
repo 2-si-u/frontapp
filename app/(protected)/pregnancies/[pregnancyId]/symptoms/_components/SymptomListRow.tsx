@@ -8,6 +8,7 @@ import IntensityBar from "./IntensityBar";
 
 interface SymptomListRowProps {
     pregnancyId: string;
+    canWrite: boolean;
     item: SymptomListItemDTO;
     isToday: boolean;
     deleting: boolean;
@@ -15,7 +16,7 @@ interface SymptomListRowProps {
 }
 
 // 증상 목록의 날짜별 기록 카드. 카드를 누르면 해당 날짜의 상세 화면으로, 휴지통을 누르면 기록을 삭제한다.
-export default function SymptomListRow({ pregnancyId, item, isToday, deleting, onDelete }: SymptomListRowProps) {
+export default function SymptomListRow({ pregnancyId, canWrite, item, isToday, deleting, onDelete }: SymptomListRowProps) {
     const condition = getConditionOption(item.condition);
     const intensity = item.average_intensity === null ? null : roundHalfUp(item.average_intensity);
 
@@ -75,14 +76,14 @@ export default function SymptomListRow({ pregnancyId, item, isToday, deleting, o
                     </div>
                 </div>
 
-                <button
+                {canWrite && <button
                     type="button"
                     disabled={deleting}
                     onClick={() => onDelete(item)}
                     aria-label={`${formatDotDate(item.record_date)} 증상 기록 삭제`}
                     className="pointer-events-auto relative z-10 ml-[19px] flex size-[33px] shrink-0 items-center justify-center rounded-lg bg-[#FFF1F4] text-[#E5566F] transition-colors hover:bg-[#FFE3E9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5566F] disabled:cursor-not-allowed disabled:opacity-50">
                     <Trash2 size={15} aria-hidden="true" />
-                </button>
+                </button>}
 
                 <span className="flex w-[43px] shrink-0 justify-center text-[#B5BAC6]" aria-hidden="true">
                     <ChevronRight size={16} />
