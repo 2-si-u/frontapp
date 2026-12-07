@@ -69,12 +69,21 @@ export interface UserNotificationItem {
 
 export const NOTIFICATIONS_QUERY_KEY = ["user", "notifications"];
 
-export const getMyNotifications = ({ page = 1, unreadOnly = false, signal }: {
+export const getMyNotifications = async ({ page = 1, unreadOnly = false, signal }: {
     page?: number; unreadOnly?: boolean; signal?: AbortSignal;
-} = {}) =>
-    myPageRequest<{ unread_count: number; items: UserNotificationItem[]; has_more: boolean }>(
+} = {}) => {
+    const history = await myPageRequest<{ unread_count: number; items: UserNotificationItem[]; has_more: boolean }>(
         `/users/me/notifications?page=${page}&unread_only=${unreadOnly}`, { signal },
     );
+    return {
+        ...history,
+        items: history.items.map((item) => item.type === "APPOINTMENT_CREATED" && item.link ? {
+            ...item,
+            // 저장된 알림 경로를 웹 캘린더 경로로 바꿉니다.
+            link: item.link.replace(/^(\/pregnancies\/\d+)\/calenders(?=\?|$)/, "$1/calendars"),
+        } : item),
+    };
+};
 
 // ids 를 비우면 전체를 읽음 처리합니다.
 export const readMyNotifications = (ids?: number[]) =>

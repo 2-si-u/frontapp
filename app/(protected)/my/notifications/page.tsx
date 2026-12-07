@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getMyNotifications, NOTIFICATIONS_QUERY_KEY, readMyNotifications } from "@/api/user/my-page.api";
+import NotificationLink from "@/components/user/NotificationLink";
 
 export default function NotificationHistory() {
     const [page, setPage] = useState(1);
@@ -41,7 +42,7 @@ export default function NotificationHistory() {
                     const style = `block w-full px-5 py-4 text-left hover:bg-brand-subtle/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${item.read ? "" : "bg-brand-subtle/30"}`;
                     const onRead = () => { if (!item.read) read.mutate(item.id); };
                     return <li key={item.id}>
-                        {item.link ? <Link href={item.link} onClick={onRead} className={style}>{content}</Link> :
+                        {item.link ? <NotificationLink link={item.link} onClick={onRead} className={style}>{content}</NotificationLink> :
                             <button type="button" onClick={onRead} disabled={item.read} className={style}>{content}</button>}
                     </li>;
                 })}

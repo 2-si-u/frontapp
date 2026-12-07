@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, CalendarDays, EyeOff, PencilLine, RotateCcw } from "lucide-react";
 import { getMyNotifications, NOTIFICATIONS_QUERY_KEY, readMyNotifications, type UserNotificationItem } from "@/api/user/my-page.api";
 import useAuthStore from "@/stores/useAuthStore";
+import NotificationLink from "./NotificationLink";
 
 const QUERY_KEY = [...NOTIFICATIONS_QUERY_KEY, "unread"];
 
@@ -147,9 +148,9 @@ export default function NotificationBell() {
                             return (
                                 <li key={item.id}>
                                     {item.link ? (
-                                        <Link href={item.link} onClick={() => open(item)} className={rowClass}>
+                                        <NotificationLink link={item.link} onClick={() => open(item)} className={rowClass}>
                                             {content}
-                                        </Link>
+                                        </NotificationLink>
                                     ) : (
                                         <button type="button" onClick={() => open(item)} className={rowClass}>
                                             {content}
