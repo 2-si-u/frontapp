@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Search, Stethoscope } from "lucide-react";
+import { ChevronDown, Search, Stethoscope } from "lucide-react";
 import { getHospitals } from "@/api/facilities/facilities.api";
 import { myPageRequest, type CareContext, type CareDoctor, type PregnancySummary } from "@/api/user/my-page.api";
 import type { HospitalVO } from "@/types/facilities/facilities.type";
 
 export const field = "h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm";
 export const action = "rounded-full bg-primary px-5 py-3 text-sm font-bold text-[#062344] disabled:opacity-50";
+export const connectionAction = "h-12 shrink-0 rounded-full border border-transparent bg-primary px-5 text-sm font-bold text-[#062344] enabled:hover:brightness-95 disabled:cursor-default disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-600";
 
 export default function DoctorConnection({ pregnancies }: { pregnancies: PregnancySummary[] }) {
     const [search, setSearch] = useState("");
@@ -63,14 +64,19 @@ export default function DoctorConnection({ pregnancies }: { pregnancies: Pregnan
                     </li>) : <li className="p-4 text-sm">일치하는 산부인과 병원이 없어요.</li>}
                 </ul>}
             </div>
-            <label className="text-sm font-bold">담당 의사 선택
-                <select className={field + " mt-2 font-normal"} disabled={!hospital || !doctors.data?.length}
-                    value={doctor} onChange={(event) => { setDoctor(event.target.value); request.reset(); }}>
-                    <option value="">{!hospital ? "병원을 먼저 선택해 주세요" : doctors.isFetching ? "의료진을 불러오는 중…" : doctors.isError ? "의료진 조회 실패" : doctors.data?.length ? "담당 의사를 선택해 주세요" : "연결 가능한 의료진이 없어요"}</option>
-                    {doctors.data?.map((item) => <option key={item.id} value={item.id}>{item.doctor_name}</option>)}
-                </select>
-            </label>
-            <button className={action} disabled={!pregnancy || !doctor || request.isPending}>연결 요청 보내기</button>
+            <div>
+                <label htmlFor="care-doctor" className="mb-2 block text-sm font-bold">담당 의사 선택</label>
+                <div className="relative">
+                    <select id="care-doctor" className={field + " appearance-none pr-11 font-normal forced-colors:appearance-auto"}
+                        disabled={!hospital || !doctors.data?.length}
+                        value={doctor} onChange={(event) => { setDoctor(event.target.value); request.reset(); }}>
+                        <option value="">{!hospital ? "병원을 먼저 선택해 주세요" : doctors.isFetching ? "의료진을 불러오는 중…" : doctors.isError ? "의료진 조회 실패" : doctors.data?.length ? "담당 의사를 선택해 주세요" : "연결 가능한 의료진이 없어요"}</option>
+                        {doctors.data?.map((item) => <option key={item.id} value={item.id}>{item.doctor_name}</option>)}
+                    </select>
+                    <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 forced-colors:hidden" />
+                </div>
+            </div>
+            <button className={connectionAction} disabled={!pregnancy || !doctor || request.isPending}>연결 요청 보내기</button>
         </form>
         {!pregnancy && <p className="text-sm text-slate-600">의료진 연결을 요청하려면 먼저 임신을 등록해 주세요.</p>}
         {(hospitals.isError || doctors.isError || request.isError) && <p role="alert" className="text-sm text-red-700">{(request.error ?? hospitals.error ?? doctors.error)?.message}</p>}
