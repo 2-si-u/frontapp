@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, Pencil, Plus } from "lucide-react";
 import { getCurrentUserApi } from "@/api/auth/auth.api";
 import { myPageRequest, type MyDashboardData, type PregnancySummary } from "@/api/user/my-page.api";
 import useAuthStore from "@/stores/useAuthStore";
-import DoctorConnection, { action, field } from "./DoctorConnection";
+import DoctorConnection, { action, connectionAction, field } from "./DoctorConnection";
 import MyPosts from "./MyPosts";
 import ProfilePhoto from "./ProfilePhoto";
 
@@ -16,6 +16,7 @@ const card = "rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_4px_20p
 const secondary = "rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50";
 const title = "mb-5 text-2xl font-extrabold";
 const columns = "grid gap-8 md:grid-cols-2 md:divide-x md:divide-slate-100 [&>div+div]:md:pl-8";
+const profileInput = "h-9 w-full max-w-64 rounded-lg border border-slate-200 bg-slate-50 px-3 text-right text-sm";
 const date = (value: string | null) => value ? value.slice(0, 10).replaceAll("-", ".") : "—";
 const providerNames: Record<string, string> = { KAKAO: "카카오", NAVER: "네이버", GOOGLE: "구글" };
 
@@ -101,11 +102,14 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
             myPageRequest(`/users/me/dashboard/guardians/${id}`, { method: "PATCH", body: JSON.stringify({ action }) }),
         onSuccess: reload,
     });
-    const info = [
-        ["닉네임", profile.user_nickname], ["이름(실명)", profile.user_name], ["생년월일", date(profile.user_birth)],
-        ["휴대폰 번호", profile.user_phone], ["이메일", profile.user_email],
-        ["가입 방법", providerNames[profile.user_provider] ? `${providerNames[profile.user_provider]} 계정으로 가입` : profile.user_provider],
-        ["가입일", date(profile.user_created_at)],
+    const info: { label: string; value: string; edit?: "nickname" | "phone" }[] = [
+        { label: "닉네임", value: profile.user_nickname, edit: "nickname" },
+        { label: "이름(실명)", value: profile.user_name },
+        { label: "생년월일", value: date(profile.user_birth) },
+        { label: "휴대폰 번호", value: profile.user_phone, edit: "phone" },
+        { label: "이메일", value: profile.user_email },
+        { label: "가입 방법", value: providerNames[profile.user_provider] ? `${providerNames[profile.user_provider]} 계정으로 가입` : profile.user_provider },
+        { label: "가입일", value: date(profile.user_created_at) },
     ];
 
     return <div className="space-y-14">
@@ -121,33 +125,51 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
             </section>
             <section>
                 <h2 className={title}>내 정보</h2>
-                <div className={card}>
-                    <dl className="divide-y divide-slate-100">{info.map(([label, value]) => <div key={label} className="flex justify-between gap-4 py-4 text-sm"><dt className="text-slate-600">{label}</dt><dd className="break-all text-right font-bold">{value}</dd></div>)}</dl>
-                    {editing ? <form className="mt-4 space-y-3" onSubmit={(event) => {
+                <form className={card} onSubmit={(event) => {
                         event.preventDefault();
+                        if (!editing || profileEdit.isPending) return;
                         const values = new FormData(event.currentTarget);
                         profileEdit.mutate({ user_nickname: String(values.get("nickname")).trim(), user_phone: String(values.get("phone")).replaceAll("-", "") });
                     }}>
-                        <label className="block text-sm">닉네임<input name="nickname" className={field} defaultValue={profile.user_nickname} required minLength={2} maxLength={10} /></label>
-                        <label className="block text-sm">휴대폰 번호<input name="phone" type="tel" className={field} defaultValue={profile.user_phone} required /></label>
-                        <button className={action} disabled={profileEdit.isPending}>저장</button>{" "}
-                        <button type="button" className={secondary} disabled={profileEdit.isPending} onClick={() => { profileEdit.reset(); setEditing(false); }}>취소</button>
-                        {profileEdit.error && <p role="alert" className="text-sm text-red-700">{profileEdit.error.message}</p>}
-                    </form> : <button className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#062344] py-4 text-sm font-bold text-white" onClick={() => setEditing(true)}><Pencil className="size-4" />회원 정보 수정</button>}
-                </div>
+                    <dl className="divide-y divide-slate-100">
+                        {info.map(({ label, value, edit }) => (
+                            <div key={label} className="flex min-h-[53px] items-center justify-between gap-4 py-2 text-sm">
+                                <dt className="shrink-0 text-slate-600">{label}</dt>
+                                <dd className="min-w-0 flex-1 break-all text-right font-bold">
+                                    {editing && edit ? (
+                                        <input aria-label={label} name={edit} type={edit === "phone" ? "tel" : "text"}
+                                            className={profileInput} defaultValue={value} required readOnly={profileEdit.isPending}
+                                            {...(edit === "nickname" ? { minLength: 2, maxLength: 10 } : {})} />
+                                    ) : value}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                    {editing ? (
+                        <div className="mt-3 grid h-13 grid-cols-2 gap-3">
+                            <button type="submit" className={action} disabled={profileEdit.isPending}>저장</button>
+                            <button type="button" className={secondary} disabled={profileEdit.isPending}
+                                onClick={() => { profileEdit.reset(); setEditing(false); }}>취소</button>
+                        </div>
+                    ) : (
+                        <button type="button" className="mt-3 flex h-13 w-full items-center justify-center gap-2 rounded-full bg-[#062344] text-sm font-bold text-white"
+                            onClick={() => setEditing(true)}><Pencil aria-hidden className="size-4" />회원 정보 수정</button>
+                    )}
+                    {profileEdit.error && <p role="alert" className="mt-3 text-sm text-red-700">{profileEdit.error.message}</p>}
+                </form>
             </section>
         </div>
 
         <section>
             <h2 className={title}>나의 임신 기록</h2>
             <div className={card + " " + columns}>
-                <div className="space-y-4"><h3 className="text-xl font-bold">현재 임신 진행 중 <span className="text-sm text-teal-700">{ongoing.length}</span></h3>
-                    {ongoing.length ? ongoing.map((item) => <Link key={item.id} href={`/pregnancies/${item.id}`} className="block rounded-2xl hover:ring-2 hover:ring-primary"><PregnancyCard record={item} /></Link>) :
-                        <Link href="/pregnancies/new" className="grid min-h-52 place-content-center justify-items-center gap-3 rounded-2xl border border-dashed border-primary bg-teal-50/30 font-bold text-teal-800"><Plus className="size-6" />새 임신(아이) 등록</Link>}
+                <div className="flex min-w-0 flex-col gap-4"><h3 className="flex min-h-10 flex-wrap items-center gap-x-2 text-xl font-bold">현재 임신 진행 중 <span className="text-sm text-teal-700">{ongoing.length}</span></h3>
+                    {ongoing.length ? ongoing.map((item) => <Link key={item.id} href={`/pregnancies/${item.id}`} className="grid flex-1 rounded-2xl hover:ring-2 hover:ring-primary"><PregnancyCard record={item} /></Link>) :
+                        <Link href="/pregnancies/new" className="grid min-h-52 flex-1 place-content-center justify-items-center gap-3 rounded-2xl border border-dashed border-primary bg-teal-50/30 font-bold text-teal-800"><Plus className="size-6" />새 임신(아이) 등록</Link>}
                 </div>
-                <div className="space-y-4"><div className="flex items-center justify-between gap-3"><h3 className="text-xl font-bold">지난 임신 기록 <span className="text-sm text-slate-600">{past.length}</span></h3>
+                <div className="flex min-w-0 flex-col gap-4"><div className="flex min-h-10 items-center justify-between gap-3"><h3 className="text-xl font-bold">지난 임신 기록 <span className="text-sm text-slate-600">{past.length}</span></h3>
                     {past.length > 1 && <div className="flex gap-2"><button aria-label="이전 기록" className={secondary} disabled={!pastIndex} onClick={() => setHistory(pastIndex - 1)}><ChevronLeft className="size-4" /></button><button aria-label="다음 기록" className={secondary} disabled={pastIndex === past.length - 1} onClick={() => setHistory(pastIndex + 1)}><ChevronRight className="size-4" /></button></div>}
-                </div>{past[pastIndex] ? <Link href={`/pregnancies/${past[pastIndex].id}`} className="block"><PregnancyCard record={past[pastIndex]} /></Link> : <Empty>이전 기록이 없어요.</Empty>}</div>
+                </div>{past[pastIndex] ? <Link href={`/pregnancies/${past[pastIndex].id}`} className="grid flex-1"><PregnancyCard record={past[pastIndex]} /></Link> : <div className="grid min-h-52 flex-1"><Empty>이전 기록이 없어요.</Empty></div>}</div>
             </div>
         </section>
 
@@ -199,7 +221,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
             <form className={card + " mt-4 flex flex-wrap items-center justify-between gap-4"} onSubmit={(event) => { event.preventDefault(); guardianRequest.mutate(code.trim()); }}>
                 <div><label htmlFor="mother-code" className="text-xl font-bold">산모 코드 입력</label><p className="mt-1 text-sm text-slate-600">산모에게 받은 초대 코드를 입력해 주세요.</p></div>
                 <div className="flex flex-wrap gap-2"><input id="mother-code" className={field + " md:w-72"} placeholder="산모 초대 코드" value={code} maxLength={20} onChange={(event) => { setCode(event.target.value.toUpperCase()); guardianRequest.reset(); }} />
-                    <button className={action} disabled={!code.trim() || guardianRequest.isPending}>연결 요청 보내기</button></div>
+                    <button className={connectionAction} disabled={!code.trim() || guardianRequest.isPending}>연결 요청 보내기</button></div>
                 {guardianRequest.error && <p role="alert" className="w-full text-sm text-red-700">{guardianRequest.error.message}</p>}
                 {guardianRequest.isSuccess && <p role="status" className="w-full text-sm text-teal-700">산모에게 보호자 연결 요청을 보냈어요.</p>}
             </form>
