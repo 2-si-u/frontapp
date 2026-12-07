@@ -114,15 +114,10 @@ export default function NewContainer() {
     };
 
     return (
-        <main className="mx-auto w-full max-w-desktop-n pt-13.5 pb-20 font-pretendard text-ink">
+        <main className="mx-auto w-full max-w-desktop-n pt-7 pb-20 font-pretendard text-ink">
             {/* 이미 임신 정보를 등록했다면 이 화면에 머물지 못하게 합니다(뒤로가기 포함). */}
             <ExistingPregnancyRedirect />
-            <div className="flex gap-1.5 whitespace-nowrap text-[13px] text-mute-light">
-                <span>마이페이지</span>
-                <span>›</span>
-                <span>임신 등록</span>
-            </div>
-            <h1 className="mt-2.5 text-[32px] font-bold tracking-[-0.6px]">우리 아이를 등록해 주세요</h1>
+            <h1 className="text-[32px] font-bold tracking-[-0.6px]">우리 아이를 등록해 주세요</h1>
             <p className="mt-3.5 text-[15px] text-mute">아기와 함께하는 소중한 여정을 시작해 보세요.</p>
 
             <div className="mt-9.5 grid grid-cols-[870px_424px] items-start gap-6.5">

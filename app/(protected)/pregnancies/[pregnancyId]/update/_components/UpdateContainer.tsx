@@ -124,13 +124,8 @@ export default function UpdateContainer({ pregnancy, fetuses }: { pregnancy: Pre
     };
 
     return (
-        <main className="mx-auto w-full max-w-desktop-n pt-13.5 pb-20 font-pretendard text-ink">
-            <div className="flex gap-1.5 whitespace-nowrap text-[13px] text-mute-light">
-                <span>마이페이지</span>
-                <span>›</span>
-                <span>태아 정보 수정</span>
-            </div>
-            <h1 className="mt-2.5 text-[32px] font-bold tracking-[-0.6px]">임신 정보를 수정해 주세요</h1>
+        <main className="mx-auto w-full max-w-desktop-n pb-20 font-pretendard text-ink">
+            <h1 className="text-[32px] font-bold tracking-[-0.6px]">임신 정보를 수정해 주세요</h1>
             <p className="mt-3.5 text-[15px] text-mute">등록된 임신 정보를 최신 상태로 바꿀 수 있어요.</p>
 
             <div className="mt-9.5 grid grid-cols-[870px_424px] items-start gap-6.5">

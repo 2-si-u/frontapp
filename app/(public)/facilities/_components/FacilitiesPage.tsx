@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { ChevronRight, MapPin, Phone } from "lucide-react";
+import { MapPin, Phone } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -112,17 +111,7 @@ export default function FacilitiesPage() {
   }
 
   return (
-    <div className="pb-24 pt-10 font-pretendard text-[#2F443B]">
-      <nav
-        aria-label="현재 위치"
-        className="flex items-center gap-3 text-sm text-[#7C8B84]"
-      >
-        <Link href="/" className="hover:text-primary">
-          홈
-        </Link>
-        <ChevronRight size={14} aria-hidden="true" />
-        <span aria-current="page">인근 의료기관</span>
-      </nav>
+    <div className="pb-24 font-pretendard text-[#2F443B]">
       <div className="mb-5 mt-8 flex items-center justify-between rounded-2xl bg-[#FFF3F0] px-6 py-4 text-sm">
         <p className="flex items-center gap-3 font-semibold text-[#BA4438]">
           <Phone size={17} aria-hidden="true" />

@@ -52,8 +52,7 @@ export default function MyDashboard() {
         queryFn: ({ signal }) => myPageRequest<MyDashboardData>("/users/me/dashboard", { signal }),
         retry: false,
     });
-    return <div className="py-16 font-pretendard text-[#062344]">
-        <nav aria-label="현재 위치" className="mb-3 flex items-center gap-2 text-sm text-slate-600"><Link href="/">홈</Link><ChevronRight className="size-3" /><span aria-current="page">마이페이지</span></nav>
+    return <div className="pt-3 pb-16 font-pretendard text-[#062344]">
         <header className="mb-12 border-b border-slate-200 pb-8">
             <h1 className="text-5xl font-extrabold tracking-tight">마이페이지</h1>
             <p className="mt-3 text-lg text-slate-600">회원 정보와 임신 기록을 한곳에서 확인하고 관리할 수 있어요.</p>

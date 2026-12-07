@@ -27,15 +27,9 @@ export default function PostDetailView({ post }: PostDetailViewProps) {
         blocks.some((block) => block.type === "media" && block.kind === kind && block.index === index);
 
     return (
-        // 페이지 배경은 화면 폭 전체에 깔리도록 가상 요소로 그립니다.
-        <div className="relative isolate pb-[76px] font-pretendard text-ink before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-surface-alt">
-            <nav aria-label="현재 위치" className="flex gap-1 pt-11 text-sm text-mute">
-                <Link href="/" className="hover:text-ink">홈</Link>
-                <span aria-hidden="true">/</span>
-                <Link href="/community" aria-current="page" className="hover:text-ink">커뮤니티</Link>
-            </nav>
-
-            <div className="mt-8 grid grid-cols-[984px_312px] items-start gap-6">
+        // 페이지 배경은 화면 폭 전체와 위쪽 이동 경로(64px)까지 깔리도록 가상 요소로 그립니다.
+        <div className="relative isolate pt-8 pb-[76px] font-pretendard text-ink before:absolute before:-top-16 before:bottom-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-surface-alt">
+            <div className="grid grid-cols-[984px_312px] items-start gap-6">
                 <article aria-labelledby="community-post-title" className="rounded-feed-lg bg-surface p-9">
                     <div className="flex items-center gap-2 text-base">
                         {post.prefix && (
