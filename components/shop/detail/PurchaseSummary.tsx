@@ -6,12 +6,14 @@ import { Check, ChevronDown, Heart, Minus, Plus, Share2, Star } from "lucide-rea
 import { Product } from "@/types/shop/shop.type";
 import { discountRate, formatPrice } from "@/api/shop/shop.data";
 import useBabyshopStore from "@/stores/shop/useBabyshopStore";
+import useBoardStore from "@/stores/shop/useBoardStore";
 import ProductThumb from "../ProductThumb";
 import { cn } from "@/lib/utils";
 
 
 export default function PurchaseSummary({ product }: { product: Product }) {
     const router = useRouter();
+    const myReviews = useBoardStore((s) => s.reviews.filter((r) => r.productId === product.id).length);
     const wished = useBabyshopStore((s) => s.wishlist.includes(product.id));
     const toggleWish = useBabyshopStore((s) => s.toggleWish);
     const addToCart = useBabyshopStore((s) => s.addToCart);
@@ -47,11 +49,11 @@ export default function PurchaseSummary({ product }: { product: Product }) {
                         </button>
                     ))}
                 </div>
-                <div className="mt-5 flex items-center gap-3 rounded-2xl bg-bs-yellow-soft p-4">
-                    <Heart className="size-5 text-bs-ink" />
+                <div className="mt-5 flex h-23 items-center gap-8 rounded-3xl bg-[#FFF6C2] pl-9">
+                    <Heart className="size-7 shrink-0 text-[#A58F3B]" strokeWidth={1.5} aria-hidden="true" />
                     <div>
-                        <p className="text-sm font-bold">엄마의 몸도, 소중한 편안함까지.</p>
-                        <p className="text-[11px] text-bs-ink/60">매일 사용하는 제품, 마음 편히 고르세요.</p>
+                        <p className="text-sm font-bold text-bs-ink">엄마의 쉼도, 소중한 준비니까.</p>
+                        <p className="mt-2 text-xs text-bs-sub">매일의 휴식에 작은 포근함을 더해 주세요.</p>
                     </div>
                 </div>
             </div>
@@ -69,7 +71,7 @@ export default function PurchaseSummary({ product }: { product: Product }) {
                 <p className="mt-3 flex items-center gap-1.5 text-xs">
                     {[0, 1, 2, 3, 4].map((i) => <Star key={i} className={cn("size-3.5", i < Math.round(product.rating) ? "fill-bs-yellow text-yellow-400" : "text-gray-300")} />)}
                     <b>{product.rating}</b>
-                    <span className="text-bs-sub">리뷰 {product.reviewCount}개 보기</span>
+                    <span className="text-bs-sub">리뷰 {product.reviewCount + myReviews}개 보기</span>
                 </p>
 
                 <p className="mt-6 text-xs text-bs-sub line-through">{formatPrice(product.originalPrice)}</p>

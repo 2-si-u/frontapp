@@ -72,13 +72,13 @@ export default function OrderCard({ history: { order, status, note } }: { histor
                     <div className="space-y-3">
                         {received ? (
                             <>
-                                <Link href={`${productPath}#sec-review`} className={primary}>리뷰 작성</Link>
+                                <Link href={`/shop/review?productId=${order.items[0].productId}&order=${order.number}`} className={primary}>리뷰 작성</Link>
                                 <Link href={`${productPath}#sec-exchange`} className={secondary}>교환·반품 신청</Link>
                             </>
                         ) : (
                             <>
                                 <button type="button" onClick={() => showToast(status === "shipping" ? "예시 주문이라 운송장 정보가 없어요." : "출고 후에 배송을 조회할 수 있어요.")} className={primary}>배송 조회</button>
-                                <Link href={`${productPath}#sec-inquiry`} className={secondary}>상품 문의</Link>
+                                <Link href={`/shop/inquiry?productId=${order.items[0].productId}`} className={secondary}>상품 문의</Link>
                             </>
                         )}
                     </div>

@@ -7,6 +7,7 @@ import useBabyshopStore from "@/stores/shop/useBabyshopStore";
 import OrderShell, { BrandBanner } from "./OrderShell";
 import OrderItems from "./OrderItems";
 import CompleteIllust from "./CompleteIllust";
+import YellowBanner from "../YellowBanner";
 
 export default function OrderCompletePage() {
     const hydrated = useBabyshopStore((s) => s.hydrated);
@@ -60,13 +61,13 @@ export default function OrderCompletePage() {
                 </section>
             </div>
 
-            <div className="mt-18 flex h-27 items-center gap-6.5 rounded-3xl bg-[#FEF083] px-7">
-                <Gift className="size-8 text-[#B8A23A]" strokeWidth={1.5} aria-hidden="true" />
+            <YellowBanner className="mt-18 flex h-28 items-center gap-6 pl-19">
+                <Gift className="size-9 shrink-0 text-[#B8A23A]" strokeWidth={1.5} aria-hidden="true" />
                 <div>
                     <p className="text-[17px] font-bold text-[#284C45]">설레는 준비, 끝까지 함께할게요</p>
-                    <p className="mt-2.5 text-[13px] text-[#9C8B2E]">주문과 배송 상황은 주문 내역에서 확인할 수 있어요.</p>
+                    <p className="mt-2.5 text-[13px] text-[#A69D57]">주문과 배송 상황은 주문 내역에서 확인할 수 있어요.</p>
                 </div>
-            </div>
+            </YellowBanner>
             <BrandBanner large className="mt-13 h-[101px] px-12" />
             <div className="mt-13 flex justify-center gap-5">
                 <Link href="/shop/order-history" className="flex h-14.5 w-[310px] items-center justify-center rounded-full border border-bs-mint bg-bs-mint text-[15px] font-bold text-white">주문 내역 확인하기</Link>

@@ -24,7 +24,7 @@ function mk(
     id: number, name: string, brand: string, category: Product["category"], emoji: string, tint: string,
     price: number, originalPrice: number, rating: number, reviewCount: number, inquiryCount: number,
     summary: string, images: string[], detailImages: (string | string[])[], specLabel: string, specValue: string,
-    extra: Partial<Pick<Product, "label" | "discount" | "options">> = {},
+    extra: Partial<Pick<Product, "label" | "discount" | "options" | "features" | "specs">> = {},
 ): Product {
     return {
         id, name, brand, category, emoji, tint, price, originalPrice, rating, reviewCount, inquiryCount, summary,
@@ -32,8 +32,8 @@ function mk(
         detailImages: detailImages.map((d) => (Array.isArray(d) ? img(id, d) : img(id, [d])[0])),
         options: [{ name: "기본", swatch: tint }],
         features: COMMON_FEATURES,
-        ...extra,
         specs: [{ label: "상품명", value: name }, { label: "브랜드", value: brand }, { label: specLabel, value: specValue }],
+        ...extra,
     };
 }
 
@@ -72,7 +72,24 @@ export const PRODUCTS: Product[] = [
     mk(7, "임산부 트리트먼트 세트", "SONAEL", "bath", "🧼", "#FBE4E0", 59900, 86000, 4.5, 250, 9, "촉촉하게 씻어 주는 바디워시 2종 세트", ["1.png"], ["2.gif", "3.gif", "hd/4-1.jpg", "hd/4-2.jpg", "5.gif", "7.gif", "8.gif", "9.gif", "hd/10-1.jpg", "hd/10-2.jpg", "11.gif"], "구성", "바디워시 2종", { label: "목욕 · 위생", discount: 31 }),
     mk(8, "슬림라이트 손목 보호대", "Mothersbaby", "clothes", "🤲", "#F6EEE4", 20000, 30000, 4.3, 138, 2, "가볍게 착용하는 산모 손목보호대", ["9.jpg", "7.jpg", "8.jpg"], ["hd/1.jpg", "hd/2.jpg", "hd/3.jpg", "hd/4-1.jpg", "hd/4-2.jpg", "hd/5-1.jpg", "hd/5-2.jpg", "hd/6.jpg"], "사이즈", "상세 이미지 참고", { label: "의류 · 잡화", discount: 33 }),
     mk(9, "에어 사각 방석", "NESTEP SELECT", "mom", "💺", "#EFEAE4", 19000, 24000, 4.0, 170, 6, "앉아 있는 시간을 편안하게 해 주는 방석", ["1.jpg", "4.gif", "7.gif"], ["hd/2-1.jpg", "hd/2-2.jpg", "hd/3-1.jpg", "hd/3-2.jpg", "hd/5-1.jpg", "hd/5-2.jpg", "hd/6.jpg", "hd/8-1.jpg", "hd/8-2.jpg", "hd/9.jpg"], "형태", "도넛형", { label: "엄마 케어", discount: 24 }),
-    mk(10, "아기 욕조 온도 감지 논슬립 욕조", "NESTEP SELECT", "bath", "🛁", "#F4EFE4", 39800, 44200, 4.8, 98, 0, "아기 욕조 온도 감지 논슬립 욕조", ["hd/1-thumb.jpg"], ["hd/2-1.jpg", "hd/2-2.jpg", "hd/2-3.jpg", "hd/2-4.jpg", "hd/2-5.jpg", "hd/2-6.jpg", "hd/2-7.jpg", "hd/2-8.jpg", "hd/2-9.jpg"], "구성", "상품 이미지 참고", { discount: 10, options: [{ name: "라떼베이지", swatch: "#E6DDCF" }, { name: "그레이", swatch: "#C9CCCE" }, { name: "아이보리", swatch: "#F6F3EA" }] }),
+    mk(10, "아기 욕조 온도 감지 논슬립 욕조", "NESTEP SELECT", "bath", "🛁", "#F4EFE4", 39800, 44200, 4.8, 98, 0, "물 온도 확인부터 미끄럼 걱정까지 덜어 주는 아기 욕조", ["hd/1-thumb.jpg"], ["hd/2-1.jpg", "hd/2-2.jpg", "hd/2-3.jpg", "hd/2-4.jpg", "hd/2-5.jpg", "hd/2-6.jpg", "hd/2-7.jpg", "hd/2-8.jpg", "hd/2-9.jpg"], "구성", "상품 이미지 참고", {
+        discount: 10,
+        options: [{ name: "라떼베이지", swatch: "#E6DDCF" }, { name: "그레이", swatch: "#C9CCCE" }, { name: "아이보리", swatch: "#F6F3EA" }],
+        features: [
+            { title: "안심하고 고르는 소재", desc: "KC 인증을 확인한 국내 생산 제품이에요." },
+            { title: "미끄럼을 줄이는 논슬립 구조", desc: "바닥의 엉덩이 범퍼가 아기의 몸을 받쳐 흘러내림을 줄여 줘요." },
+            { title: "온도 감지와 간편한 관리", desc: "물 온도를 확인하기 쉽고, 빠른 배수로 세척과 건조가 편해요." },
+        ],
+        specs: [
+            { label: "상품명", value: "아기 욕조 온도 감지 논슬립 욕조" },
+            { label: "브랜드", value: "NESTEP SELECT" },
+            { label: "색상", value: "라떼베이지 / 그레이 / 아이보리" },
+            { label: "사용 대상", value: "신생아부터 유아기까지" },
+            { label: "제조국", value: "대한민국" },
+            { label: "인증", value: "KC 인증 (상세 이미지의 인증 정보 참고)" },
+            { label: "관리 방법", value: "사용 후 물을 비우고 부드러운 스펀지로 헹군 뒤 그늘에서 건조" },
+        ],
+    }),
     mk(11, "밤보드림 아이 기저귀 1박스", "NESTEP SELECT", "bath", "🧷", "#F1ECF4", 89000, 150000, 4.8, 298, 0, "밤보드림 아이 기저귀 1박스", ["hd/1-thumb.jpg"], [], "구성", "상품 이미지 참고", { discount: 15 }),
     mk(12, "데일리 모이스처 바디로션", "NESTEP SELECT", "bath", "🧴", "#F4EEE8", 25500, 30000, 4.7, 180, 0, "데일리 모이스처 바디로션", ["hd/1-thumb.jpg"], [], "구성", "상품 이미지 참고", { discount: 15 }),
     mk(13, "별빛 코튼 이중 거즈 블랭킷", "NESTEP SELECT", "sleep", "🌙", "#F7F0DC", 25600, 32000, 4.6, 130, 0, "별빛 코튼 이중 거즈 블랭킷", ["hd/1-thumb.jpg"], [], "구성", "상품 이미지 참고", { discount: 15 }),

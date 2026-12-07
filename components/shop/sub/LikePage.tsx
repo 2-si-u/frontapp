@@ -9,6 +9,7 @@ import ProductThumb from "../ProductThumb";
 import SubPageShell from "./SubPageShell";
 import { Product } from "@/types/shop/shop.type";
 import { cn } from "@/lib/utils";
+import YellowBanner from "../YellowBanner";
 
 const SORTS = [
     { key: "recent", label: "최근 담은 순" },
@@ -91,13 +92,13 @@ export default function LikePage() {
                 </div>
             )}
 
-            <div className="mt-16 flex items-center gap-5 rounded-3xl bg-bs-yellow-soft px-10 py-7">
+            <YellowBanner className="mt-16 flex h-31.75 items-center gap-4 pl-13.5">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white"><Heart className="size-5 text-[#B8A23A]" /></span>
                 <div>
-                    <p className="text-base font-bold text-[#284C45]">마음에 드는 준비를 차곡차곡</p>
-                    <p className="mt-1 text-[11px] text-[#9C8B2E]">가격과 혜택은 상품 페이지에서 확인해 주세요.</p>
+                    <p className="text-[19px] font-bold text-[#284C45]">마음에 드는 준비를 차곡차곡</p>
+                    <p className="mt-1.5 text-xs text-[#A69D57]">가격과 혜택은 상품 페이지에서 확인해 주세요.</p>
                 </div>
-            </div>
+            </YellowBanner>
         </SubPageShell>
     );
 }
