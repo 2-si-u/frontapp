@@ -33,6 +33,23 @@ const isValidBirth = (value: string) => {
     return exists && y >= 1900 && date <= new Date()
 }
 
+// 숫자만 남긴 뒤 하이픈을 넣는다 (010-1234-5678, 011-123-4567, 02-123-4567, 02-1234-5678)
+const formatPhone = (value: string) => {
+    const digits = value.replace(/\D/g, "")
+    if (digits.startsWith("02")) {
+        const d = digits.slice(0, 10)
+        if (d.length <= 2) return d
+        if (d.length <= 5) return `${d.slice(0, 2)}-${d.slice(2)}`
+        if (d.length <= 9) return `${d.slice(0, 2)}-${d.slice(2, 5)}-${d.slice(5)}`
+        return `${d.slice(0, 2)}-${d.slice(2, 6)}-${d.slice(6)}`
+    }
+    const d = digits.slice(0, 11)
+    if (d.length <= 3) return d
+    if (d.length <= 6) return `${d.slice(0, 3)}-${d.slice(3)}`
+    if (d.length <= 10) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`
+    return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`
+}
+
 // 닉네임 중복 확인 상태 (JoinContainer가 가입 버튼 활성화 여부를 판단할 때도 사용)
 export type NicknameStatus = "idle" | "checking" | "available" | "duplicated" | "error"
 
@@ -253,17 +270,18 @@ export default function JoinAdditional({ nicknameStatus, onNicknameStatusChange 
                     type="text"
                     inputMode="numeric"
                     className={inputClass}
-                    placeholder="01012345678"
+                    placeholder="010-1234-5678"
+                    maxLength={13}
                     {...register("userPhone", {
                         required: true,
-                        // 숫자 이외의 문자는 입력 즉시 제거
-                        onChange: (e) => setValue("userPhone", e.target.value.replace(/\D/g, ""), { shouldValidate: true }),
+                        // 숫자 이외의 문자는 제거하고 자리에 맞춰 하이픈을 자동으로 넣는다
+                        onChange: (e) => setValue("userPhone", formatPhone(e.target.value), { shouldValidate: true }),
                     })}
                 />
                 {errors?.userPhone?.type === "required" ? (
                     <p className={errorClass}>휴대폰 번호를 입력해주세요.</p>
                 ) : (
-                    <p className={hintClass}>숫자만 입력해 주세요.</p>
+                    <p className={hintClass}>숫자만 입력하면 하이픈(-)이 자동으로 들어가요.</p>
                 )}
             </div>
         </div>
