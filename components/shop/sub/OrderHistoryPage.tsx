@@ -8,6 +8,7 @@ import { orderDate, SAMPLE_ORDERS, toHistory } from "@/api/shop/shop.history";
 import { BrandBanner } from "../order/OrderShell";
 import OrderCard from "./OrderCard";
 import { cn } from "@/lib/utils";
+import { formatFullDate } from "@/lib/format";
 import YellowBanner from "../YellowBanner";
 
 const PERIODS = [
@@ -19,7 +20,7 @@ const PERIODS = [
 
 // 로컬 날짜를 YYYY-MM-DD 로 (입력 value 용)
 const toValue = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const toLabel = (v: string) => v.replaceAll("-", ".");
+const toLabel = (v: string) => formatFullDate(v);
 const range = (months: number, end = new Date()) => {
     const start = new Date(end);
     start.setMonth(start.getMonth() - months);

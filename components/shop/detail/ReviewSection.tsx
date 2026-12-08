@@ -10,6 +10,7 @@ import Pagination from "./Pagination";
 import SectionTitle from "./SectionTitle";
 import useBoardStore from "@/stores/shop/useBoardStore";
 import { cn } from "@/lib/utils";
+import { formatFullDate } from "@/lib/format";
 
 const PER_PAGE = 3;
 const PHOTO_SLOTS = 3;
@@ -98,7 +99,7 @@ export default function ReviewSection({ product }: { product: Product }) {
                                 <p className="flex gap-0.5" aria-label={`별점 ${r.rating}점`}>
                                     {[0, 1, 2, 3, 4].map((i) => <Star key={i} className={cn("size-4", i < r.rating ? "fill-[#EDBB3A] text-[#EDBB3A]" : "text-gray-300")} />)}
                                 </p>
-                                <p className="text-xs text-bs-sub">{r.author} · 구매 인증 · {r.date}</p>
+                                <p className="text-xs text-bs-sub">{r.author} · 구매 인증 · {formatFullDate(r.date)}</p>
                             </div>
                             <p className="mt-4 break-keep text-base font-bold">{r.title}</p>
                             <p className="mt-2 whitespace-pre-line break-words text-sm leading-7 text-bs-ink/80">{r.content}</p>

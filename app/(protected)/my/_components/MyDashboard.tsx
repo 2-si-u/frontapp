@@ -20,6 +20,7 @@ import DoctorConnection, {
 } from "./DoctorConnection";
 import MyPosts from "./MyPosts";
 import ProfilePhoto from "./ProfilePhoto";
+import { formatFullDate } from "@/lib/format";
 
 const card =
     "rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_4px_20px_#0623440a] md:p-8";
@@ -32,7 +33,7 @@ const profileInput =
     "h-9 w-full max-w-64 rounded-lg border border-slate-200 bg-slate-50 px-3 text-right text-sm aria-invalid:border-red-600";
 type ProfileEditValues = Pick<MyDashboardData["profile"], "user_nickname" | "user_name" | "user_phone">;
 const date = (value: string | null) =>
-    value ? value.slice(0, 10).replaceAll("-", ".") : "—";
+    value ? formatFullDate(value) : "—";
 const providerNames: Record<string, string> = {
     KAKAO: "카카오",
     NAVER: "네이버",

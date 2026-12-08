@@ -36,8 +36,8 @@ export default function RecordList({ pregnancyId }: { pregnancyId: string }) {
                 {items.map((item) => <li key={item.id}>
                     <button type="button" aria-pressed={selected?.id === item.id} onClick={() => select(item.id)}
                         className="group flex w-full items-center gap-5 rounded-2xl border border-line px-5 py-4 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand aria-pressed:border-brand aria-pressed:bg-brand-subtle">
-                        <time dateTime={item.visit_date} className="w-19 shrink-0 border-r border-line pr-4 tabular-nums">
-                            <span className="block text-xl font-extrabold group-aria-pressed:text-brand-text">{item.visit_date.slice(5).replace("-", ".")}</span>
+                        <time dateTime={item.visit_date} className="w-28 shrink-0 border-r border-line pr-4 tabular-nums">
+                            <span className="block text-xl font-extrabold group-aria-pressed:text-brand-text">{`${item.visit_date.slice(5, 7)}월 ${item.visit_date.slice(8, 10)}일`}</span>
                             <span className="mt-1 block text-xs text-mute">{item.visit_date.slice(0, 4)}</span>
                         </time>
                         <span className="min-w-0 flex-1">

@@ -3,11 +3,11 @@ import Link from "next/link";
 import MemberLink from "@/components/common/MemberLink";
 import type { MainJourneyDTO, MainMonthScheduleDTO, MainStatus } from "@/types/main/main.type";
 
-// 일정 날짜를 한국 시간 기준 "MM.DD"로 표시합니다.
+// 일정 날짜를 한국 시간 기준 "MM월 DD일"로 표시합니다.
 const formatScheduleDate = (value: string) => {
     const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit" }).formatToParts(new Date(value));
     const pick = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "";
-    return `${pick("month")}.${pick("day")}`;
+    return `${pick("month")}월 ${pick("day")}일`;
 };
 
 // 일정 목록 자리에 표시할 안내 (목록이 없는 상태)
@@ -17,7 +17,7 @@ const NOTICES: Record<Exclude<MainStatus, "ready" | "guest">, string> = {
     empty: "임신 정보를 등록하면 일정을 관리할 수 있어요.",
 };
 
-const rowClass = "grid h-25 grid-cols-[124px_minmax(0,1fr)_24px] items-center rounded-[10px] border border-line bg-surface pr-[23px] pl-[21px] text-[24px] text-ink";
+const rowClass = "grid h-25 grid-cols-[140px_minmax(0,1fr)_24px] items-center rounded-[10px] border border-line bg-surface pr-[23px] pl-[21px] text-[24px] text-ink";
 const cardClass = "flex h-[267px] items-center gap-8 rounded-[30px] border border-line bg-surface pl-[62px] shadow-[0_2px_6px_rgb(0_0_0/0.16)] transition-transform hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:transition-none";
 
 interface ScheduleSectionProps {

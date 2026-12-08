@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { myPageRequest, type CareContext } from "@/api/user/my-page.api";
 import { formatDayTitle, kstDateKey, kstTimeValue } from "@/lib/calender";
+import { formatFullDate } from "@/lib/format";
 import type { PregnancyHomeDTO } from "@/types/pregnancy/pregnancy-home.type";
 
 export function CareTeam({ pregnancyId }: { pregnancyId: number }) {
@@ -32,7 +33,7 @@ export function HomeSummary({ data }: { data: PregnancyHomeDTO }) {
     return <aside className="col-span-12 rounded-3xl border border-slate-200 bg-white p-6 lg:col-span-3" aria-labelledby="home-summary-heading">
         <h2 id="home-summary-heading" className="text-lg font-bold">임신 기록 요약</h2>
         <dl className="mt-5 space-y-4 rounded-2xl bg-slate-50 p-4 text-sm [&>div]:flex [&>div]:justify-between [&_dd]:font-bold">
-            <div><dt>출산 예정일</dt><dd>{data.due_date.replaceAll("-", ".")}</dd></div>
+            <div><dt>출산 예정일</dt><dd>{formatFullDate(data.due_date)}</dd></div>
             <div><dt>이달 일정</dt><dd>{data.counts.month_schedules}건</dd></div>
         </dl>
         <h3 className="mt-6 font-bold">가장 가까운 일정</h3>

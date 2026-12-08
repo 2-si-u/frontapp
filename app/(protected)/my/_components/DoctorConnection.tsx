@@ -6,6 +6,7 @@ import { ChevronDown, Search, Stethoscope } from "lucide-react";
 import { getHospitals } from "@/api/facilities/facilities.api";
 import { myPageRequest, type CareContext, type CareDoctor, type PregnancySummary } from "@/api/user/my-page.api";
 import type { HospitalVO } from "@/types/facilities/facilities.type";
+import { formatFullDate } from "@/lib/format";
 
 export const field = "h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm";
 export const action = "rounded-full bg-primary px-5 py-3 text-sm font-bold text-[#062344] disabled:opacity-50";
@@ -97,7 +98,7 @@ export default function DoctorConnection({ pregnancies }: { pregnancies: Pregnan
                 <ul className="grid gap-3 md:grid-cols-2">
                     {connected.map((item) => {
                         const babyNames = pregnancies.find((record) => record.id === item.pregnancy_id)?.names.join(", ");
-                        const approvedDate = item.approved_at?.slice(0, 10).replaceAll("-", ".");
+                        const approvedDate = item.approved_at && formatFullDate(item.approved_at);
                         return (
                             <li key={item.id} className="flex items-center gap-4 rounded-2xl bg-slate-50 p-4">
                                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-teal-100 text-teal-800">

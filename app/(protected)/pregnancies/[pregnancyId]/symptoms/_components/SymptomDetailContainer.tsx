@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SymptomApiError, deleteSymptomRecordApi, getSymptomDetailApi } from "@/api/symptoms/symptom.api";
 import { getPregnancyHomeApi } from "@/api/pregnancies/pregnancy-home.api";
 import { formatGestation, getTodayKey } from "@/lib/calender";
-import { formatDotDate } from "@/lib/symptom-view";
+import { formatShortDate } from "@/lib/symptom-view";
 import useGuardianView from "@/hooks/pregnancy/useGuardianView";
 import useAuthStore from "@/stores/useAuthStore";
 import SafetyNotice from "./SafetyNotice";
@@ -98,7 +98,7 @@ export default function SymptomDetailContainer({ pregnancyId, recordId }: { preg
     const viewDetail = { ...detail, writable: detail.writable && canWrite };
 
     const handleDelete = () => {
-        if (!window.confirm(`${formatDotDate(detail.record_date)} 증상 기록을 삭제할까요? 삭제한 기록은 되돌릴 수 없어요.`)) return;
+        if (!window.confirm(`${formatShortDate(detail.record_date)} 증상 기록을 삭제할까요? 삭제한 기록은 되돌릴 수 없어요.`)) return;
         setDeleteError(null);
         deleteMutation.mutate();
     };

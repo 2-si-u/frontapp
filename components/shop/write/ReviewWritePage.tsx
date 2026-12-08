@@ -11,6 +11,7 @@ import ProductPicker, { ProductChoice } from "./ProductPicker";
 import { count, FieldLabel, FormActions, INPUT, WriteShell } from "./WriteParts";
 import useWriteSession, { today } from "./useWriteSession";
 import { cn } from "@/lib/utils";
+import { formatFullDate } from "@/lib/format";
 
 const RATING_TEXT = ["별점을 선택해 주세요", "별로예요", "그저 그래요", "보통이에요", "좋아요", "아주 좋아요"];
 
@@ -56,7 +57,7 @@ function ReviewForm({ productId, orderNumber, onCancel, onDone }: ReviewFormProp
                 option: item.option,
                 orderNumber: order.number,
                 disabled: written,
-                desc: `${item.option} · ${orderDate(order.number).replaceAll("-", ".")} 구매 · 주문번호 ${order.number}${written ? " · 작성 완료" : ""}`,
+                desc: `${item.option} · ${formatFullDate(orderDate(order.number))} 구매 · 주문번호 ${order.number}${written ? " · 작성 완료" : ""}`,
             } satisfies ProductChoice & { option: string; orderNumber: string };
         }));
 

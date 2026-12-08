@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Trash2 } from "lucide-react";
 import { getConditionOption, getSymptomLabel } from "@/lib/symptom";
-import { formatDotDate, formatWeekdayFull, roundHalfUp } from "@/lib/symptom-view";
+import { formatShortDate, formatWeekdayFull, roundHalfUp } from "@/lib/symptom-view";
 import type { SymptomListItemDTO } from "@/types/symptom/symptom.type";
 import ConditionIcon from "./ConditionIcon";
 import IntensityBar from "./IntensityBar";
@@ -28,14 +28,14 @@ export default function SymptomListRow({ pregnancyId, canWrite, item, isToday, d
             {/* 카드 전체를 누르는 영역 */}
             <Link
                 href={`/pregnancies/${pregnancyId}/symptoms/${item.id}`}
-                aria-label={`${formatDotDate(item.record_date)} ${condition.label} 증상 기록 상세 보기`}
+                aria-label={`${formatShortDate(item.record_date)} ${condition.label} 증상 기록 상세 보기`}
                 className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A98C]"
             />
 
             <div className="pointer-events-none flex w-full items-center pl-[30px]">
-                <div className="w-[81px] shrink-0">
+                <div className="w-[100px] shrink-0">
                     <p className={`text-[20px] font-bold leading-7 ${isToday ? "text-[#00A98C]" : "text-[#1B2340]"}`}>
-                        {formatDotDate(item.record_date)}
+                        {formatShortDate(item.record_date)}
                     </p>
                     <p className="text-[12px] leading-4 text-[#A4AAB8]">{formatWeekdayFull(item.record_date)}</p>
                 </div>
@@ -80,7 +80,7 @@ export default function SymptomListRow({ pregnancyId, canWrite, item, isToday, d
                     type="button"
                     disabled={deleting}
                     onClick={() => onDelete(item)}
-                    aria-label={`${formatDotDate(item.record_date)} 증상 기록 삭제`}
+                    aria-label={`${formatShortDate(item.record_date)} 증상 기록 삭제`}
                     className="pointer-events-auto relative z-10 ml-[19px] flex size-[33px] shrink-0 items-center justify-center rounded-lg bg-[#FFF1F4] text-[#E5566F] transition-colors hover:bg-[#FFE3E9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5566F] disabled:cursor-not-allowed disabled:opacity-50">
                     <Trash2 size={15} aria-hidden="true" />
                 </button>}

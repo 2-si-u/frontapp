@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, EyeOff } from "lucide-react";
 import { getMyPosts, type MyPostItem } from "@/api/user/my-page.api";
+import { formatFullDate } from "@/lib/format";
 
 const PAGE_SIZE = 5;
 const CATEGORY: Record<string, string> = {
@@ -14,7 +15,7 @@ const CATEGORY: Record<string, string> = {
     HEALTH: "건강·병원",
     LIVELIHOOD: "살림·추천",
 };
-const date = (value: string | null) => (value ? value.slice(0, 10).replaceAll("-", ".") : "—");
+const date = (value: string | null) => (value ? formatFullDate(value) : "—");
 const pager = "rounded-full border border-slate-200 p-2 hover:bg-slate-50 disabled:opacity-40";
 
 // 마이페이지 "내가 쓴 글". 블라인드된 글은 본인에게만 사유와 함께 보입니다.

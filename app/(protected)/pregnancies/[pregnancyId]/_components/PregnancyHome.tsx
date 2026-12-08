@@ -12,13 +12,15 @@ import type { PregnancyHomeDTO } from "@/types/pregnancy/pregnancy-home.type";
 import HomeEndRequest from "./HomeEndRequest";
 import { CareTeam, HomeSummary } from "./HomePreview";
 import { kstDateKey } from "@/lib/calender";
+import { formatFullDate } from "@/lib/format";
 
 const actionClass = "inline-flex h-12.5 items-center justify-center rounded-full px-6 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
 
 function scheduleDate(value: string) {
     const date = new Date(value);
-    return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", weekday: "short" })
-        .format(date).replace(/\. /g, ".").replace(/\.\(/, " (");
+    const parts = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", weekday: "short" }).formatToParts(date);
+    const pick = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "";
+    return `${pick("month")}월 ${pick("day")}일 (${pick("weekday")})`;
 }
 
 function HomeContent({ data }: { data: PregnancyHomeDTO }) {
@@ -56,7 +58,7 @@ function HomeContent({ data }: { data: PregnancyHomeDTO }) {
                                 <h2 className="break-words text-2xl font-bold">{name}</h2>
                                 <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                                     <span className="rounded-full bg-[#E3FAF5] px-2.5 py-1 font-semibold text-[#00B99C]">{weeks}</span>
-                                    <span className="text-[#7A8194]">예정일 {data.due_date.replaceAll("-", ".")}</span>
+                                    <span className="text-[#7A8194]">예정일 {formatFullDate(data.due_date)}</span>
                                 </div>
                             </div>
                             {canWrite && <Link href={`${base}/update`} className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">수정</Link>}

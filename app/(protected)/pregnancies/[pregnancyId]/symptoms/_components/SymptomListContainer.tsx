@@ -8,7 +8,7 @@ import {
 } from "@/api/symptoms/symptom.api";
 import { getTodayKey, parseDateKey } from "@/lib/calender";
 import {
-    DEFAULT_PERIOD_VALUE, LIST_PAGE_SIZE, PERIOD_OPTIONS, formatDotDate,
+    DEFAULT_PERIOD_VALUE, LIST_PAGE_SIZE, PERIOD_OPTIONS, formatShortDate,
 } from "@/lib/symptom-view";
 import useGuardianView from "@/hooks/pregnancy/useGuardianView";
 import useAuthStore from "@/stores/useAuthStore";
@@ -75,7 +75,7 @@ export default function SymptomListContainer({ pregnancyId }: { pregnancyId: str
     });
 
     const handleDelete = (item: SymptomListItemDTO) => {
-        if (!window.confirm(`${formatDotDate(item.record_date)} 증상 기록을 삭제할까요? 삭제한 기록은 되돌릴 수 없어요.`)) return;
+        if (!window.confirm(`${formatShortDate(item.record_date)} 증상 기록을 삭제할까요? 삭제한 기록은 되돌릴 수 없어요.`)) return;
         deleteMutation.mutate(item);
     };
 

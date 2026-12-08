@@ -10,11 +10,11 @@ interface Coupon { id: number; badge: string; amount: number; title: string; con
 
 // 쿠폰 목업 데이터 (1~2번은 시안, 3~5번은 같은 형식의 샘플)
 const COUPONS: Coupon[] = [
-    { id: 1, badge: "WELCOME", amount: 3000, title: "첫 만남 웰컴 쿠폰", condition: "10,000원 이상 구매 시", until: "2026.11.29" },
-    { id: 2, badge: "MOM CARE", amount: 4000, title: "엄마 케어 준비 쿠폰", condition: "50,000원 이상 구매 시", until: "2026.11.29" },
-    { id: 3, badge: "SLEEP", amount: 5000, title: "수면·침구 포근 쿠폰", condition: "70,000원 이상 구매 시", until: "2026.12.31" },
-    { id: 4, badge: "OUTING", amount: 2000, title: "외출·놀이 준비 쿠폰", condition: "30,000원 이상 구매 시", until: "2026.12.31" },
-    { id: 5, badge: "GIFT", amount: 6000, title: "선물 세트 마음 쿠폰", condition: "80,000원 이상 구매 시", until: "2026.12.31" },
+    { id: 1, badge: "WELCOME", amount: 3000, title: "첫 만남 웰컴 쿠폰", condition: "10,000원 이상 구매 시", until: "2026년 11월 29일" },
+    { id: 2, badge: "MOM CARE", amount: 4000, title: "엄마 케어 준비 쿠폰", condition: "50,000원 이상 구매 시", until: "2026년 11월 29일" },
+    { id: 3, badge: "SLEEP", amount: 5000, title: "수면·침구 포근 쿠폰", condition: "70,000원 이상 구매 시", until: "2026년 12월 31일" },
+    { id: 4, badge: "OUTING", amount: 2000, title: "외출·놀이 준비 쿠폰", condition: "30,000원 이상 구매 시", until: "2026년 12월 31일" },
+    { id: 5, badge: "GIFT", amount: 6000, title: "선물 세트 마음 쿠폰", condition: "80,000원 이상 구매 시", until: "2026년 12월 31일" },
 ];
 const PAGE = 2;
 

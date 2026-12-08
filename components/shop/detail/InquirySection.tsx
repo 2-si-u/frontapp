@@ -10,6 +10,7 @@ import Pagination from "./Pagination";
 import SectionTitle from "./SectionTitle";
 import useBabyshopStore from "@/stores/shop/useBabyshopStore";
 import useBoardStore from "@/stores/shop/useBoardStore";
+import { formatFullDate } from "@/lib/format";
 
 const PER_PAGE = 5;
 const COLS = "grid grid-cols-[6rem_1fr_3.5rem] items-center gap-3 px-6 md:grid-cols-[9rem_1fr_9rem_9rem_3rem]";
@@ -75,7 +76,7 @@ export default function InquirySection({ product }: { product: Product }) {
                                             {q.title}
                                         </span>
                                         <span className="text-center text-sm text-bs-sub">{q.author}</span>
-                                        <span className="hidden text-center text-sm text-bs-sub md:block">{q.date}</span>
+                                        <span className="hidden text-center text-sm text-bs-sub md:block">{formatFullDate(q.date)}</span>
                                     </button>
                                     {isOpen && (
                                         <div className="mb-4 rounded-2xl bg-bs-cream p-6 text-sm leading-relaxed">

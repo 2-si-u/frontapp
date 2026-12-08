@@ -8,6 +8,7 @@ import { HistoryOrder, orderDate, OrderStatus } from "@/api/shop/shop.history";
 import useBabyshopStore from "@/stores/shop/useBabyshopStore";
 import ProductThumb from "../ProductThumb";
 import { cn } from "@/lib/utils";
+import { formatFullDate } from "@/lib/format";
 
 const STATUS: Record<OrderStatus, string> = {
     waiting: "입금 대기",
@@ -30,7 +31,7 @@ export default function OrderCard({ history: { order, status, note } }: { histor
     return (
         <article className="overflow-hidden rounded-3xl border border-black/8 text-[#284C45]">
             <header className="flex h-17 items-center rounded-3xl bg-[#E6F8F5] pl-6 pr-17.5">
-                <p className="w-41.5 text-[19px] font-bold">{orderDate(order.number).replaceAll("-", ".")}</p>
+                <p className="w-41.5 text-[19px] font-bold">{formatFullDate(orderDate(order.number))}</p>
                 <p className="flex-1 text-[13px] text-bs-sub">주문번호 {order.number}</p>
                 <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="text-sm font-bold hover:text-bs-mint">{open ? "주문 상세 닫기" : "주문 상세 보기"}</button>
             </header>

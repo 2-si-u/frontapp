@@ -67,7 +67,7 @@ const fieldInput =
     "min-w-0 flex-1 border-0 bg-transparent text-[15px] text-ink outline-0 placeholder:text-mute-light";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
-const formatDate = (d: Date) => `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}`;
+const formatDate = (d: Date) => `${d.getFullYear()}년 ${pad2(d.getMonth() + 1)}월 ${pad2(d.getDate())}일`;
 
 interface NewInputProps {
     // 총 임신 일수입니다.
@@ -143,7 +143,7 @@ export default function NewInput({
                             <input
                                 readOnly
                                 value={lmp ? formatDate(lmp) : ""}
-                                placeholder="YYYY.MM.DD"
+                                placeholder="YYYY년 MM월 DD일"
                                 className={`${fieldInput} cursor-pointer`}
                             />
                             <span className="-mr-1.5 flex size-7 items-center justify-center rounded-lg hover:bg-surface-alt">
