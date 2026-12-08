@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import type { GuideArticle, GuideCategory } from "@/types/pregnancy-guide/pregnancy-guide.type";
@@ -36,7 +37,9 @@ export default function GuideList({ articles }: { articles: GuideArticle[] }) {
                 </div>
             </div>
             <div role="group" aria-label="정보 분류" className="mt-6 flex gap-3">
-                {categories.map((item) => <button key={item} type="button" aria-pressed={category === item} onClick={() => { setCategory(item); resetList(); }} className={`rounded-full px-7 py-3 text-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${category === item ? "bg-primary text-white" : "bg-[#F4F7F5] text-[#61766D] hover:bg-[#E6F5ED]"}`}>{item}</button>)}
+                {categories.map((item) => item === "지원 혜택"
+                    ? <Link key={item} href="/pregnancy-guide/support" className="rounded-full px-7 py-3 text-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary bg-[#F4F7F5] text-[#61766D] hover:bg-[#E6F5ED]">{item}</Link>
+                    : <button key={item} type="button" aria-pressed={category === item} onClick={() => { setCategory(item); resetList(); }} className={`rounded-full px-7 py-3 text-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${category === item ? "bg-primary text-white" : "bg-[#F4F7F5] text-[#61766D] hover:bg-[#E6F5ED]"}`}>{item}</button>)}
             </div>
             <div className="mt-12 flex items-end justify-between border-b border-[#CAD9CF] pb-6">
                 <div><h3 className="text-2xl font-bold">{category === "전체" ? "전체 정보" : category}</h3><p className="mt-3 text-base text-[#85938A]">궁금한 항목을 펼쳐 내용을 확인해 보세요.</p></div>
