@@ -12,6 +12,7 @@ export default function NotificationHistory() {
     const history = useQuery({
         queryKey: [...NOTIFICATIONS_QUERY_KEY, "history", page],
         queryFn: ({ signal }) => getMyNotifications({ page, signal }),
+        refetchInterval: 60_000,
         refetchOnWindowFocus: "always",
     });
     const read = useMutation({
