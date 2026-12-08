@@ -34,7 +34,7 @@ export default function CommunityLayout() {
     const [searchInput, setSearchInput] = useState("");
     const [query, setQuery] = useState("");
     const [category, setCategory] = useState<FeedCategoryId>("all");
-    const [sort, setSort] = useState<FeedSort>("popular");
+    const [sort, setSort] = useState<FeedSort>("latest");
 
     // 페이지 번호는 주소의 ?page= 값이 기준입니다. 없거나 1 이상의 정수가 아니면 1페이지입니다.
     const pageParam = Number(useSearchParams().get("page") ?? 1);
