@@ -2,7 +2,7 @@
 
 import Script from "next/script";
 import { LocateFixed, MapPin } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { getKakaoMapKey, getKakaoMapSrc, KAKAO_MAP_SCRIPT_ID } from "@/lib/kakaoMap";
 import { facilityCategoryLabel, facilityPinColor } from "@/lib/facilities";
 import type { KakaoMap, KakaoOverlay } from "@/types/facilities/kakao-map.type";
@@ -20,6 +20,7 @@ interface Props {
   onBoundsChange: (bounds: MapBounds) => void;
   onLocate: () => void;
   isLocating: boolean;
+  children?: ReactNode;
 }
 
 interface FacilityOverlay {
@@ -36,6 +37,7 @@ export default function KakaoHospitalMap({
   onBoundsChange,
   onLocate,
   isLocating,
+  children,
 }: Props) {
   const key = getKakaoMapKey();
   const container = useRef<HTMLDivElement>(null);
@@ -215,7 +217,7 @@ export default function KakaoHospitalMap({
 
   return (
     <div
-      className="relative h-150 overflow-hidden rounded-3xl border border-[#DFE9E7] bg-[#F5F9F8]"
+      className="relative isolate h-150 overflow-hidden rounded-3xl border border-[#DFE9E7] bg-[#F5F9F8]"
       role="region"
       aria-label="의료기관 지도"
     >
@@ -231,7 +233,8 @@ export default function KakaoHospitalMap({
           onError={() => setFailed(true)}
         />
       )}
-      <div ref={container} className="h-full w-full" />
+      <div ref={container} className="relative z-0 h-full w-full" />
+      {initialized && !failed && children}
       {initialized && !failed && (
         <button
           type="button"
