@@ -4,6 +4,7 @@ import type { GuideArticle } from "@/types/pregnancy-guide/pregnancy-guide.type"
 // TODO: 백엔드 정보 조회 API 확정 후 page.tsx에서 가져온 응답으로 교체합니다.
 export const guideArticles: GuideArticle[] = [
     {
+<<<<<<< HEAD
         "id": "benefit-medical-cost",
         "category": "지원 혜택",
         "title": "건강보험 임신·출산 진료비 지원",
@@ -46,6 +47,8 @@ export const guideArticles: GuideArticle[] = [
         }
     },
     {
+=======
+>>>>>>> de8a4e85a9cf432ff777b91b906cd847e2dca253
         "id": "preparation-nutrition",
         "category": "임신 준비",
         "title": "임신을 준비할 때 알아두면 좋은 영양과 식습관",
@@ -102,6 +105,7 @@ export const guideArticles: GuideArticle[] = [
         }
     },
     {
+<<<<<<< HEAD
         "id": "benefit-happy-birth",
         "category": "지원 혜택",
         "title": "출산 관련 서비스 통합 신청, 행복출산",
@@ -137,6 +141,8 @@ export const guideArticles: GuideArticle[] = [
         }
     },
     {
+=======
+>>>>>>> de8a4e85a9cf432ff777b91b906cd847e2dca253
         "id": "pregnancy-weeks",
         "category": "임신 생활",
         "title": "은근히 헷갈리는 임신 주수 계산",
@@ -225,6 +231,7 @@ export const guideArticles: GuideArticle[] = [
             "sheet": "본문",
             "rows": "21–23"
         }
+<<<<<<< HEAD
     },
     {
         "id": "benefit-parental-leave",
@@ -260,5 +267,7 @@ export const guideArticles: GuideArticle[] = [
             "rows": "2",
             "collectedAt": "2026년 11월 16일"
         }
+=======
+>>>>>>> de8a4e85a9cf432ff777b91b906cd847e2dca253
     }
 ];

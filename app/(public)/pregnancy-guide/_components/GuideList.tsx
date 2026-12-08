@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, Baby, ChevronDown, ChevronLeft, ChevronRight, Gift, Heart, LayoutGrid, Search, Sprout, X, type LucideIcon } from "lucide-react";
 import type { GuideArticle, GuideCategory } from "@/types/pregnancy-guide/pregnancy-guide.type";
@@ -51,6 +52,14 @@ export default function GuideList({ articles }: { articles: GuideArticle[] }) {
                     {query && <button type="button" aria-label="검색어 지우기" onClick={() => { setQuery(""); resetList(); }} className="absolute top-3 right-3 rounded-full p-2 text-[#778A7D] hover:bg-[#F1F6F3]"><X aria-hidden="true" className="size-4" /></button>}
                 </div>
             </div>
+<<<<<<< HEAD
+=======
+            <div role="group" aria-label="정보 분류" className="mt-6 flex gap-3">
+                {categories.map((item) => item === "지원 혜택"
+                    ? <Link key={item} href="/pregnancy-guide/support" className="rounded-full px-7 py-3 text-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary bg-[#F4F7F5] text-[#61766D] hover:bg-[#E6F5ED]">{item}</Link>
+                    : <button key={item} type="button" aria-pressed={category === item} onClick={() => { setCategory(item); resetList(); }} className={`rounded-full px-7 py-3 text-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${category === item ? "bg-primary text-white" : "bg-[#F4F7F5] text-[#61766D] hover:bg-[#E6F5ED]"}`}>{item}</button>)}
+            </div>
+>>>>>>> de8a4e85a9cf432ff777b91b906cd847e2dca253
             <div className="mt-12 flex items-end justify-between border-b border-[#CAD9CF] pb-6">
                 <div><h3 className="text-2xl font-bold">{category === "전체" ? "전체 정보" : category}</h3><p className="mt-3 text-[20px] text-[#85938A]">궁금한 항목을 펼쳐 내용을 확인해 보세요.</p></div>
                 <p role="status" className="text-[20px] text-[#85938A]">{query.trim() ? "검색 결과" : "등록된 정보"} <strong className="font-semibold text-[#009B82]">{filtered.length}</strong>건</p>
