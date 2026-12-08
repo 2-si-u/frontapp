@@ -6,7 +6,9 @@ import { Camera, UserRound } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { saveProfileImage, type MyDashboardData } from "@/api/user/my-page.api";
 
-const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+const acceptedFiles = [...allowedTypes, ".jpg", ".jpeg", ".png", ".webp"].join(",");
+const maxImageBytes = 5 * 1024 * 1024;
 const button = "rounded-full border border-slate-200 px-5 py-2 text-sm font-bold enabled:cursor-pointer disabled:cursor-default disabled:opacity-40";
 
 export default function ProfilePhoto({ savedUrl }: { savedUrl: string | null }) {
@@ -44,8 +46,13 @@ export default function ProfilePhoto({ savedUrl }: { savedUrl: string | null }) 
         upload.reset();
         setError("");
         setSelection(null);
-        if (!allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
-            setError("5MB 이하의 JPG·PNG·WEBP 사진을 선택해 주세요.");
+        if (file.size > maxImageBytes) {
+            setError("프로필 사진은 5MB까지 올릴 수 있어요.");
+            return;
+        }
+        // 브라우저의 형식 정보가 비어 있어도 지원하는 확장자는 미리볼 수 있게 합니다.
+        if (!allowedTypes.includes(file.type) && !/\.(jpe?g|png|webp)$/i.test(file.name)) {
+            setError("JPG·PNG·WEBP 형식의 사진을 선택해 주세요.");
             return;
         }
         setSelection({ file, url: URL.createObjectURL(file) });
@@ -63,10 +70,17 @@ export default function ProfilePhoto({ savedUrl }: { savedUrl: string | null }) 
         <div className="relative">
             <div className="relative grid size-32 place-items-center overflow-hidden rounded-full border-4 border-primary bg-teal-50">
                 {displayUrl && displayUrl !== failedImageUrl
-                    ? <Image src={displayUrl} alt="프로필 사진" fill sizes="128px" unoptimized className="object-cover" onError={() => setFailedImageUrl(displayUrl)} />
+                    ? <Image key={displayUrl} src={displayUrl} alt="프로필 사진" fill sizes="128px" unoptimized className="object-cover" onError={() => {
+                        if (selection) {
+                            setSelection(null);
+                            setError("선택한 사진을 열 수 없어요. 다른 파일을 선택해 주세요.");
+                        } else {
+                            setFailedImageUrl(displayUrl);
+                        }
+                    }} />
                     : <UserRound aria-hidden className="size-14 text-teal-700" />}
             </div>
-            <input id={fileInputId} type="file" accept={allowedTypes.join(",")} disabled={upload.isPending}
+            <input id={fileInputId} type="file" accept={acceptedFiles} disabled={upload.isPending}
                 className="peer sr-only" aria-label="프로필 사진 선택" onChange={selectPhoto} />
             <label htmlFor={fileInputId} title="프로필 사진 선택"
                 className="absolute -right-1 bottom-0 grid size-11 cursor-pointer place-items-center rounded-full border-2 border-white bg-[#062344] text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-wait">
