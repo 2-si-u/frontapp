@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -172,6 +172,12 @@ export default function MyDashboard() {
 
 function DashboardContent({ data }: { data: MyDashboardData }) {
     const client = useQueryClient();
+
+    useEffect(() => {
+        // 첫 진입에서는 대시보드 응답을 받은 뒤에 이동할 영역이 렌더링됩니다.
+        const anchor = window.location.hash.slice(1);
+        if (anchor) document.getElementById(anchor)?.scrollIntoView();
+    }, []);
     const { profile, pregnancies, guardians, linked } = data;
     const ongoing = pregnancies.filter((item) => item.active);
     const past = pregnancies.filter((item) => !item.active);
@@ -480,7 +486,8 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                                 items: pending,
                             },
                         ].map(({ key, label, items }) => (
-                            <div key={key} className="space-y-3">
+                            <div key={key} id={key === "pending" ? "guardian-requests" : undefined}
+                                className="scroll-mt-24 space-y-3">
                                 <h3 className="text-xl font-bold">
                                     {label}{" "}
                                     <span className="text-sm text-teal-700">
@@ -621,7 +628,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                 </div>
             </section>
 
-            <section>
+            <section id="linked-mothers" className="scroll-mt-24">
                 <h2 className={title}>내가 보호자인 산모</h2>
                 <div className={card + " " + columns}>
                     <div className="space-y-3">

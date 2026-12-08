@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, CalendarDays, EyeOff, PencilLine, RotateCcw } from "lucide-react";
+import { Bell, CalendarDays, ClipboardList, EyeOff, PencilLine, RotateCcw, Stethoscope, UserCheck, UserPlus } from "lucide-react";
 import { getMyNotifications, NOTIFICATIONS_QUERY_KEY, readMyNotifications, type UserNotificationItem } from "@/api/user/my-page.api";
 import useAuthStore from "@/stores/useAuthStore";
 import NotificationLink from "./NotificationLink";
@@ -15,6 +15,10 @@ const ICON: Record<string, { icon: typeof Bell; className: string }> = {
     POST_EDIT_REQUESTED: { icon: PencilLine, className: "bg-amber-50 text-amber-700" },
     POST_UNBLOCKED: { icon: RotateCcw, className: "bg-brand-subtle text-primary" },
     APPOINTMENT_CREATED: { icon: CalendarDays, className: "bg-brand-subtle text-brand-text" },
+    GUARDIAN_REQUESTED: { icon: UserPlus, className: "bg-brand-subtle text-brand-text" },
+    GUARDIAN_APPROVED: { icon: UserCheck, className: "bg-brand-subtle text-brand-text" },
+    CLINICIAN_CONNECTED: { icon: Stethoscope, className: "bg-brand-subtle text-brand-text" },
+    PRENATAL_RECORD_CREATED: { icon: ClipboardList, className: "bg-brand-subtle text-brand-text" },
 };
 
 function timeAgo(iso: string) {
@@ -26,7 +30,7 @@ function timeAgo(iso: string) {
     return new Date(iso).toLocaleDateString("ko-KR");
 }
 
-// 헤더의 알림 종. 운영자가 내 글을 블라인드 · 수정 요청 · 블라인드 해제하면 여기로 알려줍니다.
+// 헤더에는 읽지 않은 알림을 표시합니다.
 export default function NotificationBell() {
     const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
     const queryClient = useQueryClient();
