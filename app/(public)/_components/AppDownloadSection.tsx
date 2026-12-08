@@ -18,7 +18,7 @@ export default function AppDownloadSection() {
                 </h2>
                 <ul className="absolute inset-x-0 top-[308px] flex justify-center gap-5">
                     {BADGES.map(({ image, width, label }) => (
-                        <li key={image} title="앱 다운로드는 준비 중입니다.">
+                        <li key={image} title="앱 다운로드는 준비 중입니다." className="cursor-pointer">
                             <Image src={`/assets/images/main/${image}.png`} alt={`${label} (준비 중)`} width={width} height={64} />
                         </li>
                     ))}

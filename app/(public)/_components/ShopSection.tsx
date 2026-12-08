@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 // 시안의 베이비샵 소개 문구 3가지. offset 은 일러스트마다 다른 세로 위치입니다.
 const FEATURES = [
@@ -7,11 +8,11 @@ const FEATURES = [
     { image: "shop-coupon", width: 230, height: 234, offset: "mt-8", lines: ["최저가에 구매할 수 있는", "깜짝 특가딜"] },
 ];
 
-// "하나하나 비교하고 고민하지 않아도 돼요" 소개 영역
+// "하나하나 비교하고 고민하지 않아도 돼요" 소개 영역. 소개 묶음 전체를 누르면 베이비샵으로 이동합니다.
 export default function ShopSection() {
     return (
         <section className="h-[1040px]" aria-labelledby="shop-heading">
-            <div className="mx-auto w-330 pt-[102px] text-center">
+            <Link href="/shop" className="mx-auto block w-330 pt-[102px] text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
                 <p className="text-[24px] leading-9 font-extrabold text-mute">NESTEP이 미리 다 고민하고 준비했어요</p>
                 <h2 id="shop-heading" className="mt-4 text-[46px] leading-[66px] font-extrabold text-ink">
                     하나하나 비교하고<br />고민하지 않아도 돼요
@@ -26,7 +27,7 @@ export default function ShopSection() {
                         </li>
                     ))}
                 </ul>
-            </div>
+            </Link>
         </section>
     );
 }
