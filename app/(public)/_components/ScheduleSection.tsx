@@ -46,7 +46,7 @@ export default function ScheduleSection({ status, journey, monthSchedule, onRequ
                 <Image src="/assets/images/main/schedule-party.png" alt="" width={74} height={77} className="absolute top-[135px] left-[628px]" />
                 <Image src="/assets/images/main/schedule-rainbow.png" alt="" width={82} height={49} className="absolute top-[489px] left-[596px]" />
 
-                <h2 id="schedule-heading" className="absolute top-[274px] left-[113px] text-[56px] leading-[84px] font-extrabold tracking-[-0.04em] whitespace-nowrap text-ink">
+                <h2 id="schedule-heading" className="absolute top-[274px] left-[113px] text-[56px] leading-[84px] font-bold tracking-[-0.04em] whitespace-nowrap text-ink">
                     {hasSchedule && count > 0 ? (
                         <>이 달의 일정 <span className="bg-linear-to-t from-primary from-0% via-primary via-22% to-transparent to-22%">{count}건</span>이 있어요</>
                     ) : hasSchedule ? "이 달의 일정이 없어요" : "이 달의 일정"}

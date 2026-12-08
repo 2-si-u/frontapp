@@ -16,7 +16,7 @@ interface PostListProps {
 
 const SKELETON_COUNT = 5;
 
-const stateButtonClass = `mt-5 inline-flex h-10 items-center rounded-full bg-primary px-6 text-sm font-bold text-white hover:bg-brand-hover ${FOCUS_RING}`;
+const stateButtonClass = `mt-5 inline-flex h-10 items-center rounded-full bg-primary px-6 text-[20px] font-bold text-white hover:bg-brand-hover ${FOCUS_RING}`;
 
 function PostCardSkeleton() {
     return (
@@ -34,7 +34,7 @@ function PostCardSkeleton() {
 function StateBox({ title, children }: { title: string; children: ReactNode }) {
     return (
         <div className="flex flex-col items-center rounded-feed-lg border border-line bg-white px-6 py-16 text-center">
-            <p className="text-base font-bold text-ink">{title}</p>
+            <p className="text-[20px] font-bold text-ink">{title}</p>
             {children}
         </div>
     );

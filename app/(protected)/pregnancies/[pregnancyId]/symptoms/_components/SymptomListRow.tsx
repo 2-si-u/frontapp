@@ -22,7 +22,7 @@ export default function SymptomListRow({ pregnancyId, canWrite, item, isToday, d
 
     return (
         <li
-            className={`relative flex h-[93px] items-center rounded-2xl bg-white ${
+            className={`relative flex min-h-[93px] items-center rounded-2xl py-3 bg-white ${
                 isToday ? "border-2 border-[#00C9A7]" : "border border-[#ECEEF3] shadow-[0_2px_8px_rgb(0_0_0/0.03)]"
             }`}>
             {/* 카드 전체를 누르는 영역 */}
@@ -37,39 +37,39 @@ export default function SymptomListRow({ pregnancyId, canWrite, item, isToday, d
                     <p className={`text-[20px] font-bold leading-7 ${isToday ? "text-[#00A98C]" : "text-[#1B2340]"}`}>
                         {formatShortDate(item.record_date)}
                     </p>
-                    <p className="text-[12px] leading-4 text-[#A4AAB8]">{formatWeekdayFull(item.record_date)}</p>
+                    <p className="text-[20px] leading-7 text-[#A4AAB8]">{formatWeekdayFull(item.record_date)}</p>
                 </div>
 
                 <span className="h-[56px] w-px shrink-0 bg-[#EEF0F4]" aria-hidden="true" />
 
                 <div className="flex w-[111px] shrink-0 flex-col items-center gap-1">
                     <ConditionIcon condition={item.condition} size={32} />
-                    <span className="text-[12px] font-bold leading-4 text-[#1B2340]">{condition.label}</span>
+                    <span className="text-[20px] font-bold leading-7 text-[#1B2340]">{condition.label}</span>
                 </div>
 
                 <div className="min-w-0 flex-1 pr-5">
                     <div className="flex flex-wrap gap-[7px]">
                         {item.symptoms.length === 0 ? (
-                            <span className="inline-flex h-6 items-center rounded-full bg-[#F1F2F5] px-3 text-[12px] font-bold text-[#9AA1B2]">
+                            <span className="inline-flex h-8 items-center rounded-full bg-[#F1F2F5] px-3 text-[20px] font-bold text-[#9AA1B2]">
                                 증상 없음
                             </span>
                         ) : (
                             item.symptoms.map((symptom) => (
                                 <span
                                     key={symptom.type}
-                                    className="inline-flex h-6 items-center rounded-full bg-[#E5F8F2] px-3 text-[12px] font-bold text-[#00A98C]">
+                                    className="inline-flex h-8 items-center rounded-full bg-[#E5F8F2] px-3 text-[20px] font-bold text-[#00A98C]">
                                     {getSymptomLabel(symptom.type)}
                                 </span>
                             ))
                         )}
                     </div>
-                    {item.memo && <p className="mt-2 truncate text-[13px] leading-5 text-[#3B4256]">{item.memo}</p>}
+                    {item.memo && <p className="mt-2 truncate text-[20px] leading-7 text-[#3B4256]">{item.memo}</p>}
                 </div>
 
-                <div className="w-[130px] shrink-0">
+                <div className="w-[190px] shrink-0">
                     <div className="flex items-center justify-between">
-                        <span className="text-[11px] leading-4 text-[#A4AAB8]">증상 강도</span>
-                        <span className="text-[14px] font-bold leading-5 text-[#1B2340]">{intensity ?? "-"} / 5</span>
+                        <span className="text-[20px] leading-7 text-[#A4AAB8]">증상 강도</span>
+                        <span className="text-[20px] font-bold leading-7 text-[#1B2340]">{intensity ?? "-"} / 5</span>
                     </div>
                     <div className="mt-[10px]">
                         <IntensityBar filled={intensity ?? 0} segmentClassName="h-[6px] w-[23px]" gapClassName="gap-[3px]" />

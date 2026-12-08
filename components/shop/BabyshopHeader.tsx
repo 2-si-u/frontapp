@@ -43,19 +43,19 @@ export default function BabyshopHeader() {
             </div>
             {/* 하위 페이지는 본문에 자체 제목이 있어 제목·검색 줄을 두지 않는다. */}
             {!isSubPage && !isWrite && (
-                <div className={`flex items-center justify-between gap-4 ${product ? "mt-9.5 px-13" : "mt-15.5"}`}>
-                    <Link href="/shop" className={`text-2xl font-bold ${product ? "text-[#8B9996]" : "text-bs-ink"}`}>베이비샵</Link>
+                <div className={`flex items-center justify-between gap-4 ${product ? "mt-9.5 px-13" : "mt-[26px]"}`}>
+                    <Link href="/shop" className={product ? "text-2xl font-bold text-[#8B9996]" : "text-[48px] leading-[1.4] font-extrabold tracking-tight text-bs-ink"}>베이비샵</Link>
                     <form
                         role="search"
                         onSubmit={(e) => { e.preventDefault(); router.push("/shop#products"); }}
-                        className="flex w-72 items-center gap-2 rounded-full bg-bs-cream px-4 py-2.5"
+                        className="flex w-96 items-center gap-2 rounded-full bg-bs-cream px-4 py-2.5"
                     >
                         <input
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder="엄마와 아기를 위한 상품 찾기"
                             aria-label="상품 검색"
-                            className="w-full bg-transparent text-xs outline-none placeholder:text-bs-sub"
+                            className="w-full bg-transparent text-[20px] outline-none placeholder:text-bs-sub"
                         />
                         <button type="submit" aria-label="검색"><Search className="size-4 text-bs-ink" /></button>
                     </form>

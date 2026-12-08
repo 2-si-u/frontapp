@@ -67,7 +67,7 @@ function InquiryForm({ productId, onCancel, onDone }: { productId?: number; onCa
             <FieldLabel id="type-label" required className="mt-11">문의 유형</FieldLabel>
             <div role="radiogroup" aria-labelledby="type-label" className="mt-4.5 grid grid-cols-4 gap-5">
                 {TYPES.map((t) => (
-                    <label key={t} className={cn("flex h-13 cursor-pointer items-center justify-center rounded-2xl border text-base font-bold transition focus-within:ring-2 focus-within:ring-[#00B894]/40",
+                    <label key={t} className={cn("flex h-13 cursor-pointer items-center justify-center rounded-2xl border text-[20px] font-bold transition focus-within:ring-2 focus-within:ring-[#00B894]/40",
                         type === t ? "border-[#00B894] bg-[#00B894] text-white" : "border-black/8 hover:border-bs-mint")}>
                         <input type="radio" name="inquiry-type" checked={type === t} onChange={() => setType(t)} className="sr-only" />
                         {t}
@@ -77,14 +77,14 @@ function InquiryForm({ productId, onCancel, onDone }: { productId?: number; onCa
 
             <FieldLabel htmlFor="inquiry-title" required className="mt-13">문의 제목</FieldLabel>
             <input id="inquiry-title" value={title} maxLength={100} onChange={(e) => setTitle(e.target.value)} placeholder="궁금한 내용을 제목으로 입력해 주세요" className={`${INPUT} mt-4 h-16 !px-10`} />
-            <p className="mt-1 pr-7.5 text-right text-xs leading-4 text-[#7C8B87]">{count(title, 100)}</p>
+            <p className="mt-1 pr-7.5 text-right text-[20px] leading-7 text-[#7C8B87]">{count(title, 100)}</p>
 
             <FieldLabel htmlFor="inquiry-content" required className="mt-7.5">문의 내용</FieldLabel>
             <div className="relative mt-4">
                 <textarea id="inquiry-content" value={content} maxLength={2000} onChange={(e) => setContent(e.target.value)}
                     placeholder={"상품명과 옵션 등 문의 내용을 자세히 작성해 주세요.\n주문·배송·교환 관련 문의는 고객센터 1:1 문의를 이용해 주세요."}
                     className={`${INPUT} block h-60 resize-none !px-10 pb-18 pt-6 leading-[34px]`} />
-                <p className="pointer-events-none absolute bottom-6 right-13 text-xs leading-4 text-[#7C8B87]">{count(content, 2000)}</p>
+                <p className="pointer-events-none absolute bottom-6 right-13 text-[20px] leading-7 text-[#7C8B87]">{count(content, 2000)}</p>
             </div>
 
             <FieldLabel className="mt-10.5">사진 첨부</FieldLabel>
@@ -93,8 +93,8 @@ function InquiryForm({ productId, onCancel, onDone }: { productId?: number; onCa
             <label className="mt-9 flex w-fit cursor-pointer gap-5">
                 <Checkbox checked={secret} onChange={(e) => setSecret(e.target.checked)} aria-describedby="secret-desc" />
                 <span>
-                    <span className="block text-lg font-medium leading-6">비밀글로 작성하기</span>
-                    <span id="secret-desc" className="mt-3 block text-[13px] text-[#7C8B87]">비밀글은 작성자와 답변 담당자만 확인할 수 있어요.</span>
+                    <span className="block text-[20px] font-medium leading-6">비밀글로 작성하기</span>
+                    <span id="secret-desc" className="mt-3 block text-[20px] text-[#7C8B87]">비밀글은 작성자와 답변 담당자만 확인할 수 있어요.</span>
                 </span>
             </label>
 

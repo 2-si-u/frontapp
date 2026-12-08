@@ -15,12 +15,12 @@ import CardOptions from "./CardOptions";
 import PaymentModal, { PayMethod } from "./PaymentModal";
 import { cn } from "@/lib/utils";
 
-const WON = <span className="flex size-8.5 items-center justify-center rounded-full border border-current text-lg font-bold">₩</span>;
+const WON = <span className="flex size-8.5 items-center justify-center rounded-full border border-current text-[20px] font-bold">₩</span>;
 
 const METHODS: { key: PayMethod; label: string; icon: React.ReactNode }[] = [
     { key: "card", label: "카드", icon: <CreditCard className="size-8.5" strokeWidth={1.2} /> },
     { key: "transfer", label: "퀵계좌이체", icon: WON },
-    { key: "easy", label: "간편결제", icon: <span className="flex h-7.5 w-10 items-center justify-center rounded-lg border border-current text-[15px] font-bold">Pay</span> },
+    { key: "easy", label: "간편결제", icon: <span className="flex h-7.5 w-10 items-center justify-center rounded-lg border border-current text-[20px] font-bold">Pay</span> },
     { key: "deposit", label: "무통장입금", icon: WON },
     { key: "phone", label: "핸드폰", icon: <Smartphone className="size-8.5" strokeWidth={1.1} /> },
 ];
@@ -111,7 +111,7 @@ export default function OrderFormPage() {
             <OrderShell step={2}>
                 <div className="py-24 text-center">
                     <p className="text-xl font-bold text-[#284C45]">주문할 상품이 없어요</p>
-                    <Link href="/shop/cart" className="mt-8 inline-block rounded-full bg-bs-mint px-14 py-4 text-xs font-bold text-white">장바구니로 가기</Link>
+                    <Link href="/shop/cart" className="mt-8 inline-block rounded-full bg-bs-mint px-14 py-4 text-[20px] font-bold text-white">장바구니로 가기</Link>
                 </div>
             </OrderShell>
         );
@@ -125,7 +125,7 @@ export default function OrderFormPage() {
                         <h2 className={title}>배송지 정보</h2>
                         <div className={cn(box, "relative space-y-[15px] px-8 pb-7.5 pt-6")}>
                             {SHIPPING_FIELDS.map((f) => (
-                                <label key={f.key} className="flex items-center text-sm">
+                                <label key={f.key} className="flex items-center text-[20px]">
                                     <span className="w-30.5 shrink-0 text-bs-sub">{f.label}</span>
                                     <input id={`shipping-${f.key}`} ref={f.key === "name" ? nameInput : undefined} readOnly={locked} value={shipping[f.key]}
                                         onChange={(e) => setDraft({ ...shipping, [f.key]: e.target.value })}
@@ -134,21 +134,21 @@ export default function OrderFormPage() {
                             ))}
                             {/* 저장된 배송지가 없을 때는 이미 입력할 수 있으므로 첫 칸으로만 이동한다. */}
                             <button type="button" onClick={() => (saved ? toggleEditing() : nameInput.current?.focus())}
-                                className="absolute right-6 top-6 h-12 w-38 rounded-full border border-bs-mint bg-bs-mint-soft/40 text-sm font-bold text-bs-mint">{saved && editing ? "변경 취소" : "배송지 변경"}</button>
+                                className="absolute right-6 top-6 h-12 w-38 rounded-full border border-bs-mint bg-bs-mint-soft/40 text-[20px] font-bold text-bs-mint">{saved && editing ? "변경 취소" : "배송지 변경"}</button>
                         </div>
                     </section>
 
                     <section className="mt-8">
-                        <div className="mb-5.5 flex items-end justify-between"><h2 className={title}>주문 상품</h2><span className="text-[13px] text-bs-sub">총 {items.length}개</span></div>
+                        <div className="mb-5.5 flex items-end justify-between"><h2 className={title}>주문 상품</h2><span className="text-[20px] text-bs-sub">총 {items.length}개</span></div>
                         <OrderItems items={items} large />
                     </section>
 
                     <section className="mt-12">
                         <h2 className={title}>쿠폰 · 적립금</h2>
-                        <div className={cn(box, "divide-y divide-black/8 px-6 text-[13px]")}>
+                        <div className={cn(box, "divide-y divide-black/8 px-6 text-[20px]")}>
                             <div className="flex flex-wrap items-center py-[18px]">
                                 <span className="w-32.5 font-bold">쿠폰 할인</span>
-                                <span className="flex h-12 flex-1 items-center rounded-xl bg-bs-mint-soft/40 px-5 text-sm font-bold text-bs-mint">{sum.coupon ? `${COUPON.name} -${formatPrice(sum.coupon)}` : "적용한 쿠폰이 없어요"}</span>
+                                <span className="flex h-12 flex-1 items-center rounded-xl bg-bs-mint-soft/40 px-5 text-[20px] font-bold text-bs-mint">{sum.coupon ? `${COUPON.name} -${formatPrice(sum.coupon)}` : "적용한 쿠폰이 없어요"}</span>
                                 <button type="button" aria-expanded={choosingCoupon} onClick={() => setChoosingCoupon((v) => !v)} className="ml-4 h-12 w-36 rounded-full border border-black/10 font-bold">쿠폰 변경</button>
                                 {choosingCoupon && (
                                     <div role="radiogroup" aria-label="쿠폰 선택" className="ml-32.5 mt-3 w-full space-y-2">
@@ -183,10 +183,10 @@ export default function OrderFormPage() {
                                             <div className="grid max-w-[750px] grid-cols-4 gap-3.5">
                                                 {EASY_PAYS.map((p) => (
                                                     <button key={p.name} type="button" aria-pressed={easy === p.name} onClick={() => setEasy(p.name)}
-                                                        className={cn("h-16 rounded-xl border bg-white text-base font-bold", p.color, easy === p.name ? "border-bs-mint" : "border-black/5")}>{p.name}</button>
+                                                        className={cn("h-16 rounded-xl border bg-white text-[20px] font-bold", p.color, easy === p.name ? "border-bs-mint" : "border-black/5")}>{p.name}</button>
                                                 ))}
                                             </div>
-                                            <p className="mt-3 text-xs text-bs-sub">이용하실 간편결제를 선택해 주세요.</p>
+                                            <p className="mt-3 text-[20px] text-bs-sub">이용하실 간편결제를 선택해 주세요.</p>
                                         </div>
                                     )}
                                 </div>
@@ -197,7 +197,7 @@ export default function OrderFormPage() {
                     <section className="mt-18.5">
                         <h2 className={cn(title, "border-b border-black/10 pb-5")}>현금영수증</h2>
                         <button type="button" onClick={() => showToast("현금영수증 설정은 준비 중이에요.")}
-                            className="mt-6 flex h-20 w-full items-center justify-between rounded-xl border border-black/10 px-6 text-lg text-bs-sub">
+                            className="mt-6 flex h-20 w-full items-center justify-between rounded-xl border border-black/10 px-6 text-[20px] text-bs-sub">
                             현금영수증 설정하기 <ChevronRight className="size-8 text-[#284C45]" strokeWidth={1.5} />
                         </button>
                     </section>
@@ -205,7 +205,7 @@ export default function OrderFormPage() {
 
                 <aside className="sticky top-6 mt-2 w-[390px] shrink-0 rounded-3xl border border-black/8 px-6 pb-7.5 pt-7">
                     <h2 className={title}>결제 금액</h2>
-                    <dl className="mt-7 space-y-[22px] text-[13px] leading-5">
+                    <dl className="mt-7 space-y-[22px] text-[20px] leading-7">
                         {[
                             ["총 상품 금액", formatPrice(sum.original), false],
                             ["상품 할인", `-${formatPrice(sum.discount)}`, true],
@@ -213,15 +213,15 @@ export default function OrderFormPage() {
                             ["적립금 사용", "0P", false],
                             ["배송비", "무료", false],
                         ].map(([k, v, mint]) => (
-                            <div key={String(k)} className="flex justify-between"><dt className="text-bs-sub">{k}</dt><dd className={cn("text-[15px] font-bold", mint ? "text-bs-mint" : "text-[#284C45]")}>{v}</dd></div>
+                            <div key={String(k)} className="flex justify-between"><dt className="text-bs-sub">{k}</dt><dd className={cn("text-[20px] font-bold", mint ? "text-bs-mint" : "text-[#284C45]")}>{v}</dd></div>
                         ))}
                     </dl>
                     <div className="mt-7 flex items-center justify-between border-t border-black/10 pt-3.5">
-                        <span className="text-sm font-bold">총 결제 금액</span>
+                        <span className="text-[20px] font-bold">총 결제 금액</span>
                         <span className="text-3xl font-bold text-bs-mint">{formatPrice(sum.total)}</span>
                     </div>
-                    <p className="mt-6 rounded-xl bg-bs-mint-soft/60 py-2.5 text-center text-xs font-bold leading-5 text-bs-mint">총 {formatPrice(sum.discount + sum.coupon)} 할인 · {sum.point.toLocaleString("ko-KR")}P 적립 예정</p>
-                    <div className="mt-8 space-y-4 text-xs">
+                    <p className="mt-6 rounded-xl bg-bs-mint-soft/60 py-2.5 text-center text-[20px] font-bold leading-7 text-bs-mint">총 {formatPrice(sum.discount + sum.coupon)} 할인 · {sum.point.toLocaleString("ko-KR")}P 적립 예정</p>
+                    <div className="mt-8 space-y-4 text-[20px]">
                         <label className="!mb-6 flex items-center gap-2.5 font-bold">
                             <input type="checkbox" checked={allAgreed} onChange={() => setAgree([!allAgreed, !allAgreed])} className="size-4 accent-[#00CBA8]" />
                             주문 내용을 확인하고 전체 동의합니다.
@@ -233,7 +233,7 @@ export default function OrderFormPage() {
                             </label>
                         ))}
                     </div>
-                    <button type="button" onClick={pay} className="mt-7.5 h-14 w-full rounded-full bg-bs-mint text-lg font-bold text-white transition hover:brightness-95">{formatPrice(sum.total)} 결제하기</button>
+                    <button type="button" onClick={pay} className="mt-7.5 h-14 w-full rounded-full bg-bs-mint text-[20px] font-bold text-white transition hover:brightness-95">{formatPrice(sum.total)} 결제하기</button>
                 </aside>
             </div>
             <BrandBanner large />

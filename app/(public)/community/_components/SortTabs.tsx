@@ -22,7 +22,7 @@ export default function SortTabs({ value, onChange }: SortTabsProps) {
                     role="tab"
                     aria-selected={value === key}
                     onClick={() => onChange(key)}
-                    className={`inline-flex h-13 items-center gap-1.5 rounded-full px-5.5 text-base whitespace-nowrap transition-colors ${FOCUS_RING} ${value === key ? "bg-primary font-semibold text-primary-foreground" : "bg-white font-medium text-mute shadow-[0_6px_18px_rgb(0_0_0/0.06)] hover:text-primary"}`}
+                    className={`inline-flex h-13 items-center gap-1.5 rounded-full px-5.5 text-[20px] whitespace-nowrap transition-colors ${FOCUS_RING} ${value === key ? "bg-primary font-semibold text-primary-foreground" : "bg-white font-medium text-mute shadow-[0_6px_18px_rgb(0_0_0/0.06)] hover:text-primary"}`}
                 >
                     <Icon size={23} aria-hidden="true" />
                     {label}

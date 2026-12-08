@@ -8,7 +8,7 @@ export default function WritePostButton({ href = WRITE_POST_PATH }: { href?: str
     return (
         <Link
             href={href}
-            className={`inline-flex h-[52px] w-[170px] items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-white transition-colors hover:bg-brand-hover ${FOCUS_RING}`}
+            className={`inline-flex h-[52px] w-[170px] items-center justify-center gap-2 rounded-full bg-primary text-[20px] font-bold text-white transition-colors hover:bg-brand-hover ${FOCUS_RING}`}
         >
             <Plus aria-hidden="true" className="size-4" />
             이야기 나누기

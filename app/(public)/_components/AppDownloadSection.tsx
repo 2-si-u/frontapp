@@ -13,7 +13,7 @@ export default function AppDownloadSection() {
             <div className="relative mx-auto h-full w-330">
                 <span aria-hidden="true" className="absolute top-[260px] left-[161px] size-[1032px] rounded-full bg-white/25" />
                 <span aria-hidden="true" className="absolute top-[380px] left-[283px] size-[764px] rounded-full bg-white/25" />
-                <h2 id="app-heading" className="absolute inset-x-0 top-[167px] text-center font-nanum-square-round text-[44px] leading-[54px] font-extrabold text-ink">
+                <h2 id="app-heading" className="absolute inset-x-0 top-[143px] text-center text-[56px] leading-[66px] font-bold text-ink">
                     임신 &amp; 출산 모두<br />NESTEP과 함께해요!
                 </h2>
                 <ul className="absolute inset-x-0 top-[308px] flex justify-center gap-5">

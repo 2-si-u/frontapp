@@ -21,22 +21,22 @@ export default function NotificationHistory() {
     });
 
     return (
-        <section className="mx-auto max-w-3xl px-6 py-14 text-ink">
-            <Link href="/my" className="text-sm font-semibold text-brand-text">마이페이지</Link>
-            <h1 className="mt-3 text-3xl font-extrabold">알림 기록</h1>
-            {history.isPending && <p role="status" className="mt-6 text-sm text-mute">알림을 불러오는 중이에요.</p>}
-            {history.isError && <button onClick={() => void history.refetch()} className="mt-6 text-sm underline">알림을 불러오지 못했어요. 다시 시도</button>}
-            {read.isError && <p role="alert" className="mt-4 text-sm text-warning">읽음 상태를 저장하지 못했어요.</p>}
-            {history.data?.items.length === 0 && <p className="mt-6 text-sm text-mute">알림 기록이 없어요.</p>}
+        <section className="mx-auto max-w-3xl px-6 py-14 text-[20px] text-ink">
+            <Link href="/my" className="text-[20px] font-semibold text-brand-text">마이페이지</Link>
+            <h1 className="mt-3 text-[48px] leading-[1.4] font-extrabold tracking-tight">알림 기록</h1>
+            {history.isPending && <p role="status" className="mt-6 text-[20px] text-mute">알림을 불러오는 중이에요.</p>}
+            {history.isError && <button onClick={() => void history.refetch()} className="mt-6 text-[20px] underline">알림을 불러오지 못했어요. 다시 시도</button>}
+            {read.isError && <p role="alert" className="mt-4 text-[20px] text-warning">읽음 상태를 저장하지 못했어요.</p>}
+            {history.data?.items.length === 0 && <p className="mt-6 text-[20px] text-mute">알림 기록이 없어요.</p>}
             {!!history.data?.items.length && <ul className="mt-6 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
                 {history.data.items.map((item) => {
                     const content = <>
                         <span className="flex flex-wrap items-center gap-2 font-bold">
                             {item.title}
-                            {!item.read && <span className="text-xs font-semibold text-brand-text">안 읽음</span>}
+                            {!item.read && <span className="text-[20px] font-semibold text-brand-text">안 읽음</span>}
                         </span>
-                        <span className="mt-1 block whitespace-pre-wrap wrap-anywhere text-sm text-mute">{item.body}</span>
-                        <time dateTime={item.created_at} className="mt-2 block text-xs text-mute">
+                        <span className="mt-1 block whitespace-pre-wrap wrap-anywhere text-[20px] text-mute">{item.body}</span>
+                        <time dateTime={item.created_at} className="mt-2 block text-[20px] text-mute">
                             {new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "medium", timeStyle: "short" }).format(new Date(item.created_at))}
                         </time>
                     </>;
@@ -48,7 +48,7 @@ export default function NotificationHistory() {
                     </li>;
                 })}
             </ul>}
-            {(page > 1 || history.data?.has_more) && <nav aria-label="알림 기록 페이지" className="mt-5 flex justify-end gap-4 text-sm">
+            {(page > 1 || history.data?.has_more) && <nav aria-label="알림 기록 페이지" className="mt-5 flex justify-end gap-4 text-[20px]">
                 <button disabled={page === 1} onClick={() => setPage(page - 1)} className="disabled:opacity-40">이전</button>
                 <span>{page}</span>
                 <button disabled={!history.data?.has_more} onClick={() => setPage(page + 1)} className="disabled:opacity-40">다음</button>

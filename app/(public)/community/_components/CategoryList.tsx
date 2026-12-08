@@ -10,7 +10,7 @@ interface CategoryListProps {
 export default function CategoryList({ items, activeId, onSelect }: CategoryListProps) {
     return (
         <div>
-            <h2 id="community-category-title" className="text-sm font-bold text-ink">카테고리</h2>
+            <h2 id="community-category-title" className="text-[20px] font-bold text-ink">카테고리</h2>
             <ul aria-labelledby="community-category-title" className="mt-2.5">
                 {items.map((item, index) => (
                     <li key={item.id}>

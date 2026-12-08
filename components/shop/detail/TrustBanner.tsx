@@ -13,7 +13,7 @@ export default function TrustBanner() {
             {ITEMS.map(({ icon: Icon, title, desc }) => (
                 <div key={title} className="flex items-center gap-3">
                     <span className="flex size-10 items-center justify-center rounded-full bg-white/20"><Icon className="size-5" /></span>
-                    <div><p className="text-sm font-bold">{title}</p><p className="text-[11px] opacity-80">{desc}</p></div>
+                    <div><p className="text-[20px] font-bold">{title}</p><p className="text-[20px] opacity-80">{desc}</p></div>
                 </div>
             ))}
         </MintBanner>

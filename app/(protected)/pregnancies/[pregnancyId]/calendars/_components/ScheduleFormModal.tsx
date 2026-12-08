@@ -35,7 +35,7 @@ interface ScheduleFormModalProps {
 }
 
 const fieldClass =
-    "flex h-12 items-center gap-2.5 rounded-feed-lg border border-line bg-surface px-4 text-base focus-within:border-brand";
+    "flex h-12 items-center gap-2.5 rounded-feed-lg border border-line bg-surface px-4 text-[20px] focus-within:border-brand";
 const inputClass = "min-w-0 flex-1 bg-transparent outline-none placeholder:text-mute-light";
 
 export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gestation, onClose }: ScheduleFormModalProps) {
@@ -125,9 +125,9 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
 
     if (schedule?.reservation_id) return (
         <ModalFrame label="검진 방문 일정 상세" onClose={onClose}>
-            <p className="text-small font-bold text-brand-text">검진 방문 일정</p>
+            <p className="text-[20px] font-bold text-brand-text">검진 방문 일정</p>
             <h2 className="mt-2 wrap-anywhere text-2xl font-extrabold">{schedule.calender_schedule_title}</h2>
-            <dl className="mt-5 divide-y divide-line border-y border-line text-small [&>div]:grid [&>div]:grid-cols-[6.5rem_minmax(0,1fr)] [&>div]:items-start [&>div]:gap-2 [&>div]:py-3 [&_dt]:flex [&_dt]:items-center [&_dt]:gap-2 [&_dt]:text-mute [&_dd]:wrap-anywhere [&_dd]:font-semibold">
+            <dl className="mt-5 divide-y divide-line border-y border-line text-[20px] [&>div]:grid [&>div]:grid-cols-[6.5rem_minmax(0,1fr)] [&>div]:items-start [&>div]:gap-2 [&>div]:py-3 [&_dt]:flex [&_dt]:items-center [&_dt]:gap-2 [&_dt]:text-mute [&_dd]:wrap-anywhere [&_dd]:font-semibold">
                 <div>
                     <dt><CalendarDays size={16} aria-hidden="true" /> 방문 일시</dt>
                     <dd>{formatDayTitle(dateKey)} · {kstTimeValue(schedule.calender_schedule_time)}{gestation && <span className="mt-0.5 block font-normal text-mute">{gestation}</span>}</dd>
@@ -145,13 +145,13 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
                     <dd>{schedule.created_by_mother ? "내가 등록" : "의료진이 등록"}</dd>
                 </div>}
             </dl>
-            {schedule.calender_schedule_memo && <div className="mt-4 rounded-feed-lg bg-brand-subtle px-4 py-3 text-small">
+            {schedule.calender_schedule_memo && <div className="mt-4 rounded-feed-lg bg-brand-subtle px-4 py-3 text-[20px]">
                 <p className="font-bold text-brand-text">내 메모</p>
                 <p className="mt-1 whitespace-pre-wrap wrap-anywhere leading-relaxed">{schedule.calender_schedule_memo}</p>
             </div>}
-            {serverError && <p role="alert" className="mt-3 text-warning">{serverError}</p>}
-            {confirmDelete && <p className="mt-4 text-small text-mute">취소하면 해당 의료진의 방문 일정에도 반영돼요.</p>}
-            <div className="mt-6 flex justify-end gap-4">
+            {serverError && <p role="alert" className="mt-3 text-[20px] text-warning">{serverError}</p>}
+            {confirmDelete && <p className="mt-4 text-[20px] text-mute">취소하면 해당 의료진의 방문 일정에도 반영돼요.</p>}
+            <div className="mt-6 flex justify-end gap-4 text-[20px]">
                 <button type="button" disabled={isPending} className={FOCUS_RING} onClick={() => confirmDelete ? setConfirmDelete(false) : onClose()}>{confirmDelete ? "돌아가기" : "닫기"}</button>
                 <button type="button" disabled={isPending} className={`font-bold text-warning ${FOCUS_RING}`}
                     onClick={() => confirmDelete ? deleteMutation.mutate() : setConfirmDelete(true)}>
@@ -168,7 +168,7 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
                     <h2 className="text-2xl font-extrabold">일정</h2>
                     <div className="flex items-center gap-3">
                         {dateKey === getTodayKey() && (
-                            <span className="inline-flex items-center gap-1.5 rounded-pill bg-brand-subtle px-3 py-1.5 text-caption font-bold text-brand-text">
+                            <span className="inline-flex items-center gap-1.5 rounded-pill bg-brand-subtle px-3 py-1.5 text-[20px] font-bold text-brand-text">
                                 <CheckCircle2 size={14} aria-hidden="true" />
                                 오늘
                             </span>
@@ -180,14 +180,14 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
                 </div>
 
                 <h3 className="mt-5 text-2xl font-extrabold">{formatDayTitle(dateKey)}</h3>
-                <p className="mt-1.5 text-small text-mute">
+                <p className="mt-1.5 text-[20px] text-mute">
                     {gestation ? `${gestation} · ` : ""}
                     {isEdit ? "일정을 수정해요" : "새 일정을 추가해요"}
                 </p>
 
                 <div className="mt-6 space-y-5">
                     <div>
-                        <label htmlFor="schedule-title" className="mb-2 block text-small font-bold">
+                        <label htmlFor="schedule-title" className="mb-2 block text-[20px] font-bold">
                             일정 제목 <span className="text-brand" aria-hidden="true">*</span>
                         </label>
                         <div className={`${fieldClass} ${errors.title ? "border-warning" : ""}`}>
@@ -203,11 +203,11 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
                                 {...register("title", { validate: (value) => value.trim().length > 0 || "일정 제목을 입력해 주세요." })}
                             />
                         </div>
-                        {errors.title && <p role="alert" className="mt-1.5 text-caption text-warning">{errors.title.message}</p>}
+                        {errors.title && <p role="alert" className="mt-1.5 text-[20px] text-warning">{errors.title.message}</p>}
                     </div>
 
                     <div>
-                        <label htmlFor="schedule-time" className="mb-2 block text-small font-bold">
+                        <label htmlFor="schedule-time" className="mb-2 block text-[20px] font-bold">
                             시간 <span className="text-brand" aria-hidden="true">*</span>
                         </label>
                         <div className={`${fieldClass} relative ${errors.time ? "border-warning" : ""}`}>
@@ -224,11 +224,11 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
                             </select>
                             <ChevronDown size={16} className="pointer-events-none shrink-0 text-mute" aria-hidden="true" />
                         </div>
-                        {errors.time && <p role="alert" className="mt-1.5 text-caption text-warning">{errors.time.message}</p>}
+                        {errors.time && <p role="alert" className="mt-1.5 text-[20px] text-warning">{errors.time.message}</p>}
                     </div>
 
                     <div>
-                        <label htmlFor="schedule-place" className="mb-2 block text-small font-bold">방문 장소</label>
+                        <label htmlFor="schedule-place" className="mb-2 block text-[20px] font-bold">방문 장소</label>
                         <div className={fieldClass}>
                             <MapPin size={16} className="shrink-0 text-mute" aria-hidden="true" />
                             <input id="schedule-place" type="text" maxLength={200} className={inputClass}
@@ -237,28 +237,28 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
                     </div>
 
                     <div>
-                        <label htmlFor="schedule-memo" className="mb-2 block text-small font-bold">메모</label>
+                        <label htmlFor="schedule-memo" className="mb-2 block text-[20px] font-bold">메모</label>
                         <div className="rounded-feed-lg border border-line bg-surface px-4 py-3 focus-within:border-brand">
                             <textarea
                                 id="schedule-memo"
                                 rows={3}
                                 maxLength={MEMO_MAX_LENGTH}
                                 placeholder="진료 때 물어볼 내용이나 준비물을 적어 두세요"
-                                className="block w-full resize-none bg-transparent text-base outline-none placeholder:text-mute-light"
+                                className="block w-full resize-none bg-transparent text-[20px] outline-none placeholder:text-mute-light"
                                 {...register("memo")}
                             />
-                            <p className="mt-2 text-caption text-mute">{memoLength} / {MEMO_MAX_LENGTH}</p>
+                            <p className="mt-2 text-[20px] text-mute">{memoLength} / {MEMO_MAX_LENGTH}</p>
                         </div>
                     </div>
                 </div>
 
-                {serverError && <p role="alert" className="mt-4 text-small text-warning">{serverError}</p>}
+                {serverError && <p role="alert" className="mt-4 text-[20px] text-warning">{serverError}</p>}
 
                 <div className="mt-6 flex">
                     <button
                         type="submit"
                         disabled={isPending}
-                        className={`flex h-14 flex-1 items-center justify-center gap-2 rounded-pill bg-brand text-base font-bold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`}>
+                        className={`flex h-14 flex-1 items-center justify-center gap-2 rounded-pill bg-brand text-[20px] font-bold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`}>
                         {!isEdit && <Plus size={18} aria-hidden="true" />}
                         {saveMutation.isPending ? "저장하는 중" : "일정 저장하기"}
                     </button>
@@ -269,7 +269,7 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
                         type="button"
                         disabled={isPending}
                         onClick={() => (confirmDelete ? deleteMutation.mutate() : setConfirmDelete(true))}
-                        className={`mx-auto mt-4 block text-small font-bold text-warning disabled:opacity-40 ${FOCUS_RING}`}>
+                        className={`mx-auto mt-4 block text-[20px] font-bold text-warning disabled:opacity-40 ${FOCUS_RING}`}>
                         {deleteMutation.isPending ? "삭제하는 중" : confirmDelete ? "한 번 더 누르면 일정이 삭제돼요" : "이 일정 삭제"}
                     </button>
                 )}

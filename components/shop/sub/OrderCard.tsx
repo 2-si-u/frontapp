@@ -18,7 +18,7 @@ const STATUS: Record<OrderStatus, string> = {
     confirmed: "구매 확정",
 };
 
-const button = "flex h-11 w-40 items-center rounded-xl border px-4.5 text-sm font-bold transition";
+const button = "flex h-11 w-40 items-center rounded-xl border px-4.5 text-[20px] font-bold transition";
 const primary = cn(button, "border-bs-mint bg-bs-mint text-white hover:brightness-95");
 const secondary = cn(button, "border-black/8 text-[#284C45] hover:border-bs-mint");
 
@@ -32,12 +32,12 @@ export default function OrderCard({ history: { order, status, note } }: { histor
         <article className="overflow-hidden rounded-3xl border border-black/8 text-[#284C45]">
             <header className="flex h-17 items-center rounded-3xl bg-[#E6F8F5] pl-6 pr-17.5">
                 <p className="w-41.5 text-[19px] font-bold">{formatFullDate(orderDate(order.number))}</p>
-                <p className="flex-1 text-[13px] text-bs-sub">주문번호 {order.number}</p>
-                <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="text-sm font-bold hover:text-bs-mint">{open ? "주문 상세 닫기" : "주문 상세 보기"}</button>
+                <p className="flex-1 text-[20px] text-bs-sub">주문번호 {order.number}</p>
+                <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="text-[20px] font-bold hover:text-bs-mint">{open ? "주문 상세 닫기" : "주문 상세 보기"}</button>
             </header>
 
             {open && (
-                <dl className="mx-6 grid grid-cols-[7rem_1fr] gap-y-2.5 border-b border-black/10 py-6 text-[13px]">
+                <dl className="mx-6 grid grid-cols-[7rem_1fr] gap-y-2.5 border-b border-black/10 py-6 text-[20px]">
                     <dt className="text-bs-sub">받는 분</dt><dd>{order.shipping.name} · {order.shipping.phone}</dd>
                     <dt className="text-bs-sub">배송지</dt><dd>{order.shipping.address}</dd>
                     <dt className="text-bs-sub">배송 요청</dt><dd>{order.shipping.request || "없음"}</dd>
@@ -58,7 +58,7 @@ export default function OrderCard({ history: { order, status, note } }: { histor
                                 </Link>
                                 <div className="min-w-0 flex-1">
                                     <p className="truncate text-xl font-bold">{p.name}</p>
-                                    <p className="mt-3 text-sm leading-[22px] text-bs-sub">{item.option}<br />{item.quantity}개</p>
+                                    <p className="mt-3 text-[20px] leading-7 text-bs-sub">{item.option}<br />{item.quantity}개</p>
                                 </div>
                                 <p className="mr-21 text-xl font-bold">{formatPrice(p.price * item.quantity)}</p>
                             </li>
@@ -68,7 +68,7 @@ export default function OrderCard({ history: { order, status, note } }: { histor
                 <div className="-mb-[7px] mt-5.5 flex w-99 shrink-0 justify-between border-l border-black/8 pb-[7px] pl-8 pr-[5px] pt-[5px]">
                     <div className="pt-5.25">
                         <p className="text-[19px] font-bold text-bs-mint">{STATUS[status]}</p>
-                        <p className="mt-2 text-[13px] text-bs-sub">{note}</p>
+                        <p className="mt-2 text-[20px] text-bs-sub">{note}</p>
                     </div>
                     <div className="space-y-3">
                         {received ? (
@@ -87,7 +87,7 @@ export default function OrderCard({ history: { order, status, note } }: { histor
             </div>
 
             <footer className="flex h-31.5 items-center pl-10.5 pr-7">
-                <span className="w-31.5 text-[15px] text-bs-sub">총 결제 금액</span>
+                <span className="w-31.5 text-[20px] text-bs-sub">총 결제 금액</span>
                 <b className="flex-1 text-[22px]">{formatPrice(order.total)}</b>
                 {received && (
                     <button type="button" disabled={status === "confirmed"} onClick={() => confirmPurchase(order.number)}

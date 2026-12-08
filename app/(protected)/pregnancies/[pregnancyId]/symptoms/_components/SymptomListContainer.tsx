@@ -95,7 +95,7 @@ export default function SymptomListContainer({ pregnancyId }: { pregnancyId: str
                 <h1 className="text-xl font-bold">{unauthorized ? "로그인이 필요해요" : "임신 정보를 찾을 수 없어요"}</h1>
                 <Link
                     href={unauthorized ? `/login?redirect=${encodeURIComponent(`/pregnancies/${pregnancyId}/symptoms`)}` : "/my"}
-                    className="mt-6 inline-flex h-12 items-center rounded-pill bg-brand px-6 text-small font-bold text-white hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-text">
+                    className="mt-6 inline-flex h-12 items-center rounded-pill bg-brand px-6 text-[20px] font-bold text-white hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-text">
                     {unauthorized ? "로그인" : "마이페이지"}
                 </Link>
             </section>
@@ -109,7 +109,7 @@ export default function SymptomListContainer({ pregnancyId }: { pregnancyId: str
     const month = summaryQuery.data?.month ?? parseDateKey(todayKey).month;
 
     return (
-        <div className="grid grid-cols-[minmax(0,1fr)_422px] items-stretch gap-6 font-pretendard">
+        <div className="grid grid-cols-[minmax(0,1fr)_422px] items-stretch gap-6 font-pretendard text-[20px]">
             <SymptomListPanel
                 pregnancyId={pregnancyId}
                 canWrite={canWrite}

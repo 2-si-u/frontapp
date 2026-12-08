@@ -53,7 +53,7 @@ export default function DetailTabs({ product }: { product: Product }) {
             <div role="tablist" className="sticky top-20 z-20 grid grid-cols-5 gap-4 px-1 py-3">
                 {TABS.map((t) => (
                     <button key={t.id} role="tab" type="button" aria-selected={active === t.id} onClick={() => go(t.id)}
-                        className={cn("h-11 rounded-full border px-1 text-sm font-bold shadow-[0_5px_14px_rgba(0,0,0,0.09)] transition",
+                        className={cn("h-11 rounded-full border px-1 text-[20px] font-bold shadow-[0_5px_14px_rgba(0,0,0,0.09)] transition",
                             active === t.id ? "border-bs-mint bg-bs-mint text-white" : "border-[#E8EEEC] bg-white text-bs-sub hover:text-bs-mint")}>
                         {t.label}
                     </button>

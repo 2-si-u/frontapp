@@ -54,7 +54,7 @@ export default function ReviewSection({ product }: { product: Product }) {
                 eyebrow="REVIEW" title="함께 써본 엄마들의 이야기" desc="먼저 사용해 본 엄마들의 솔직한 이야기를 만나보세요."
                 action={
                     <button type="button" onClick={() => router.push(`/shop/review?productId=${product.id}`)}
-                        className="h-12 rounded-full border border-bs-mint bg-white px-10 text-sm font-bold text-bs-mint transition hover:bg-bs-mint hover:text-white">
+                        className="h-12 rounded-full border border-bs-mint bg-white px-10 text-[20px] font-bold text-bs-mint transition hover:bg-bs-mint hover:text-white">
                         리뷰 작성하기
                     </button>
                 }
@@ -64,9 +64,9 @@ export default function ReviewSection({ product }: { product: Product }) {
                 <div className="text-center">
                     <p className="text-[40px] font-bold leading-none">{rating}</p>
                     <p className="mt-4 flex justify-center gap-1" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <Star key={i} className="size-5 fill-bs-yellow text-bs-yellow" />)}</p>
-                    <p className="mt-4 text-[13px]">{total}개의 소중한 리뷰</p>
+                    <p className="mt-4 text-[20px]">{total}개의 소중한 리뷰</p>
                 </div>
-                <ul className="space-y-3 text-[13px]">
+                <ul className="space-y-3 text-[20px]">
                     {dist.map(([score, n]) => (
                         <li key={score} className="flex items-center gap-4">
                             <span className="w-6 shrink-0">{score}점</span>
@@ -78,7 +78,7 @@ export default function ReviewSection({ product }: { product: Product }) {
                     ))}
                 </ul>
                 <div>
-                    <p className="mb-4 text-sm font-bold">사진으로 만나는 사용 후기</p>
+                    <p className="mb-4 text-[20px] font-bold">사진으로 만나는 사용 후기</p>
                     <div className="grid max-w-115 grid-cols-3 gap-3.5">
                         {Array.from({ length: PHOTO_SLOTS }, (_, i) => photos[i] ? (
                             <ProductThumb key={i} emoji={product.emoji} tint={product.tint} src={photos[i]} alt={`${product.name} 후기 사진 ${i + 1}`} size="sm" className="aspect-[1.48/1] w-full rounded-xl" />
@@ -99,11 +99,11 @@ export default function ReviewSection({ product }: { product: Product }) {
                                 <p className="flex gap-0.5" aria-label={`별점 ${r.rating}점`}>
                                     {[0, 1, 2, 3, 4].map((i) => <Star key={i} className={cn("size-4", i < r.rating ? "fill-[#EDBB3A] text-[#EDBB3A]" : "text-gray-300")} />)}
                                 </p>
-                                <p className="text-xs text-bs-sub">{r.author} · 구매 인증 · {formatFullDate(r.date)}</p>
+                                <p className="text-[20px] text-bs-sub">{r.author} · 구매 인증 · {formatFullDate(r.date)}</p>
                             </div>
-                            <p className="mt-4 break-keep text-base font-bold">{r.title}</p>
-                            <p className="mt-2 whitespace-pre-line break-words text-sm leading-7 text-bs-ink/80">{r.content}</p>
-                            <p className="mt-4 inline-block rounded-full bg-[#F8F9F6] px-3 py-1 text-xs text-bs-sub">선택 옵션 | {r.option}</p>
+                            <p className="mt-4 break-keep text-[20px] font-bold">{r.title}</p>
+                            <p className="mt-2 whitespace-pre-line break-words text-[20px] leading-7 text-bs-ink/80">{r.content}</p>
+                            <p className="mt-4 inline-block rounded-full bg-[#F8F9F6] px-3 py-1 text-[20px] text-bs-sub">선택 옵션 | {r.option}</p>
                         </div>
                         {r.photo && (
                             <ProductThumb emoji={product.emoji} tint={product.tint} src={r.photo} alt={`${r.author} 후기 사진`} size="sm" className="h-22 w-27 shrink-0 self-center rounded-2xl" />

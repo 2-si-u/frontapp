@@ -24,11 +24,11 @@ interface CommentItemProps {
 function CommentItem({ name, avatar, content, meta }: CommentItemProps) {
     return (
         <li className="flex gap-3 border-b border-line py-[21px] first:pt-0 last:border-b-0 last:pb-0">
-            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-placeholder text-sm">{avatar}</span>
+            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-placeholder text-[20px]">{avatar}</span>
             <div>
-                <p className="text-sm font-bold">{name}</p>
-                <p className="mt-1.5 text-sm leading-[22px] whitespace-pre-line">{content}</p>
-                <p className="mt-1.5 text-xs text-mute-light">{meta}</p>
+                <p className="text-[20px] font-bold">{name}</p>
+                <p className="mt-1.5 text-[20px] leading-7 whitespace-pre-line">{content}</p>
+                <p className="mt-1.5 text-[20px] text-mute-light">{meta}</p>
             </div>
         </li>
     );
@@ -74,17 +74,17 @@ export default function CommunityCommentSection({ postId, initialCount }: Commun
     return (
         <section aria-labelledby="community-comments-title" className="mt-[22px]">
             <div className="flex items-baseline gap-3">
-                <h2 id="community-comments-title" className="text-lg font-bold">따뜻한 응원</h2>
-                <span className="text-sm font-bold text-brand-text">{comments.data?.length ?? initialCount}</span>
-                <span className="text-xs text-mute-light">서로를 배려하는 댓글을 남겨주세요</span>
+                <h2 id="community-comments-title" className="text-[20px] font-bold">따뜻한 응원</h2>
+                <span className="text-[20px] font-bold text-brand-text">{comments.data?.length ?? initialCount}</span>
+                <span className="text-[20px] text-mute-light">서로를 배려하는 댓글을 남겨주세요</span>
             </div>
 
             <CommunityCommentForm onSubmit={handleSubmit} />
 
             <ul className="mt-5">
-                {comments.isPending && <li className="text-sm text-mute-light">댓글을 불러오고 있어요.</li>}
+                {comments.isPending && <li className="text-[20px] text-mute-light">댓글을 불러오고 있어요.</li>}
                 {comments.isError && (
-                    <li role="alert" className="text-sm text-mute">
+                    <li role="alert" className="text-[20px] text-mute">
                         댓글을 불러오지 못했어요.{" "}
                         <button type="button" onClick={() => comments.refetch()} className="font-bold text-brand-text hover:underline">다시 시도</button>
                     </li>

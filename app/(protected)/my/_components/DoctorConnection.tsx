@@ -8,9 +8,9 @@ import { myPageRequest, type CareContext, type CareDoctor, type PregnancySummary
 import type { HospitalVO } from "@/types/facilities/facilities.type";
 import { formatFullDate } from "@/lib/format";
 
-export const field = "h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm";
-export const action = "rounded-full bg-primary px-5 py-3 text-sm font-bold text-[#062344] disabled:opacity-50";
-export const connectionAction = "h-12 shrink-0 rounded-full border border-transparent bg-primary px-5 text-sm font-bold text-[#062344] enabled:hover:brightness-95 disabled:cursor-default disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-600";
+export const field = "h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-[20px]";
+export const action = "rounded-full bg-primary px-5 py-3 text-[20px] font-bold text-[#062344] disabled:opacity-50";
+export const connectionAction = "h-12 shrink-0 rounded-full border border-transparent bg-primary px-5 text-[20px] font-bold text-[#062344] enabled:hover:brightness-95 disabled:cursor-default disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-600";
 
 export default function DoctorConnection({ pregnancies }: { pregnancies: PregnancySummary[] }) {
     const [search, setSearch] = useState("");
@@ -41,7 +41,7 @@ export default function DoctorConnection({ pregnancies }: { pregnancies: Pregnan
     const pending = context.data?.requests.filter((item) => item.status === "PENDING") ?? [];
 
     return <div className="space-y-4">
-        {pregnancies.length > 1 && <label className="block text-sm font-bold">연결할 임신
+        {pregnancies.length > 1 && <label className="block text-[20px] font-bold">연결할 임신
             <select className={field} value={pregnancy?.id} onChange={(event) => { setSelectedPregnancy(Number(event.target.value)); request.reset(); }}>
                 {pregnancies.map((item) => <option key={item.id} value={item.id}>{item.names.join(", ") || "임신 기록"} ({item.created_at.slice(0, 10)})</option>)}
             </select>
@@ -52,7 +52,7 @@ export default function DoctorConnection({ pregnancies }: { pregnancies: Pregnan
                 request.mutate({ pregnancyId: pregnancy.id, doctorId: Number(doctor) });
         }}>
             <div className="relative">
-                <label htmlFor="hospital-search" className="mb-2 block text-sm font-bold">병원 검색</label>
+                <label htmlFor="hospital-search" className="mb-2 block text-[20px] font-bold">병원 검색</label>
                 <Search aria-hidden className="absolute bottom-3.5 left-4 size-5 text-slate-500" />
                 <input id="hospital-search" className={field + " pl-11"} placeholder="병원 이름을 입력해 주세요" value={search}
                     onChange={(event) => { setSearch(event.target.value); setHospital(undefined); setDoctor(""); request.reset(); }} />
@@ -60,13 +60,13 @@ export default function DoctorConnection({ pregnancies }: { pregnancies: Pregnan
                     {matches.length ? matches.map((item) => <li key={item.id}>
                         <button type="button" className="w-full px-4 py-2 text-left hover:bg-teal-50 focus:bg-teal-50"
                             onClick={() => { setHospital(item); setSearch(item.hospital_name); }}>
-                            <strong className="block text-sm">{item.hospital_name}</strong><span className="text-xs text-slate-500">{item.hospital_address}</span>
+                            <strong className="block text-[20px]">{item.hospital_name}</strong><span className="text-[20px] text-slate-500">{item.hospital_address}</span>
                         </button>
-                    </li>) : <li className="p-4 text-sm">일치하는 산부인과 병원이 없어요.</li>}
+                    </li>) : <li className="p-4 text-[20px]">일치하는 산부인과 병원이 없어요.</li>}
                 </ul>}
             </div>
             <div>
-                <label htmlFor="care-doctor" className="mb-2 block text-sm font-bold">담당 의사 선택</label>
+                <label htmlFor="care-doctor" className="mb-2 block text-[20px] font-bold">담당 의사 선택</label>
                 <div className="relative">
                     <select id="care-doctor" className={field + " appearance-none pr-11 font-normal forced-colors:appearance-auto"}
                         disabled={!hospital || !doctors.data?.length}
@@ -79,21 +79,21 @@ export default function DoctorConnection({ pregnancies }: { pregnancies: Pregnan
             </div>
             <button className={connectionAction} disabled={!pregnancy || !doctor || request.isPending}>연결 요청 보내기</button>
         </form>
-        {!pregnancy && <p className="text-sm text-slate-600">의료진 연결을 요청하려면 먼저 임신을 등록해 주세요.</p>}
-        {(hospitals.isError || doctors.isError || request.isError) && <p role="alert" className="text-sm text-red-700">{(request.error ?? hospitals.error ?? doctors.error)?.message}</p>}
-        {request.isSuccess && <p role="status" className="text-sm text-teal-700">의료진에게 연결 요청을 보냈어요.</p>}
+        {!pregnancy && <p className="text-[20px] text-slate-600">의료진 연결을 요청하려면 먼저 임신을 등록해 주세요.</p>}
+        {(hospitals.isError || doctors.isError || request.isError) && <p role="alert" className="text-[20px] text-red-700">{(request.error ?? hospitals.error ?? doctors.error)?.message}</p>}
+        {request.isSuccess && <p role="status" className="text-[20px] text-teal-700">의료진에게 연결 요청을 보냈어요.</p>}
         {pending.map((item) =>
-            <p key={item.id} className="text-sm text-slate-600">{item.doctor_hospital} · {item.doctor_name} · {item.doctor_available === false ? "현재 연결 불가" : "수락 대기"}</p>)}
+            <p key={item.id} className="text-[20px] text-slate-600">{item.doctor_hospital} · {item.doctor_name} · {item.doctor_available === false ? "현재 연결 불가" : "수락 대기"}</p>)}
 
         <section aria-labelledby="connected-doctors" className="mt-6 border-t border-slate-100 pt-6">
-            <h3 id="connected-doctors" className="mb-3 text-lg font-extrabold">연결된 의료진</h3>
+            <h3 id="connected-doctors" className="mb-3 text-[20px] font-extrabold">연결된 의료진</h3>
             {context.isError ? (
-                <div className="flex flex-wrap items-center gap-3 text-sm text-red-700">
+                <div className="flex flex-wrap items-center gap-3 text-[20px] text-red-700">
                     <p role="alert">연결된 의료진을 불러오지 못했어요.</p>
                     <button type="button" className="font-semibold underline" onClick={() => void context.refetch()}>다시 시도</button>
                 </div>
             ) : context.isLoading ? (
-                <p role="status" className="text-sm text-slate-600">연결된 의료진을 불러오는 중이에요.</p>
+                <p role="status" className="text-[20px] text-slate-600">연결된 의료진을 불러오는 중이에요.</p>
             ) : connected.length ? (
                 <ul className="grid gap-3 md:grid-cols-2">
                     {connected.map((item) => {
@@ -106,9 +106,9 @@ export default function DoctorConnection({ pregnancies }: { pregnancies: Pregnan
                                 </span>
                                 <div>
                                     <p className="font-bold">{item.doctor_name} 의료진</p>
-                                    {item.doctor_available === false && <p className="mt-1 text-xs text-slate-600">현재 연결 불가</p>}
-                                    <p className="mt-1 text-sm text-slate-600">{item.doctor_hospital}</p>
-                                    {(babyNames || approvedDate) && <p className="mt-1 text-xs text-slate-600">
+                                    {item.doctor_available === false && <p className="mt-1 text-[20px] text-slate-600">현재 연결 불가</p>}
+                                    <p className="mt-1 text-[20px] text-slate-600">{item.doctor_hospital}</p>
+                                    {(babyNames || approvedDate) && <p className="mt-1 text-[20px] text-slate-600">
                                         {[babyNames, approvedDate && `${approvedDate} 연결`].filter(Boolean).join(" · ")}
                                     </p>}
                                 </div>
@@ -117,7 +117,7 @@ export default function DoctorConnection({ pregnancies }: { pregnancies: Pregnan
                     })}
                 </ul>
             ) : (
-                <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">진행 중인 임신에 연결된 의료진이 없어요.</p>
+                <p className="rounded-xl bg-slate-50 p-4 text-[20px] text-slate-600">진행 중인 임신에 연결된 의료진이 없어요.</p>
             )}
         </section>
     </div>;

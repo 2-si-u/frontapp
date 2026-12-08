@@ -32,11 +32,11 @@ export default function SymptomListPanel({
     const showEmptyState = !loading && !errorMessage && !hasAnyRecord;
 
     return (
-        <section aria-label="증상 기록" className="flex min-h-[970px] flex-col rounded-3xl border border-[#ECEEF3] bg-white px-[44px] pb-[44px] pt-[42px] shadow-[0_6px_18px_rgb(0_0_0/0.06)]">
-            <h2 className="text-[24px] font-bold leading-9 text-[#1B2340]">{canWrite ? "나의 증상 기록" : "증상 기록"}</h2>
-            <p className="mt-1 text-[12px] leading-5 text-[#A4AAB8]">날짜별로 기록한 컨디션과 증상을 한눈에 확인해요</p>
+        <section aria-label="증상 기록" className="flex min-h-[970px] flex-col rounded-feed-lg border border-line bg-surface px-8.5 py-9">
+            <h2 className="text-[40px] leading-[1.4] font-extrabold text-[#1B2340]">{canWrite ? "나의 증상 기록" : "증상 기록"}</h2>
+            <p className="mt-2 text-[20px] text-mute">날짜별로 기록한 컨디션과 증상을 한눈에 확인해요</p>
 
-            <div className="mt-[20px] flex items-start justify-between gap-6">
+            <div className="mt-8 flex items-start justify-between gap-6">
                 <div className="flex max-w-[641px] flex-wrap gap-x-2 gap-y-2.5" role="group" aria-label="증상으로 거르기">
                     {SYMPTOM_OPTIONS.map((option) => {
                         const selected = selectedSymptoms.includes(option.value);
@@ -45,11 +45,12 @@ export default function SymptomListPanel({
                                 key={option.value}
                                 type="button"
                                 aria-pressed={selected}
+                                disabled={showEmptyState}
                                 onClick={() => onToggleSymptom(option.value)}
-                                className={`inline-flex h-[42px] items-center gap-[5px] rounded-full border px-[22px] text-[14px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A98C] ${
+                                className={`inline-flex h-[42px] items-center gap-[5px] rounded-full border px-[22px] text-[20px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A98C] ${
                                     selected
                                         ? "border-[#00C9A7] bg-[#00C9A7] font-semibold text-white"
-                                        : "border-[#E2E5EC] bg-white font-medium text-[#3B4256] hover:border-[#00C9A7]"
+                                        : "border-[#E2E5EC] bg-white font-medium text-[#3B4256] enabled:hover:border-[#00C9A7]"
                                 }`}>
                                 {selected && <Check size={14} strokeWidth={3} aria-hidden="true" />}
                                 {option.label}
@@ -63,7 +64,7 @@ export default function SymptomListPanel({
                     <select
                         value={periodValue}
                         onChange={(event) => onChangePeriod(event.target.value)}
-                        className="h-[42px] w-[116px] cursor-pointer appearance-none rounded-[10px] border border-[#E2E5EC] bg-white pl-[18px] pr-8 text-[14px] font-bold text-[#1B2340] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A98C]">
+                        className="h-[42px] w-[160px] cursor-pointer appearance-none rounded-[10px] border border-[#E2E5EC] bg-white pl-[18px] pr-8 text-[20px] font-bold text-[#1B2340] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A98C]">
                         {PERIOD_OPTIONS.map((option) => (
                             <option key={option.value} value={option.value}>{option.label}</option>
                         ))}
@@ -72,16 +73,16 @@ export default function SymptomListPanel({
                 </label>
             </div>
 
-            {loading && <p className="mt-16 text-center text-[14px] text-[#A4AAB8]">증상 기록을 불러오고 있어요.</p>}
-            {errorMessage && <p role="alert" className="mt-16 text-center text-[14px] text-[#C2415D]">{errorMessage}</p>}
+            {loading && <p className="mt-16 text-center text-[20px] text-[#A4AAB8]">증상 기록을 불러오고 있어요.</p>}
+            {errorMessage && <p role="alert" className="mt-16 text-center text-[20px] text-[#C2415D]">{errorMessage}</p>}
             {showEmptyState && <SymptomEmptyState pregnancyId={pregnancyId} canWrite={canWrite} />}
 
             {!loading && !errorMessage && hasAnyRecord && items.length === 0 && (
-                <p className="mt-16 text-center text-[14px] text-[#A4AAB8]">선택한 조건에 맞는 증상 기록이 없어요.</p>
+                <p className="mt-16 text-center text-[20px] text-[#A4AAB8]">선택한 조건에 맞는 증상 기록이 없어요.</p>
             )}
 
             {items.length > 0 && (
-                <ul className="mt-[25px] flex flex-col gap-[13px]">
+                <ul className="mt-6 flex flex-col gap-[13px]">
                     {items.map((item) => (
                         <SymptomListRow
                             key={item.id}
@@ -101,7 +102,7 @@ export default function SymptomListPanel({
                     type="button"
                     onClick={onLoadMore}
                     disabled={loadingMore}
-                    className="mx-auto mt-[44px] inline-flex items-center gap-1.5 text-[14px] font-bold text-[#00A98C] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A98C] disabled:opacity-60">
+                    className="mx-auto mt-[44px] inline-flex items-center gap-1.5 text-[20px] font-bold text-[#00A98C] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A98C] disabled:opacity-60">
                     {loadingMore ? "불러오고 있어요" : "이전 기록 더보기"}
                     <ArrowDown size={14} strokeWidth={2.5} aria-hidden="true" />
                 </button>

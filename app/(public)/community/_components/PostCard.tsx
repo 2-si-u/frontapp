@@ -16,7 +16,7 @@ export default function PostCard({ post }: PostCardProps) {
             className={`flex h-[111px] items-center gap-4 rounded-feed-lg border border-line bg-white py-2 pr-3.5 pl-[23px] transition-colors hover:bg-surface-alt ${FOCUS_RING}`}
         >
             <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 text-base">
+                <div className="flex items-center gap-2 text-[20px]">
                     {post.prefix && (
                         <>
                             <span className="text-mute">{post.prefix}</span>
@@ -25,8 +25,8 @@ export default function PostCard({ post }: PostCardProps) {
                     )}
                     <span className="text-mute-light">{formatRelativeTime(post.createdAt)}</span>
                 </div>
-                <h3 className="mt-3 truncate text-base font-semibold text-ink">{post.title}</h3>
-                <div className="mt-3 flex items-center gap-3 text-xs text-mute">
+                <h3 className="mt-3 truncate text-[20px] font-semibold text-ink">{post.title}</h3>
+                <div className="mt-3 flex items-center gap-3 text-[20px] text-mute">
                     <span className="flex items-center gap-2">
                         <span aria-hidden="true" className="flex size-4 items-center justify-center rounded-full bg-brand-subtle text-[8px] font-bold text-brand-text">
                             {post.authorName.slice(0, 1)}

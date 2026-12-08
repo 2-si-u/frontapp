@@ -60,13 +60,13 @@ export default function ExchangeGuide() {
 
         return (
             <article key={title} className="rounded-3xl bg-[#F9F8F4] px-7 py-8 text-bs-ink md:px-10">
-                <h3 className="flex items-center gap-3 text-base font-bold">
+                <h3 className="flex items-center gap-3 text-[20px] font-bold">
                     <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full", color)}>
                         <Icon className="size-4" aria-hidden="true" />
                     </span>
                     {title}
                 </h3>
-                <ul className="mt-5 list-disc space-y-2 pl-4 text-[13px] leading-7 text-bs-ink/75">{lineList}</ul>
+                <ul className="mt-5 list-disc space-y-2 pl-4 text-[20px] leading-7 text-bs-ink/75">{lineList}</ul>
             </article>
         );
     });
@@ -88,12 +88,12 @@ export default function ExchangeGuide() {
 
             <div className="mt-24 flex flex-wrap items-center justify-between gap-6 rounded-[32px] bg-bs-mint px-8 py-10 md:px-12">
                 <div>
-                    <p className="text-[11px] font-bold tracking-[0.18em] text-white/90">NESTEP BABY SHOP</p>
+                    <p className="text-[20px] font-bold tracking-[0.18em] text-white/90">NESTEP BABY SHOP</p>
                     <p className="mt-3 break-keep text-xl font-bold leading-snug tracking-tight text-white">엄마의 오늘에, 아기의 포근한 내일</p>
                 </div>
                 <Link
                     href="/shop"
-                    className="flex items-center gap-2 rounded-full border border-white/60 px-7 py-3 text-sm font-bold text-white transition hover:bg-white hover:text-bs-mint"
+                    className="flex items-center gap-2 rounded-full border border-white/60 px-7 py-3 text-[20px] font-bold text-white transition hover:bg-white hover:text-bs-mint"
                 >
                     베이비샵 둘러보기
                     <ArrowRight className="size-4" aria-hidden="true" />

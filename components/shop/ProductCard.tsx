@@ -31,20 +31,20 @@ export default function ProductCard({ product, badge, square }: ProductCardProps
                         className={cn("w-full transition duration-300 group-hover:scale-105", square ? "aspect-square" : "aspect-[5/4]")}
                     />
                     {badge && (
-                        <span className={`absolute left-3 top-3 rounded-md px-2 py-0.5 text-[10px] font-bold ${badge === "TOP 1" ? "bg-bs-mint text-white" : "bg-white/90 text-bs-sub ring-1 ring-black/10"}`}>
+                        <span className={`absolute left-3 top-3 rounded-md px-2 py-0.5 text-[20px] font-bold ${badge === "TOP 1" ? "bg-bs-mint text-white" : "bg-white/90 text-bs-sub ring-1 ring-black/10"}`}>
                             {badge}
                         </span>
                     )}
                 </div>
                 <div className={cn("space-y-2.5 p-5 pt-6 pb-4", square && "pt-14")}>
-                    <p className="text-[11px] font-bold tracking-widest text-bs-mint">{product.label ?? product.brand}</p>
-                    <h3 className="truncate text-[15px] font-semibold text-bs-ink">{product.name}</h3>
+                    <p className="text-[20px] font-bold tracking-widest text-bs-mint">{product.label ?? product.brand}</p>
+                    <h3 className="truncate text-[20px] font-semibold text-bs-ink">{product.name}</h3>
                     <p className="flex items-baseline gap-2">
-                        <span className="text-lg font-bold text-bs-mint">{discountRate(product)}%</span>
-                        <span className="text-lg font-bold text-bs-ink">{formatPrice(product.price)}</span>
+                        <span className="text-[20px] font-bold text-bs-mint">{discountRate(product)}%</span>
+                        <span className="text-[20px] font-bold text-bs-ink">{formatPrice(product.price)}</span>
                     </p>
-                    <p className="text-xs text-bs-sub line-through">{formatPrice(product.originalPrice)}</p>
-                    <p className="flex items-center gap-1 text-xs text-bs-sub">
+                    <p className="text-[20px] text-bs-sub line-through">{formatPrice(product.originalPrice)}</p>
+                    <p className="flex items-center gap-1 text-[20px] text-bs-sub">
                         <Star className="size-3.5 fill-bs-yellow text-yellow-400" />
                         <span className="font-semibold text-bs-ink">{product.rating.toFixed(1)}</span>
                         <span>({product.reviewCount})</span>
@@ -52,7 +52,7 @@ export default function ProductCard({ product, badge, square }: ProductCardProps
                 </div>
             </Link>
             <div className={cn("px-5 pb-6", square && "pb-8")}>
-                <span className="inline-block rounded-md bg-bs-mint-soft px-5 py-2.5 text-[11px] font-semibold text-bs-mint">무료배송</span>
+                <span className="inline-block rounded-md bg-bs-mint-soft px-5 py-2.5 text-[20px] font-semibold text-bs-mint">무료배송</span>
             </div>
             <button
                 type="button"

@@ -25,7 +25,7 @@ export default function CommunityCommentForm({ onSubmit }: CommunityCommentFormP
 
     return (
         <form onSubmit={handleSubmit} className="mt-3 flex h-[60px] items-center gap-3 rounded-feed-lg border border-line pr-2.5 pl-3.5">
-            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-placeholder text-sm">🌱</span>
+            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-placeholder text-[20px]">🌱</span>
             <label htmlFor="community-comment" className="sr-only">응원의 댓글 작성</label>
             <input
                 id="community-comment"
@@ -35,7 +35,7 @@ export default function CommunityCommentForm({ onSubmit }: CommunityCommentFormP
                 readOnly={isSubmitting}
                 onChange={(event) => setDraft(event.target.value)}
                 placeholder="응원의 댓글을 남겨보세요"
-                className="h-10 min-w-0 flex-1 bg-transparent text-sm text-ink placeholder:text-mute-light focus-visible:outline-2 focus-visible:outline-brand-text"
+                className="h-10 min-w-0 flex-1 bg-transparent text-[20px] text-ink placeholder:text-mute-light focus-visible:outline-2 focus-visible:outline-brand-text"
             />
             <button
                 type="submit"

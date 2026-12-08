@@ -45,7 +45,7 @@ export default function PostOwnerActions({ postId }: PostOwnerActionsProps) {
     };
 
     return (
-        <div className="flex items-center gap-3 text-sm text-mute">
+        <div className="flex items-center gap-3 text-[20px] text-mute">
             <Link href={`/community/${postId}/edit`} className={`rounded-feed-sm hover:text-ink hover:underline ${FOCUS_RING}`}>수정</Link>
             <button
                 type="button"

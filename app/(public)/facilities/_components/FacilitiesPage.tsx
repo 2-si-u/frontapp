@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import PregnancyFooter from "@/components/pregnancy/PregnancyFooter";
 import { MapPin, Phone } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -112,8 +112,9 @@ export default function FacilitiesPage() {
   }
 
   return (
-    <div className="pb-11 font-pretendard text-[#2F443B]">
-      <div className="mb-5 mt-8 flex items-center justify-between rounded-2xl bg-[#FFF3F0] px-6 py-4 text-sm">
+    <div className="font-pretendard text-[20px] text-[#2F443B]">
+      <h1 className="pt-[26px] text-[48px] leading-[1.4] font-extrabold tracking-tight text-[#253B3A]">주변 의료기관</h1>
+      <div className="mb-5 mt-9 flex items-center justify-between rounded-2xl bg-[#FFF3F0] px-6 py-4 text-[20px]">
         <p className="flex items-center gap-3 font-semibold text-[#BA4438]">
           <Phone size={17} aria-hidden="true" />
           응급 상황에는 119에 연락하세요.
@@ -122,14 +123,14 @@ export default function FacilitiesPage() {
           방문 전 기관에 진료 시간과 분만 가능 여부를 확인해 주세요.
         </p>
       </div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-4 text-sm">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4 text-[20px]">
         <div className="flex items-center gap-2" role="group" aria-label="의료기관 표시 필터">
           {([{ key: "all", label: "전체" }, { key: "delivery", label: "분만 가능" }, { key: "nestep", label: "NESTEP 의료진 소속" }] as const).map(({ key, label }) => (
             <button key={key} type="button" aria-pressed={filter === key} onClick={() => { setFilter(key); setSelectedKey(null); }}
               className={`rounded-full border px-4 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${filter === key ? "border-primary bg-primary text-white" : "border-[#DFE9E7] bg-white text-[#687C76] hover:bg-[#F5F9F7]"}`}>{label}</button>
           ))}
         </div>
-        <p className="text-xs text-[#7C8B84]" role="status">
+        <p className="text-[20px] text-[#7C8B84]" role="status">
           {locationState === "pending"
             ? "현재 위치 확인 중 · 강남역 기준으로 표시합니다"
             : locationState === "fallback"
@@ -137,7 +138,7 @@ export default function FacilitiesPage() {
               : "현재 위치를 확인했습니다"}
         </p>
       </div>
-      <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#687C76]" aria-label="지도 핀 범례">
+      <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[20px] text-[#687C76]" aria-label="지도 핀 범례">
         {[{ label: "분만 가능", color: "#00CBA8" }, { label: "NESTEP 의료진 소속", color: "#3C79C8" }, { label: "두 조건 모두", color: "#907EFF" }].map(({ label, color }) => (
           <span key={label} className="inline-flex items-center gap-1.5"><MapPin size={15} style={{ color }} aria-hidden="true" />{label}</span>
         ))}
@@ -153,7 +154,7 @@ export default function FacilitiesPage() {
       >
         {selected && <FacilityDetails facility={selected} onClose={() => setSelectedKey(null)} />}
       </KakaoHospitalMap>
-      <div className="mt-4 space-y-2 text-sm text-[#7C8B84]" aria-live="polite">
+      <div className="mt-4 space-y-2 text-[20px] text-[#7C8B84]" aria-live="polite">
         {!hospitalApiConfigured ? (
           <p>의료기관 조회 연결을 준비하고 있습니다.</p>
         ) : (
@@ -171,15 +172,8 @@ export default function FacilitiesPage() {
           </>
         )}
       </div>
-      <p className="mt-3 text-xs leading-5 text-[#7C8B84]">NESTEP 표시는 자격 승인이 완료된 서비스 이용 의료진이 소속된 기관입니다. 산전진료·분만 가능 여부는 방문 전 확인해 주세요.</p>
-      <Image
-        src="/assets/images/banner/nestep_help_banner.png"
-        alt="NESTEP 고객센터"
-        width={1320}
-        height={242}
-        sizes="1320px"
-        className="mt-11 h-auto w-full rounded-3xl"
-      />
+      <p className="mt-3 text-[20px] leading-7 text-[#7C8B84]">NESTEP 표시는 자격 승인이 완료된 서비스 이용 의료진이 소속된 기관입니다. 산전진료·분만 가능 여부는 방문 전 확인해 주세요.</p>
+      <PregnancyFooter />
     </div>
   );
 }

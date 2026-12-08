@@ -39,7 +39,7 @@ export default function InquirySection({ product }: { product: Product }) {
             <div className="mt-14 mb-5 flex flex-wrap items-center justify-between gap-4">
                 <h3 className="text-xl font-bold tracking-tight text-bs-ink">전체 문의 <span className="text-bs-mint">{list.length}</span></h3>
                 <button type="button" onClick={() => router.push(`/shop/inquiry?productId=${product.id}`)}
-                    className="h-12 rounded-full bg-bs-mint px-10 text-sm font-bold text-white transition hover:opacity-90">
+                    className="h-12 rounded-full bg-bs-mint px-10 text-[20px] font-bold text-white transition hover:opacity-90">
                     상품 문의하기
                 </button>
             </div>
@@ -49,12 +49,12 @@ export default function InquirySection({ product }: { product: Product }) {
                     <span className="flex size-14 items-center justify-center rounded-full bg-bs-mint-soft">
                         <MessageCircleQuestion className="size-7 text-bs-mint" aria-hidden="true" />
                     </span>
-                    <p className="mt-5 text-base font-bold text-bs-ink">아직 등록된 문의가 없어요.</p>
-                    <p className="mt-2 break-keep text-[13px] leading-6 text-bs-sub">궁금한 점이 있다면 &apos;상품 문의하기&apos;로 첫 문의를 남겨 주세요.</p>
+                    <p className="mt-5 text-[20px] font-bold text-bs-ink">아직 등록된 문의가 없어요.</p>
+                    <p className="mt-2 break-keep text-[20px] leading-6 text-bs-sub">궁금한 점이 있다면 &apos;상품 문의하기&apos;로 첫 문의를 남겨 주세요.</p>
                 </div>
             ) : (
                 <>
-                    <div className={`${COLS} rounded-xl bg-[#F7F9F7] py-4 text-xs font-bold text-bs-sub`}>
+                    <div className={`${COLS} rounded-xl bg-[#F7F9F7] py-4 text-[20px] font-bold text-bs-sub`}>
                         <span className="px-2.5">답변 상태</span>
                         <span className="md:px-8">문의 내용</span>
                         <span className="text-center">작성자</span>
@@ -70,16 +70,16 @@ export default function InquirySection({ product }: { product: Product }) {
                                     <button type="button" aria-expanded={locked ? undefined : isOpen}
                                         onClick={() => (locked ? showToast("비밀글은 작성자만 볼 수 있어요.") : setOpenId(isOpen ? null : q.id))}
                                         className={`${COLS} w-full py-6 text-left text-bs-ink hover:bg-bs-cream/60`}>
-                                        <span className="w-23 rounded-full bg-bs-mint-soft py-1 text-center text-[13px] font-bold text-bs-mint">{q.answered ? "답변 완료" : "답변 대기"}</span>
-                                        <span className="break-words text-[15px] md:px-8">
+                                        <span className="w-23 rounded-full bg-bs-mint-soft py-1 text-center text-[20px] font-bold text-bs-mint">{q.answered ? "답변 완료" : "답변 대기"}</span>
+                                        <span className="break-words text-[20px] md:px-8">
                                             {q.mine && q.secret && <Lock className="mr-1.5 inline size-3.5 align-[-2px] text-bs-sub" aria-label="비밀글" />}
                                             {q.title}
                                         </span>
-                                        <span className="text-center text-sm text-bs-sub">{q.author}</span>
-                                        <span className="hidden text-center text-sm text-bs-sub md:block">{formatFullDate(q.date)}</span>
+                                        <span className="text-center text-[20px] text-bs-sub">{q.author}</span>
+                                        <span className="hidden text-center text-[20px] text-bs-sub md:block">{formatFullDate(q.date)}</span>
                                     </button>
                                     {isOpen && (
-                                        <div className="mb-4 rounded-2xl bg-bs-cream p-6 text-sm leading-relaxed">
+                                        <div className="mb-4 rounded-2xl bg-bs-cream p-6 text-[20px] leading-relaxed">
                                             {q.content && <p className="mb-4 whitespace-pre-line break-words text-bs-ink">{q.content}</p>}
                                             {q.photos && q.photos.length > 0 && (
                                                 <div className="mb-4 flex gap-2">
