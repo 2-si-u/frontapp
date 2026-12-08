@@ -8,7 +8,7 @@ import { Calendar, Info, Minus, Plus, X } from "lucide-react";
 import type { FetusGender } from "@/types/pregnancy/pregnancy.type";
 
 // NewContainer, NewSummary도 함께 쓰는 타입과 상수입니다.
-export type GenderIndex = -1 | 0 | 1 | 2;
+export type GenderIndex = 0 | 1 | 2;
 
 export interface BabyForm {
     id: number;
@@ -19,8 +19,10 @@ export interface BabyForm {
 export const GENDERS = ["남아", "여아", "아직 몰라요"] as const;
 export const ORDINALS = ["첫째", "둘째", "셋째", "넷째", "다섯째"] as const;
 export const MAX_BABIES = 5;
-// GENDERS 순서(남아, 여아, 아직 몰라요)와 맞춘 서버 값. 선택하지 않으면 UNKNOWN으로 보냅니다.
+// GENDERS 순서(남아, 여아, 아직 몰라요)와 맞춘 서버 값입니다.
 export const GENDER_VALUES: FetusGender[] = ["MALE", "FEMALE", "UNKNOWN"];
+// 태아를 추가하면 "아직 몰라요"가 선택된 상태로 시작합니다.
+export const DEFAULT_GENDER: GenderIndex = 2;
 
 // 이전 이력 값을 바꿉니다. history 순서는 [유산, 출산, 조산]입니다.
 // 조산도 출산이므로 조산이 늘거나 줄면 출산도 같이 늘거나 줄고, 출산은 조산 횟수보다 적어질 수 없습니다.
@@ -68,12 +70,11 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 const formatDate = (d: Date) => `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}`;
 
 interface NewInputProps {
-    weeks: string;
+    // 총 임신 일수입니다.
     days: string;
     lmp: Date | null;
     babies: BabyForm[];
     history: number[];
-    onWeeksChange: (value: string) => void;
     onDaysChange: (value: string) => void;
     onPickLmp: (date: Date) => void;
     onUpdateBaby: (id: number, patch: Partial<BabyForm>) => void;
@@ -86,12 +87,10 @@ interface NewInputProps {
 
 // 정보 입력란 (STEP 1 임신 정보 / STEP 2 태아 정보 / STEP 3 이전 임신·출산 이력)
 export default function NewInput({
-    weeks,
     days,
     lmp,
     babies,
     history,
-    onWeeksChange,
     onDaysChange,
     onPickLmp,
     onUpdateBaby,
@@ -166,32 +165,22 @@ export default function NewInput({
 
                 <div>
                     <div className="mb-2.5 text-sm font-semibold">
-                        현재 임신 주수
+                        현재 임신 일수
                         <span className="ml-3.5 text-xs font-normal text-mute-light">(선택)</span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2.5">
-                        <label className={`${fieldBox} border-line`}>
-                            <input
-                                inputMode="numeric"
-                                value={weeks}
-                                onChange={(e) => onWeeksChange(e.target.value.replace(/\D/g, ""))}
-                                className={fieldInput}
-                            />
-                            <span className="text-[15px] text-mute">주</span>
-                        </label>
-                        <label className={`${fieldBox} border-line`}>
-                            <input
-                                inputMode="numeric"
-                                value={days}
-                                onChange={(e) => onDaysChange(e.target.value.replace(/\D/g, ""))}
-                                className={fieldInput}
-                            />
-                            <span className="text-[15px] text-mute">일</span>
-                        </label>
-                    </div>
+                    <label className={`${fieldBox} border-line`}>
+                        <input
+                            inputMode="numeric"
+                            value={days}
+                            onChange={(e) => onDaysChange(e.target.value.replace(/\D/g, ""))}
+                            placeholder="예: 87"
+                            className={fieldInput}
+                        />
+                        <span className="text-[15px] text-mute">일</span>
+                    </label>
                     <div className="mt-2.5 flex items-center gap-1.5 text-[11.5px] text-mute-light">
                         <Info size={12} aria-hidden="true" />
-                        마지막 진료 때 안내받은 주수를 입력해 주세요.
+                        임신 일수를 입력하면 주수는 자동으로 계산됩니다.
                     </div>
                     <div className="mt-2.5 flex items-center gap-1.5 text-[11.5px] text-mute-light">
                         <Info size={12} aria-hidden="true" />
@@ -267,7 +256,7 @@ export default function NewInput({
                                     <button
                                         key={label}
                                         type="button"
-                                        onClick={() => onUpdateBaby(baby.id, { gender: on ? -1 : (k as GenderIndex) })}
+                                        onClick={() => onUpdateBaby(baby.id, { gender: k as GenderIndex })}
                                         className={`rounded-[21px] text-sm ${
                                             on
                                                 ? "bg-primary font-bold text-primary-foreground shadow-[0_4px_10px_rgb(0_203_168/0.25)]"

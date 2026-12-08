@@ -4,12 +4,14 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 interface ModalFrameProps {
     label: string;
+    // 모달 너비 클래스. 기본은 일정 폼 크기(w-110)입니다.
+    widthClass?: string;
     onClose: () => void;
     children: ReactNode;
 }
 
 // 화면 위에 뜨는 모달 공통 틀입니다. 배경 클릭·Esc 로 닫히고, 열려 있는 동안 본문 스크롤을 막습니다.
-export default function ModalFrame({ label, onClose, children }: ModalFrameProps) {
+export default function ModalFrame({ label, widthClass = "w-110", onClose, children }: ModalFrameProps) {
     const dialogRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -42,7 +44,7 @@ export default function ModalFrame({ label, onClose, children }: ModalFrameProps
                 aria-modal="true"
                 aria-label={label}
                 tabIndex={-1}
-                className="max-h-[calc(100dvh-3rem)] w-110 max-w-full overflow-y-auto rounded-3xl border border-line bg-surface p-6 text-ink outline-none sm:p-8">
+                className={`max-h-[calc(100dvh-3rem)] ${widthClass} max-w-full overflow-y-auto rounded-3xl border border-line bg-surface p-6 text-ink outline-none sm:p-8`}>
                 {children}
             </div>
         </div>

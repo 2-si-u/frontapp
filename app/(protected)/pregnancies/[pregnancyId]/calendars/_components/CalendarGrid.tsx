@@ -29,6 +29,7 @@ interface CellItem {
 }
 
 const MAX_VISIBLE_ITEMS = 3;
+// 칸(min-h-42) 안에 카드 3개가 딱 맞도록 카드 높이를 h-9 로 둡니다. 패딩 10×2 + 날짜 28 + (간격 4 + 카드 36) × 3 = 168px
 
 // 칸에 보여줄 항목을 고릅니다. 종류마다 먼저 1개씩 넣고, 남은 자리는 우선순위가 높은 종류부터 채웁니다.
 // 예) 세 종류가 모두 있으면 1/1/1, 두 종류이고 합이 4개 이상이면 우선순위가 높은 쪽 2개 + 나머지 1개.
@@ -101,19 +102,17 @@ export default function CalendarGrid({
                             aria-pressed={selected}
                             aria-label={`${cell.key.slice(5, 7).replace(/^0/, "")}월 ${cell.day}일${total > 0 ? `, 기록 ${total}건` : ""}`}
                             onClick={() => onSelect(cell.key)}
-                            className={`flex min-h-30.5 flex-col items-stretch gap-1 border-r border-b border-line p-2.5 text-left transition-colors ${
-                                selected ? "relative z-1 -m-px border border-brand bg-brand-subtle" : "bg-surface hover:bg-surface-alt"
+                            className={`flex min-h-42 flex-col items-stretch gap-1 border-r border-b border-line p-2.5 text-left transition-colors ${
+                                selected ? "bg-brand-subtle" : "bg-surface hover:bg-surface-alt"
                             } ${FOCUS_RING}`}>
                             <span className="flex items-center justify-between">
                             <span
                                 className={`flex size-7 items-center justify-center rounded-pill text-[15px] font-bold ${
-                                    selected
+                                    today
                                         ? "bg-brand text-white"
                                         : !cell.inMonth
                                           ? "text-mute-light"
-                                          : today
-                                            ? "text-brand-text"
-                                            : dayColor(column)
+                                          : dayColor(column)
                                 }`}>
                                 {cell.day}
                             </span>
@@ -124,7 +123,7 @@ export default function CalendarGrid({
                             {visible.map((item) => (
                                 <span
                                     key={item.id}
-                                    className={`block truncate rounded-sm border-l-2 px-1.5 py-0.5 text-[11px] leading-[1.4] font-bold text-ink ${CALENDAR_KINDS[item.kind].bar} ${CALENDAR_KINDS[item.kind].cellBg} ${cell.inMonth ? "" : "opacity-60"}`}>
+                                    className={`block h-9 truncate rounded-sm border-l-4 px-2 text-base leading-9 font-bold text-ink ${CALENDAR_KINDS[item.kind].bar} ${CALENDAR_KINDS[item.kind].cellBg} ${cell.inMonth ? "" : "opacity-60"}`}>
                                     {item.label}
                                 </span>
                             ))}

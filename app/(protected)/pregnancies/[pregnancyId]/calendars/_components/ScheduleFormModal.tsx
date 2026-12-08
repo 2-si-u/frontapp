@@ -254,13 +254,7 @@ export default function ScheduleFormModal({ pregnancyId, schedule, dateKey, gest
 
                 {serverError && <p role="alert" className="mt-4 text-small text-warning">{serverError}</p>}
 
-                <div className="mt-6 flex gap-3">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className={`h-14 w-35 shrink-0 rounded-pill border border-brand/30 bg-surface text-base font-bold text-brand-text hover:bg-brand-subtle ${FOCUS_RING}`}>
-                        취소
-                    </button>
+                <div className="mt-6 flex">
                     <button
                         type="submit"
                         disabled={isPending}

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { updatePregnancyApi } from "@/api/pregnancies/pregnancy.api";
 import type { FetusVO, PregnancyVO } from "@/types/pregnancy/pregnancy.type";
-import NewInput, { changeHistoryValue, GENDER_VALUES, getLmpWeeks, MAX_BABIES, MAX_GESTATIONAL_WEEKS, type BabyForm, type GenderIndex } from "../../../new/_components/NewInput";
+import NewInput, { changeHistoryValue, DEFAULT_GENDER, GENDER_VALUES,getLmpWeeks, MAX_BABIES, MAX_GESTATIONAL_WEEKS, type BabyForm, type GenderIndex } from "../../../new/_components/NewInput";
 import NewSummary from "../../../new/_components/NewSummary";
 
 // 서버의 태아 정보를 입력 폼 형태로 바꿉니다. 새로 추가하는 태아 id와 겹치지 않도록 id는 서버 값을 그대로 씁니다.
@@ -17,12 +17,17 @@ const toBabyForm = (fetus: FetusVO): BabyForm => ({
 
 // 임신 정보 수정 화면의 상태와 수정 요청을 맡습니다. 입력란(NewInput)과 요약(NewSummary)은 등록 화면과 같은 컴포넌트를 씁니다.
 export default function UpdateContainer({ pregnancy, fetuses }: { pregnancy: PregnancyVO; fetuses: FetusVO[] }) {
-    // 주·일 입력란은 서버에 저장된 값으로 채웁니다. 마지막 생리 시작일로 계산한 값을 미리 채우지 않습니다.
+    // 임신 일수 입력란은 서버에 저장된 주·일을 총 일수로 바꿔 채웁니다. 마지막 생리 시작일로 계산한 값을 미리 채우지 않습니다.
     const initialLmp = new Date(pregnancy.pregnancy_gestational_reference);
     const hasLmp = !Number.isNaN(initialLmp.getTime());
 
-    const [weeks, setWeeks] = useState(String(pregnancy.pregnancy_gestational_weeks ?? ""));
-    const [days, setDays] = useState(String(pregnancy.pregnancy_gestational_days ?? ""));
+    const [totalDays, setTotalDays] = useState(
+        pregnancy.pregnancy_gestational_weeks === null
+            ? ""
+            : String(pregnancy.pregnancy_gestational_weeks * 7 + (pregnancy.pregnancy_gestational_days ?? 0)),
+    );
+    const weekCount = totalDays ? Math.floor(Number(totalDays) / 7) : null;
+    const dayCount = totalDays ? Number(totalDays) % 7 : null;
     const [lmp, setLmp] = useState<Date | null>(hasLmp ? initialLmp : null);
     // 기존 태아 id는 서버 값이므로, 새 태아는 그보다 큰 번호부터 부여합니다.
     const existingIds = new Set(fetuses.map((f) => f.id));
@@ -46,22 +51,12 @@ export default function UpdateContainer({ pregnancy, fetuses }: { pregnancy: Pre
             setSubmitError("마지막 생리 시작일을 선택해 주세요.");
             return;
         }
-        const weekCount = weeks ? Number(weeks) : null;
-        const dayCount = days ? Number(days) : 0;
-        if (weekCount !== null && (weekCount < 0 || weekCount > MAX_GESTATIONAL_WEEKS)) {
-            setSubmitError("임신 주수가 43주 이상이면 수정할 수 없어요. 0~42주 사이로 입력해 주세요.");
+        if (weekCount !== null && weekCount > MAX_GESTATIONAL_WEEKS) {
+            setSubmitError(`임신 주수가 43주 이상이면 수정할 수 없어요. 0~${MAX_GESTATIONAL_WEEKS * 7 + 6}일 사이로 입력해 주세요.`);
             return;
         }
         if (getLmpWeeks(lmp) > MAX_GESTATIONAL_WEEKS) {
             setSubmitError("마지막 생리 시작일 기준 임신 주수가 43주 이상이라 수정할 수 없어요. 날짜를 다시 확인해 주세요.");
-            return;
-        }
-        if (dayCount > 6) {
-            setSubmitError("일수는 0~6일 사이로 입력해 주세요.");
-            return;
-        }
-        if (weekCount === null && days) {
-            setSubmitError("일수를 입력할 때는 주수도 입력해 주세요.");
             return;
         }
         if (babies.length === 0 || babies.some((b) => !b.name.trim())) {
@@ -73,9 +68,9 @@ export default function UpdateContainer({ pregnancy, fetuses }: { pregnancy: Pre
         setSubmitError("");
         try {
             await updatePregnancyApi(pregnancy.id, {
-                // 주·일 입력란의 값이 있으면 그대로 저장(우선)되고, 비워 두면 서버가 마지막 생리 시작일로 자동 계산합니다.
+                // 임신 일수를 입력하면 주와 나머지 일로 나눠 저장(우선)되고, 비워 두면 서버가 마지막 생리 시작일로 자동 계산합니다.
                 pregnancy_gestational_weeks: weekCount,
-                pregnancy_gestational_days: weekCount === null ? null : dayCount,
+                pregnancy_gestational_days: dayCount,
                 pregnancy_gestational_reference: lmp.toISOString(),
                 pregnancy_due_date: pregnancy.pregnancy_due_date,
                 pregnancy_miscarriage: history[0],
@@ -85,7 +80,7 @@ export default function UpdateContainer({ pregnancy, fetuses }: { pregnancy: Pre
                     // 이미 등록된 태아만 id를 보내 서버가 수정 대상으로 인식하게 합니다.
                     ...(existingIds.has(b.id) ? { id: b.id } : {}),
                     fetus_name: b.name.trim(),
-                    fetus_gender: b.gender === -1 ? "UNKNOWN" : GENDER_VALUES[b.gender],
+                    fetus_gender: GENDER_VALUES[b.gender],
                 })),
             });
             // 산모 홈이 이전 주수를 잠깐이라도 보여주지 않도록 캐시를 비운 뒤 이동합니다.
@@ -99,7 +94,7 @@ export default function UpdateContainer({ pregnancy, fetuses }: { pregnancy: Pre
         }
     };
 
-    // ── 마지막 생리 시작일 선택 (주·일 입력란은 채우지 않습니다. 비워 두면 서버가 이 날짜로 자동 계산합니다)
+    // ── 마지막 생리 시작일 선택 (임신 일수 입력란은 채우지 않습니다. 비워 두면 서버가 이 날짜로 자동 계산합니다)
     const pickLmp = (d: Date) => {
         setLmp(d);
     };
@@ -111,7 +106,7 @@ export default function UpdateContainer({ pregnancy, fetuses }: { pregnancy: Pre
 
     const addBaby = () => {
         if (babies.length >= MAX_BABIES) return;
-        setBabies((prev) => [...prev, { id: nextId, name: "", gender: -1 }]);
+        setBabies((prev) => [...prev, { id: nextId, name: "", gender: DEFAULT_GENDER }]);
         setNextId((prev) => prev + 1);
     };
 
@@ -130,13 +125,11 @@ export default function UpdateContainer({ pregnancy, fetuses }: { pregnancy: Pre
 
             <div className="mt-9.5 grid grid-cols-[870px_424px] items-start gap-6.5">
                 <NewInput
-                    weeks={weeks}
-                    days={days}
+                    days={totalDays}
                     lmp={lmp}
                     babies={babies}
                     history={history}
-                    onWeeksChange={setWeeks}
-                    onDaysChange={setDays}
+                    onDaysChange={setTotalDays}
                     onPickLmp={pickLmp}
                     onUpdateBaby={updateBaby}
                     onAddBaby={addBaby}
@@ -144,8 +137,8 @@ export default function UpdateContainer({ pregnancy, fetuses }: { pregnancy: Pre
                     onChangeHistory={changeHistory}
                 />
                 <NewSummary
-                    weeks={weeks}
-                    days={days}
+                    weeks={String(weekCount ?? "")}
+                    days={String(dayCount ?? "")}
                     lmp={lmp}
                     babies={babies}
                     history={history}
