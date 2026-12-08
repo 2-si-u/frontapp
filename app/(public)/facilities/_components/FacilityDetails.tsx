@@ -1,23 +1,13 @@
-import { ExternalLink, MapPin, Phone } from "lucide-react";
+import { ExternalLink, Phone, X } from "lucide-react";
 import type { MapFacility } from "@/types/facilities/facilities.type";
 
 export default function FacilityDetails({
   facility,
+  onClose,
 }: {
-  facility: MapFacility | null;
+  facility: MapFacility;
+  onClose: () => void;
 }) {
-  if (!facility) {
-    return (
-      <section
-        className="flex min-h-44 items-center justify-center gap-3 rounded-3xl border border-[#DFE9E7] bg-white text-[#6E817B]"
-        aria-live="polite"
-      >
-        <MapPin size={22} aria-hidden="true" />
-        <p>지도에서 의료기관을 선택하면 상세 정보가 표시됩니다.</p>
-      </section>
-    );
-  }
-
   // 백엔드 HospitalVO 필드명을 그대로 읽습니다.
   const hospital = facility.hospital;
   const phone = hospital.hospital_phone;
@@ -25,69 +15,68 @@ export default function FacilityDetails({
 
   return (
     <section
-      className="rounded-3xl border border-[#DFE9E7] bg-white p-5 sm:p-8"
+      className="absolute top-4 right-16 left-4 z-20 max-h-[calc(100%-2rem)] max-w-88 overflow-y-auto overscroll-contain rounded-2xl border border-[#DFE9E7] bg-white p-5 shadow-lg"
       aria-live="polite"
       aria-label="선택한 의료기관 정보"
     >
-      <div className="flex flex-col items-start justify-between gap-6 sm:flex-row">
-        <div>
-          <span className="mb-3 inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm font-semibold text-[#007D68]">
-            {hospital.hospital_type}
-          </span>
-          <h2 className="text-2xl font-bold text-[#24362F]">
-            {hospital.hospital_name}
-          </h2>
-          <p className="mt-2 text-[#687C76]">{hospital.hospital_address}</p>
-          <div className="mt-3 flex items-center gap-2 text-sm text-[#526A62]">
-            <Phone size={16} aria-hidden="true" />
-            {phone ? (
-              <a
-                href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-                className="underline-offset-4 hover:underline"
-              >
-                {phone}
-              </a>
-            ) : (
-              "전화번호 정보 없음"
-            )}
-          </div>
-        </div>
-        <a
-          href={directions}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[#DBE8E2] px-5 py-3 text-sm font-medium text-[#405E52] hover:bg-[#F5F9F7]"
+      <div className="flex items-center justify-between gap-3">
+        <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold text-[#007D68]">
+          {hospital.hospital_type}
+        </span>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="의료기관 정보 닫기"
+          className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-[#526A62] hover:bg-[#F5F9F7] focus-visible:outline-2 focus-visible:outline-primary"
         >
-          카카오맵 길찾기 <ExternalLink size={16} aria-hidden="true" />
-        </a>
+          <X size={18} aria-hidden="true" />
+        </button>
       </div>
-      <div className="mt-6 border-t border-[#E5EDE9] pt-5">
-        <dl className="flex flex-wrap gap-x-12 gap-y-5 text-sm">
-          <div className="space-y-1.5">
-            <dt className="text-[#7B8B85]">분만 안내</dt>
-            <dd className="font-medium text-[#30493F]">
-              {facility.isDeliveryHospital ? "분만 가능" : "병원에 문의"}
+      <h2 className="mt-1 text-xl font-bold wrap-anywhere text-[#24362F]">
+        {hospital.hospital_name}
+      </h2>
+      <p className="mt-1.5 text-sm wrap-anywhere text-[#687C76]">{hospital.hospital_address}</p>
+      <div className="mt-3 flex items-center gap-2 text-sm text-[#526A62]">
+        <Phone size={16} aria-hidden="true" />
+        {phone ? (
+          <a
+            href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+            className="underline-offset-4 hover:underline"
+          >
+            {phone}
+          </a>
+        ) : (
+          "전화번호 정보 없음"
+        )}
+      </div>
+      <dl className="mt-4 grid gap-2.5 border-t border-[#E5EDE9] pt-4 text-sm [&>div]:flex [&>div]:justify-between [&>div]:gap-3 [&_dt]:text-[#687C76] [&_dd]:text-right [&_dd]:font-medium">
+        <div>
+          <dt>분만 안내</dt>
+          <dd>{facility.isDeliveryHospital ? "분만 가능" : "병원에 문의"}</dd>
+        </div>
+        {facility.hasNestepDoctor && (
+          <div>
+            <dt>NESTEP</dt>
+            <dd className="text-[#007D68]">의료진 소속</dd>
+          </div>
+        )}
+        {facility.isDeliveryHospital && (
+          <div>
+            <dt>분만기관 야간 정보</dt>
+            <dd>
+              {hospital.hospital_night_service === true ? "야간 운영" : hospital.hospital_night_service === false ? "정보 미등록" : "병원에 문의"}
             </dd>
           </div>
-          {facility.hasNestepDoctor && (
-            <div className="space-y-1.5">
-              <dt className="text-[#7B8B85]">NESTEP</dt>
-              <dd className="font-medium text-[#007D68]">의료진 소속</dd>
-            </div>
-          )}
-          {facility.isDeliveryHospital && (
-            <div className="space-y-1.5">
-              <dt className="text-[#7B8B85]">분만기관 야간 정보</dt>
-              <dd className="font-medium text-[#30493F]">
-                {hospital.hospital_night_service === true ? "야간 운영" : hospital.hospital_night_service === false ? "정보 미등록" : "병원에 문의"}
-              </dd>
-            </div>
-          )}
-        </dl>
-        <p className="mt-5 text-xs leading-5 text-[#7B8B85]">
-          진료 시간과 분만 가능 여부는 방문 전 병원에 확인해 주세요.
-        </p>
-      </div>
+        )}
+      </dl>
+      <a
+        href={directions}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-[#DBE8E2] px-4 py-2.5 text-sm font-semibold text-[#405E52] hover:bg-[#F5F9F7] focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        카카오맵 길찾기 <ExternalLink size={15} aria-hidden="true" />
+      </a>
     </section>
   );
 }
