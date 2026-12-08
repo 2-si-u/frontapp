@@ -34,15 +34,43 @@ export interface CareContext {
     })[];
 }
 
+export class MyPageRequestError extends Error {
+    constructor(
+        readonly status: number,
+        detail: unknown,
+    ) {
+        super(typeof detail === "string" ? detail : status === 401
+            ? "로그인이 만료됐어요. 다시 로그인해 주세요."
+            : "요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.");
+        this.fieldErrors = {};
+        if (!Array.isArray(detail)) return;
+
+        for (const issue of detail) {
+            if (!issue || !Array.isArray(issue.loc) || issue.loc[0] !== "body" ||
+                typeof issue.loc[1] !== "string" || typeof issue.msg !== "string") continue;
+            const field = issue.loc[1];
+            if (issue.type === "value_error") {
+                this.fieldErrors[field] = issue.msg.replace(/^Value error, /, "");
+            } else if (issue.type === "missing") {
+                this.fieldErrors[field] = "이 항목을 입력해 주세요.";
+            } else {
+                this.fieldErrors[field] = "입력값을 확인해 주세요.";
+            }
+        }
+    }
+
+    readonly fieldErrors: Record<string, string>;
+}
+
 export async function myPageRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
     const base = process.env.NEXT_PUBLIC_BACKEND_URL?.replace(/\/$/, "");
     if (!base) throw new Error("백엔드 연결 주소를 확인해 주세요.");
     const headers = new Headers(options.headers);
     if (typeof options.body === "string") headers.set("Content-Type", "application/json");
     const response = await fetch(base + path, { ...options, headers, credentials: "include", cache: "no-store" });
-    const result: ApiResponseDTO<T> & { detail?: unknown } = await response.json();
-    if (!response.ok || !result.success) {
-        throw new Error(typeof result.detail === "string" ? result.detail : "요청을 처리하지 못했어요.");
+    const result: (ApiResponseDTO<T> & { detail?: unknown }) | null = await response.json().catch(() => null);
+    if (!response.ok || !result?.success) {
+        throw new MyPageRequestError(response.status, result?.detail);
     }
     return result.data as T;
 }

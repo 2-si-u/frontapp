@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { MapPin, Phone } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -111,7 +112,7 @@ export default function FacilitiesPage() {
   }
 
   return (
-    <div className="pb-24 font-pretendard text-[#2F443B]">
+    <div className="pb-11 font-pretendard text-[#2F443B]">
       <div className="mb-5 mt-8 flex items-center justify-between rounded-2xl bg-[#FFF3F0] px-6 py-4 text-sm">
         <p className="flex items-center gap-3 font-semibold text-[#BA4438]">
           <Phone size={17} aria-hidden="true" />
@@ -149,7 +150,9 @@ export default function FacilitiesPage() {
         onBoundsChange={updateBounds}
         onLocate={locate}
         isLocating={locationState === "pending"}
-      />
+      >
+        {selected && <FacilityDetails facility={selected} onClose={() => setSelectedKey(null)} />}
+      </KakaoHospitalMap>
       <div className="mt-4 space-y-2 text-sm text-[#7C8B84]" aria-live="polite">
         {!hospitalApiConfigured ? (
           <p>의료기관 조회 연결을 준비하고 있습니다.</p>
@@ -169,9 +172,14 @@ export default function FacilitiesPage() {
         )}
       </div>
       <p className="mt-3 text-xs leading-5 text-[#7C8B84]">NESTEP 표시는 자격 승인이 완료된 서비스 이용 의료진이 소속된 기관입니다. 산전진료·분만 가능 여부는 방문 전 확인해 주세요.</p>
-      <div className="mt-6">
-        <FacilityDetails facility={selected} />
-      </div>
+      <Image
+        src="/assets/images/banner/nestep_help_banner.png"
+        alt="NESTEP 고객센터"
+        width={1320}
+        height={242}
+        sizes="1320px"
+        className="mt-11 h-auto w-full rounded-3xl"
+      />
     </div>
   );
 }
