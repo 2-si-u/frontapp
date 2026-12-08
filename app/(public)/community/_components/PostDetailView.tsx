@@ -88,7 +88,7 @@ export default function PostDetailView({ post }: PostDetailViewProps) {
                     </ul>
 
                     <div className="mt-5 flex h-14 items-center gap-6 border-y border-line text-sm text-mute">
-                        <CommunityLikeButton key={post.id} postId={post.id} baseLikes={post.likes} />
+                        <CommunityLikeButton key={`like-${post.id}`} postId={post.id} baseLikes={post.likes} />
                         <span className="flex items-center gap-1.5">
                             <MessageCircle aria-hidden="true" className="size-3.5" />
                             댓글 <PostCommentCount postId={post.id} initialCount={post.comments} />
@@ -97,7 +97,7 @@ export default function PostDetailView({ post }: PostDetailViewProps) {
                             <Eye aria-hidden="true" className="size-3.5" />
                             조회 <PostViewCount key={post.id} postId={post.id} initialCount={post.views} />
                         </span>
-                        <PostReportButton key={post.id} postId={post.id} />
+                        <PostReportButton key={`report-${post.id}`} postId={post.id} />
                     </div>
 
                     <CommunityCommentSection key={post.id} postId={post.id} initialCount={post.comments} />
