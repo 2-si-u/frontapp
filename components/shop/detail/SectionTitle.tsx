@@ -12,9 +12,9 @@ export default function SectionTitle({ eyebrow, title, desc, action }: SectionTi
     return (
         <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
             <div>
-                <p className="text-[11px] font-bold tracking-[0.18em] text-bs-mint">{eyebrow}</p>
+                <p className="text-[20px] font-bold tracking-[0.18em] text-bs-mint">{eyebrow}</p>
                 <h2 className="mt-3 text-[28px] font-bold leading-snug tracking-tight text-[#2A4B43]">{title}</h2>
-                <p className="mt-3 text-sm leading-7 text-bs-sub">{desc}</p>
+                <p className="mt-3 text-[20px] leading-7 text-bs-sub">{desc}</p>
             </div>
             {action}
         </div>

@@ -21,6 +21,14 @@ export const formatRelativeTime = (iso: string, now: number = Date.now()): strin
     return formatKoreanDate(iso);
 };
 
+// "2026-12-05", "2026.12.05", ISO 문자열을 "2026년 12월 05일" 형식으로 표시합니다. 날짜가 아니면 그대로 돌려줍니다.
+export const formatFullDate = (value: string): string => {
+    const match = /^(\d{4})[-.](\d{1,2})[-.](\d{1,2})/.exec(value);
+    if (!match) return value;
+    const [, year, month, day] = match;
+    return `${year}년 ${month.padStart(2, "0")}월 ${day.padStart(2, "0")}일`;
+};
+
 export const formatPrice = (price: number): string => `${price.toLocaleString("ko-KR")}원`;
 
 // 좋아요·댓글 수는 999를 넘으면 "999+" 로 줄여 표시합니다.

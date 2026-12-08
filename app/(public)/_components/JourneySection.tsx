@@ -72,7 +72,7 @@ export default function JourneySection({ status, journey, onRetry }: JourneySect
                     <span aria-hidden="true" className="size-2 rounded-full bg-ink" />
                     MY PREGNANCY JOURNEY
                 </p>
-                <h2 id="journey-heading" className="absolute inset-x-0 top-[194px] text-center font-nanum-square-round text-[52px] leading-[70px] font-extrabold text-ink">우리의 40주 여정</h2>
+                <h2 id="journey-heading" className="absolute inset-x-0 top-[194px] text-center text-[56px] leading-[70px] font-bold text-ink">우리의 40주 여정</h2>
                 <p className="absolute inset-x-0 top-[273px] text-center text-[20px] leading-[30px] text-ink">하루하루 더 가까워지는 엄마와 아기의 특별한 여정을 함께해요.</p>
 
                 <div className="absolute top-[363px] left-[274px] flex h-[177px] w-[772px] items-center rounded-[20px] bg-white/50" aria-live="polite">
@@ -112,7 +112,7 @@ export default function JourneySection({ status, journey, onRetry }: JourneySect
 
                 {journey && (
                     <div className="absolute top-[565px] w-[276px] -translate-x-1/2" style={{ left: babyX }}>
-                        <p className="flex h-[66px] items-center justify-center rounded-pill bg-surface font-nanum-square-round text-[32px] font-extrabold whitespace-nowrap text-mute" style={{ transform: `translateX(${bubbleShift}px)` }}>
+                        <p className="flex h-[66px] items-center justify-center rounded-pill bg-surface text-[32px] font-extrabold whitespace-nowrap text-mute" style={{ transform: `translateX(${bubbleShift}px)` }}>
                             지금, {weeks}
                         </p>
                         <span aria-hidden="true" className="absolute top-[66px] left-1/2 -translate-x-1/2 border-x-[11px] border-t-[18px] border-x-transparent border-t-surface" />

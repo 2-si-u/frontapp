@@ -23,7 +23,7 @@ export default function PostContentEditor({ id, content, previews, cursorRef, on
     const buttonClass = `flex size-8 items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-surface-alt disabled:opacity-40 ${FOCUS_RING}`;
 
     const optionClass = (active: boolean) =>
-        `rounded-full border px-3 py-1 text-xs ${active ? "border-primary font-bold text-primary" : "border-line text-mute hover:bg-surface-alt"} ${FOCUS_RING}`;
+        `rounded-full border px-3 py-1 text-[20px] ${active ? "border-primary font-bold text-primary" : "border-line text-mute hover:bg-surface-alt"} ${FOCUS_RING}`;
 
     const rememberCursor = (index: number, event: SyntheticEvent<HTMLTextAreaElement>) => {
         cursorRef.current = { index, position: event.currentTarget.selectionStart };
@@ -47,7 +47,7 @@ export default function PostContentEditor({ id, content, previews, cursorRef, on
                     // 글 입력란의 key 는 바로 앞 첨부를 따라갑니다.
                     <Fragment key={index === 0 ? "start" : content.media[index - 1].key}>
                         {/* 숨긴 글자가 높이를 만들어 입력란이 글 길이만큼 늘어납니다. 마지막 입력란은 남은 높이를 채웁니다. */}
-                        <div className={`grid text-lg leading-8 ${index === lastIndex ? "grow" : ""}`}>
+                        <div className={`grid text-[20px] leading-8 ${index === lastIndex ? "grow" : ""}`}>
                             <div aria-hidden="true" className="invisible [grid-area:1/1] break-words whitespace-pre-wrap">{`${text} `}</div>
                             <textarea
                                 id={index === 0 ? id : undefined}
@@ -89,7 +89,7 @@ export default function PostContentEditor({ id, content, previews, cursorRef, on
                         {item?.kind === "photo" && preview && (
                             <div className="-mt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
                                 <div role="group" aria-label={`사진 ${number} 크기`} className="flex items-center gap-2">
-                                    <span className="text-sm text-mute">크기</span>
+                                    <span className="text-[20px] text-mute">크기</span>
                                     {PHOTO_SIZE_OPTIONS.map((option) => (
                                         <button
                                             key={option.label}
@@ -103,7 +103,7 @@ export default function PostContentEditor({ id, content, previews, cursorRef, on
                                     ))}
                                 </div>
                                 <div role="group" aria-label={`사진 ${number} 정렬`} className="flex items-center gap-2">
-                                    <span className="text-sm text-mute">정렬</span>
+                                    <span className="text-[20px] text-mute">정렬</span>
                                     {PHOTO_ALIGN_OPTIONS.map((option) => (
                                         <button
                                             key={option.label}

@@ -2,10 +2,17 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { ArrowUpRight, Baby, ChevronDown, ChevronLeft, ChevronRight, Gift, Heart, LayoutGrid, Search, Sprout, X, type LucideIcon } from "lucide-react";
 import type { GuideArticle, GuideCategory } from "@/types/pregnancy-guide/pregnancy-guide.type";
 
 const categories: ("전체" | GuideCategory)[] = ["전체", "임신 준비", "임신 생활", "출산 준비", "지원 혜택"];
+const categoryIcons: Record<(typeof categories)[number], LucideIcon> = {
+    "전체": LayoutGrid,
+    "임신 준비": Sprout,
+    "임신 생활": Heart,
+    "출산 준비": Baby,
+    "지원 혜택": Gift,
+};
 const pageSize = 6;
 
 export default function GuideList({ articles }: { articles: GuideArticle[] }) {
@@ -26,24 +33,31 @@ export default function GuideList({ articles }: { articles: GuideArticle[] }) {
     function movePage(nextPage: number) { setPage(nextPage); setOpenId(null); }
 
     return (
-        <section aria-labelledby="guide-search-title" className="mt-9">
+        <section aria-label="임신·지원 정보 목록" className="mt-9 text-[20px]">
             <div className="flex items-center justify-between gap-6">
-                <h2 id="guide-search-title" className="font-nanum-square-round text-3xl font-extrabold">어떤 정보가 필요하세요?</h2>
-                <div className="relative w-127">
+                <div role="group" aria-label="정보 분류" className="flex shrink-0 gap-5.5">
+                    {categories.map((item) => {
+                        const selected = category === item;
+                        const Icon = categoryIcons[item];
+                        const className = `inline-flex h-13 items-center gap-1.5 rounded-full px-5.5 text-base leading-6 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${selected ? "bg-primary font-semibold text-primary-foreground" : "bg-white font-medium text-[#7A8194] shadow-[0_6px_18px_rgb(0_0_0/0.06)] hover:text-primary"}`;
+                        // 지원 혜택은 별도의 정부 지원 정책 화면으로 이동합니다.
+                        if (item === "지원 혜택") return <Link key={item} href="/pregnancy-guide/support" className={className}><Icon size={23} aria-hidden="true" />{item}</Link>;
+                        return <button key={item} type="button" aria-pressed={selected} onClick={() => { setCategory(item); resetList(); }} className={className}>
+                            <Icon size={23} aria-hidden="true" />
+                            {item}
+                        </button>;
+                    })}
+                </div>
+                <div className="relative w-127 min-w-0 shrink">
                     <Search aria-hidden="true" className="pointer-events-none absolute top-4 left-5 size-6 text-[#98A89F]" />
                     <label htmlFor="guide-search" className="sr-only">정보와 지원 혜택 검색</label>
-                    <input id="guide-search" type="search" value={query} onChange={(event) => { setQuery(event.target.value); resetList(); }} placeholder="궁금한 정보나 지원 혜택을 검색해 보세요" className="h-14 w-full rounded-2xl border border-[#DDE7E1] pr-12 pl-14 text-base outline-none placeholder:text-[#98A89F] focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20" />
+                    <input id="guide-search" type="search" value={query} onChange={(event) => { setQuery(event.target.value); resetList(); }} placeholder="궁금한 정보나 지원 혜택을 검색해 보세요" className="h-14 w-full rounded-2xl border border-[#DDE7E1] pr-12 pl-14 text-[20px] outline-none placeholder:text-[#98A89F] focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20" />
                     {query && <button type="button" aria-label="검색어 지우기" onClick={() => { setQuery(""); resetList(); }} className="absolute top-3 right-3 rounded-full p-2 text-[#778A7D] hover:bg-[#F1F6F3]"><X aria-hidden="true" className="size-4" /></button>}
                 </div>
             </div>
-            <div role="group" aria-label="정보 분류" className="mt-6 flex gap-3">
-                {categories.map((item) => item === "지원 혜택"
-                    ? <Link key={item} href="/pregnancy-guide/support" className="rounded-full px-7 py-3 text-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary bg-[#F4F7F5] text-[#61766D] hover:bg-[#E6F5ED]">{item}</Link>
-                    : <button key={item} type="button" aria-pressed={category === item} onClick={() => { setCategory(item); resetList(); }} className={`rounded-full px-7 py-3 text-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${category === item ? "bg-primary text-white" : "bg-[#F4F7F5] text-[#61766D] hover:bg-[#E6F5ED]"}`}>{item}</button>)}
-            </div>
             <div className="mt-12 flex items-end justify-between border-b border-[#CAD9CF] pb-6">
-                <div><h3 className="text-2xl font-bold">{category === "전체" ? "전체 정보" : category}</h3><p className="mt-3 text-base text-[#85938A]">궁금한 항목을 펼쳐 내용을 확인해 보세요.</p></div>
-                <p role="status" className="text-sm text-[#85938A]">{query.trim() ? "검색 결과" : "등록된 정보"} <strong className="font-semibold text-[#009B82]">{filtered.length}</strong>건</p>
+                <div><h3 className="text-2xl font-bold">{category === "전체" ? "전체 정보" : category}</h3><p className="mt-3 text-[20px] text-[#85938A]">궁금한 항목을 펼쳐 내용을 확인해 보세요.</p></div>
+                <p role="status" className="text-[20px] text-[#85938A]">{query.trim() ? "검색 결과" : "등록된 정보"} <strong className="font-semibold text-[#009B82]">{filtered.length}</strong>건</p>
             </div>
             <div>
                 {visible.map((article) => {
@@ -51,17 +65,17 @@ export default function GuideList({ articles }: { articles: GuideArticle[] }) {
                     return <article key={article.id} className="border-b border-[#E4ECE7]">
                         <h4>
                             <button id={`guide-trigger-${article.id}`} type="button" aria-expanded={isOpen} aria-controls={`guide-content-${article.id}`} onClick={() => setOpenId(isOpen ? null : article.id)} className="group flex w-full items-start gap-5 px-7 py-7 text-left hover:bg-[#FAFCFA] focus-visible:outline-2 focus-visible:outline-primary">
-                                <span className={`mt-0.5 inline-flex w-26 shrink-0 justify-center rounded-full px-3 py-2 text-sm font-semibold ${article.category === "지원 혜택" ? "bg-[#E8F8F2] text-[#009B80]" : "bg-[#F2F6F3] text-[#728A78]"}`}>{article.category}</span>
-                                <span className="min-w-0 flex-1"><span className="block text-2xl leading-9 font-semibold">{article.title}</span><span className="mt-3 block text-base leading-7 font-normal text-[#89978D]">{article.summary}</span></span>
-                                <span className="mt-3 w-36 shrink-0 text-right text-sm font-normal text-[#94A197]">{article.source.name}</span>
+                                <span className={`mt-0.5 inline-flex w-32 shrink-0 justify-center rounded-full px-3 py-2 text-[20px] font-semibold ${article.category === "지원 혜택" ? "bg-[#E8F8F2] text-[#009B80]" : "bg-[#F2F6F3] text-[#728A78]"}`}>{article.category}</span>
+                                <span className="min-w-0 flex-1"><span className="block text-2xl leading-9 font-semibold">{article.title}</span><span className="mt-3 block text-[20px] leading-7 font-normal text-[#89978D]">{article.summary}</span></span>
+                                <span className="mt-3 w-36 shrink-0 text-right text-[20px] font-normal text-[#94A197]">{article.source.name}</span>
                                 <ChevronDown aria-hidden="true" className={`mt-3 ml-8 size-5 shrink-0 text-[#7E9186] transition-transform ${isOpen ? "rotate-180" : ""}`} />
                             </button>
                         </h4>
                         <div id={`guide-content-${article.id}`} role="region" aria-labelledby={`guide-trigger-${article.id}`} hidden={!isOpen} className="bg-[#F7FAF8] px-11 py-8">
-                            <dl>{article.sections.map((section, index) => <div key={section.title} className={`grid grid-cols-[180px_1fr] gap-6 ${index ? "mt-6" : ""}`}><dt className="pt-1 text-lg font-semibold">{section.title}</dt><dd className={`${index !== article.sections.length - 1 ? "border-b border-[#E4ECE7] pb-6" : ""} text-lg leading-8 text-[#62766A]`}>{section.content.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</dd></div>)}</dl>
+                            <dl>{article.sections.map((section, index) => <div key={section.title} className={`grid grid-cols-[180px_1fr] gap-6 ${index ? "mt-6" : ""}`}><dt className="pt-1 text-[20px] font-semibold">{section.title}</dt><dd className={`${index !== article.sections.length - 1 ? "border-b border-[#E4ECE7] pb-6" : ""} text-[20px] leading-8 text-[#62766A]`}>{section.content.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</dd></div>)}</dl>
                             <div className="mt-10 flex items-end justify-between gap-6">
-                                <p className="text-sm leading-6 text-[#8C9C90]">출처 {article.source.name}{article.source.collectedAt && ` · 수집일 ${article.source.collectedAt}`}</p>
-                                <a href={article.source.url} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-5 rounded-xl border border-[#D9E4DC] bg-white px-5 py-3 text-base font-semibold text-[#398069] hover:bg-[#EAF6EE] focus-visible:outline-2 focus-visible:outline-primary">{article.category === "지원 혜택" || article.category === "출산 준비" ? "공식 안내 확인" : "원문 확인"}<ArrowUpRight aria-hidden="true" className="size-5" /><span className="sr-only"> (새 창)</span></a>
+                                <p className="text-[20px] leading-6 text-[#8C9C90]">출처 {article.source.name}{article.source.collectedAt && ` · 수집일 ${article.source.collectedAt}`}</p>
+                                <a href={article.source.url} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-5 rounded-xl border border-[#D9E4DC] bg-white px-5 py-3 text-[20px] font-semibold text-[#398069] hover:bg-[#EAF6EE] focus-visible:outline-2 focus-visible:outline-primary">{article.category === "지원 혜택" || article.category === "출산 준비" ? "공식 안내 확인" : "원문 확인"}<ArrowUpRight aria-hidden="true" className="size-5" /><span className="sr-only"> (새 창)</span></a>
                             </div>
                         </div>
                     </article>;

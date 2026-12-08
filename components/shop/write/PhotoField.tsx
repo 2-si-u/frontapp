@@ -61,12 +61,12 @@ export default function PhotoField({ photos, onChange }: { photos: string[]; onC
             {photos.length < MAX_PHOTOS && (
                 <label className="flex h-28 w-30 cursor-pointer flex-col items-center justify-center rounded-2xl border border-[#00BFA5] bg-[#CCF1EA] transition hover:brightness-95 focus-within:ring-2 focus-within:ring-[#00BFA5]/40">
                     <span className="text-[28px] leading-7 text-[#00BFA5]" aria-hidden="true">+</span>
-                    <span className="mt-1.5 text-sm text-[#7C8B87]">사진 추가</span>
+                    <span className="mt-1.5 text-[20px] text-[#7C8B87]">사진 추가</span>
                     <input type="file" accept={TYPES.join(",")} multiple onChange={add} className="sr-only" />
                 </label>
             )}
-            <div className="text-[13px] leading-6 text-[#7C8B87]">
-                <p className="mb-2 text-[15px] font-bold text-[#263D37]">사진은 최대 5장까지 첨부할 수 있어요.</p>
+            <div className="text-[20px] leading-6 text-[#7C8B87]">
+                <p className="mb-2 text-[20px] font-bold text-[#263D37]">사진은 최대 5장까지 첨부할 수 있어요.</p>
                 <p>JPG, PNG · 파일당 10MB 이하</p>
                 <p>개인정보가 포함된 사진은 첨부하지 마세요.</p>
             </div>

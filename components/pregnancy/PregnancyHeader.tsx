@@ -21,7 +21,7 @@ export default function PregnancyHeader() {
 
     return (
         <header className="font-pretendard">
-            <nav aria-label="임신 관리 메뉴" className="pt-5 pb-11">
+            <nav aria-label="임신 관리 메뉴" className="pt-5 pb-5">
                 <ul className="m-0 flex list-none items-center gap-5.5 p-0">
                     {pregnancyNavigation.map(({ id, label, path, Icon }) => {
                         const href = `/pregnancies/${pregnancyId}${path}`;

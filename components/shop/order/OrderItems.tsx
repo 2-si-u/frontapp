@@ -15,12 +15,12 @@ export default function OrderItems({ items, large, tall }: { items: CartItem[]; 
                     <li key={cartKey(item)} className={cn("flex items-center", large ? "gap-5.5 py-[19px]" : "gap-5 py-3", tall && "py-[13px]")}>
                         <ProductThumb emoji={p.emoji} tint={p.tint} src={p.images[0]} alt={p.name} size="sm" className={cn("size-22 shrink-0 rounded-2xl", tall && "h-[105px] w-[86px]")} />
                         <div className="min-w-0 flex-1">
-                            <p className={cn("font-semibold text-bs-mint", large ? "text-[11px]" : "text-[10px]")}>{p.label ?? p.brand}</p>
-                            <p className={cn("truncate font-bold text-[#284C45]", large ? "mt-2.5 text-lg" : "mt-1.5 text-[15px]")}>{p.name}</p>
-                            <p className={cn("text-bs-sub", large ? "mt-2.5 text-xs" : "mt-1.5 text-[11px]")}>{item.option}</p>
+                            <p className={cn("font-semibold text-bs-mint", large ? "text-[20px]" : "text-[20px]")}>{p.label ?? p.brand}</p>
+                            <p className={cn("truncate font-bold text-[#284C45]", large ? "mt-2.5 text-[20px]" : "mt-1.5 text-[20px]")}>{p.name}</p>
+                            <p className={cn("text-bs-sub", large ? "mt-2.5 text-[20px]" : "mt-1.5 text-[20px]")}>{item.option}</p>
                         </div>
-                        <span className={cn("text-bs-sub", large ? "text-[13px]" : "text-xs")}>{item.quantity}개</span>
-                        <span className={cn("w-32 text-right font-bold text-[#284C45]", large ? "text-xl" : "text-lg")}>{formatPrice(p.price * item.quantity)}</span>
+                        <span className={cn("text-bs-sub", large ? "text-[20px]" : "text-[20px]")}>{item.quantity}개</span>
+                        <span className={cn("w-32 text-right font-bold text-[#284C45]", large ? "text-xl" : "text-[20px]")}>{formatPrice(p.price * item.quantity)}</span>
                     </li>
                 );
             })}

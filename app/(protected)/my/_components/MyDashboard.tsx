@@ -20,19 +20,20 @@ import DoctorConnection, {
 } from "./DoctorConnection";
 import MyPosts from "./MyPosts";
 import ProfilePhoto from "./ProfilePhoto";
+import { formatFullDate } from "@/lib/format";
 
 const card =
     "rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_4px_20px_#0623440a] md:p-8";
 const secondary =
-    "rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50";
+    "rounded-full border border-slate-200 px-4 py-2 text-[20px] font-semibold hover:bg-slate-50 disabled:opacity-50";
 const title = "mb-5 text-2xl font-extrabold";
 const columns =
     "grid gap-8 md:grid-cols-2 md:divide-x md:divide-slate-100 [&>div+div]:md:pl-8";
 const profileInput =
-    "h-9 w-full max-w-64 rounded-lg border border-slate-200 bg-slate-50 px-3 text-right text-sm aria-invalid:border-red-600";
+    "h-9 w-full max-w-64 rounded-lg border border-slate-200 bg-slate-50 px-3 text-right text-[20px] aria-invalid:border-red-600";
 type ProfileEditValues = Pick<MyDashboardData["profile"], "user_nickname" | "user_name" | "user_phone">;
 const date = (value: string | null) =>
-    value ? value.slice(0, 10).replaceAll("-", ".") : "—";
+    value ? formatFullDate(value) : "—";
 const providerNames: Record<string, string> = {
     KAKAO: "카카오",
     NAVER: "네이버",
@@ -41,7 +42,7 @@ const providerNames: Record<string, string> = {
 
 function Empty({ children }: { children: ReactNode }) {
     return (
-        <div className="grid min-h-36 place-items-center rounded-2xl bg-slate-50 p-6 text-center text-sm font-semibold text-slate-600">
+        <div className="grid min-h-36 place-items-center rounded-2xl bg-slate-50 p-6 text-center text-[20px] font-semibold text-slate-600">
             {children}
         </div>
     );
@@ -62,14 +63,14 @@ function PregnancyCard({
         <div
             className={`min-h-52 rounded-2xl border p-6 ${record.active ? "border-primary bg-teal-50" : "border-slate-200 bg-slate-50"}`}>
             <p className="mb-5 flex flex-wrap items-center gap-3">
-                <span className="rounded-full bg-white px-3 py-1 text-xs font-bold">
+                <span className="rounded-full bg-white px-3 py-1 text-[20px] font-bold">
                     {record.active ? "진행 중" : "종료"}
                 </span>
                 <strong className="text-xl">
                     {record.names.join(", ") || "임신 기록"}
                 </strong>
             </p>
-            <dl className="space-y-3 text-sm [&>div]:flex [&>div]:justify-between [&_dt]:text-slate-600 [&_dd]:font-semibold">
+            <dl className="space-y-3 text-[20px] [&>div]:flex [&>div]:justify-between [&_dt]:text-slate-600 [&_dd]:font-semibold">
                 {record.days !== null && (
                     <div>
                         <dt>현재</dt>
@@ -119,7 +120,7 @@ function PregnancyCard({
                             style={{ width: `${progress}%` }}
                         />
                     </div>
-                    <p className="mt-2 text-xs text-teal-800">
+                    <p className="mt-2 text-[20px] text-teal-800">
                         40주 기준 약 {progress}%
                     </p>
                 </div>
@@ -136,12 +137,12 @@ export default function MyDashboard() {
         retry: false,
     });
     return (
-        <div className="pt-3 pb-16 font-pretendard text-[#062344]">
+        <div className="pt-[26px] pb-16 font-pretendard text-[20px] text-[#062344]">
             <header className="mb-12 border-b border-slate-200 pb-8">
-                <h1 className="text-5xl font-extrabold tracking-tight">
+                <h1 className="text-[48px] leading-[1.4] font-extrabold tracking-tight">
                     마이페이지
                 </h1>
-                <p className="mt-3 text-lg text-slate-600">
+                <p className="mt-3 text-[20px] text-slate-600">
                     회원 정보와 임신 기록을 한곳에서 확인하고 관리할 수 있어요.
                 </p>
             </header>
@@ -283,11 +284,11 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                         <strong className="text-3xl">
                             {profile.user_nickname}
                         </strong>
-                        <p className="mt-3 text-sm text-slate-600">
+                        <p className="mt-3 text-[20px] text-slate-600">
                             {profile.user_name} · {profile.user_phone}
                         </p>
                         {ongoing[0]?.days != null && (
-                            <p className="mt-4 rounded-full bg-teal-50 px-4 py-2 text-xs font-bold text-teal-800">
+                            <p className="mt-4 rounded-full bg-teal-50 px-4 py-2 text-[20px] font-bold text-teal-800">
                                 임신 {Math.floor(ongoing[0].days / 7)}주{" "}
                                 {ongoing[0].days % 7}일 · 예정일{" "}
                                 {date(ongoing[0].due_date)}
@@ -319,7 +320,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                                 return (
                                     <div
                                         key={label}
-                                        className="flex min-h-[53px] items-center justify-between gap-4 py-2 text-sm">
+                                        className="flex min-h-[53px] items-center justify-between gap-4 py-2 text-[20px]">
                                         <dt className="shrink-0 text-slate-600">{label}</dt>
                                         <dd className="min-w-0 flex-1 break-all text-right font-bold">
                                             {editing && edit ? (
@@ -368,7 +369,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                         ) : (
                             <button
                                 type="button"
-                                className="mt-3 flex h-13 w-full items-center justify-center gap-2 rounded-full bg-[#062344] text-sm font-bold text-white"
+                                className="mt-3 flex h-13 w-full items-center justify-center gap-2 rounded-full bg-[#062344] text-[20px] font-bold text-white"
                                 onClick={() => setEditing(true)}>
                                 <Pencil aria-hidden className="size-4" />
                                 회원 정보 수정
@@ -377,7 +378,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                         {showFormError && (
                             <p
                                 role="alert"
-                                className="mt-3 text-sm text-red-700">
+                                className="mt-3 text-[20px] text-red-700">
                                 {profileError.message}
                             </p>
                         )}
@@ -391,7 +392,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                     <div className="flex min-w-0 flex-col gap-4">
                         <h3 className="flex min-h-10 flex-wrap items-center gap-x-2 text-xl font-bold">
                             현재 임신 진행 중{" "}
-                            <span className="text-sm text-teal-700">
+                            <span className="text-[20px] text-teal-700">
                                 {ongoing.length}
                             </span>
                         </h3>
@@ -416,7 +417,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                         <div className="flex min-h-10 items-center justify-between gap-3">
                             <h3 className="text-xl font-bold">
                                 지난 임신 기록{" "}
-                                <span className="text-sm text-slate-600">
+                                <span className="text-[20px] text-slate-600">
                                     {past.length}
                                 </span>
                             </h3>
@@ -490,7 +491,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                                 className="scroll-mt-24 space-y-3">
                                 <h3 className="text-xl font-bold">
                                     {label}{" "}
-                                    <span className="text-sm text-teal-700">
+                                    <span className="text-[20px] text-teal-700">
                                         {items.length}
                                     </span>
                                 </h3>
@@ -509,7 +510,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                                             className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 p-4">
                                             <div>
                                                 <strong>{item.name}</strong>
-                                                <p className="text-xs text-slate-600">
+                                                <p className="text-[20px] text-slate-600">
                                                     {[
                                                         item.names.join(", "),
                                                         item.approved_at &&
@@ -585,7 +586,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                         ))}
                     </div>
                     {decision.error && (
-                        <p role="alert" className="mt-3 text-sm text-red-700">
+                        <p role="alert" className="mt-3 text-[20px] text-red-700">
                             {decision.error.message}
                         </p>
                     )}
@@ -597,7 +598,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                     }>
                     <div>
                         <h3 className="text-xl font-bold">보호자 초대 코드</h3>
-                        <p className="mt-1 text-sm text-slate-600">
+                        <p className="mt-1 text-[20px] text-slate-600">
                             이 코드를 받은 보호자가 연결을 요청할 수 있어요.
                         </p>
                     </div>
@@ -621,7 +622,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                             }}>
                             코드 복사
                         </button>
-                        <span role="status" className="text-sm">
+                        <span role="status" className="text-[20px]">
                             {copied}
                         </span>
                     </div>
@@ -634,7 +635,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                     <div className="space-y-3">
                         <h3 className="text-xl font-bold">
                             연결된 산모{" "}
-                            <span className="text-sm text-teal-700">
+                            <span className="text-[20px] text-teal-700">
                                 {linked.length}건
                             </span>
                         </h3>
@@ -649,11 +650,11 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                                     className="flex w-full justify-between rounded-2xl border border-transparent bg-slate-50 p-4 text-left aria-pressed:border-primary aria-pressed:bg-teal-50">
                                     <span>
                                         <strong>{item.name}</strong>
-                                        <span className="block text-xs text-slate-600">
+                                        <span className="block text-[20px] text-slate-600">
                                             {item.pregnancy.names.join(", ")}
                                         </span>
                                     </span>
-                                    <span className="text-sm text-teal-800">
+                                    <span className="text-[20px] text-teal-800">
                                         {activeLink?.id === item.id
                                             ? "보는 중"
                                             : "기록 보기"}
@@ -674,7 +675,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                             {activeLink
                                 ? `${activeLink.name}님의 임신 기록`
                                 : "산모의 임신 기록"}{" "}
-                            <span className="text-xs text-teal-800">
+                            <span className="text-[20px] text-teal-800">
                                 열람 전용
                             </span>
                         </h3>
@@ -708,7 +709,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                             className="text-xl font-bold">
                             산모 코드 입력
                         </label>
-                        <p className="mt-1 text-sm text-slate-600">
+                        <p className="mt-1 text-[20px] text-slate-600">
                             산모에게 받은 초대 코드를 입력해 주세요.
                         </p>
                     </div>
@@ -733,14 +734,14 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                         </button>
                     </div>
                     {guardianRequest.error && (
-                        <p role="alert" className="w-full text-sm text-red-700">
+                        <p role="alert" className="w-full text-[20px] text-red-700">
                             {guardianRequest.error.message}
                         </p>
                     )}
                     {guardianRequest.isSuccess && (
                         <p
                             role="status"
-                            className="w-full text-sm text-teal-700">
+                            className="w-full text-[20px] text-teal-700">
                             산모에게 보호자 연결 요청을 보냈어요.
                         </p>
                     )}

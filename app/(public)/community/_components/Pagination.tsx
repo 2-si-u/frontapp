@@ -8,7 +8,7 @@ interface PaginationProps {
 
 const VISIBLE_PAGES = 5;
 
-const buttonClass = `flex size-10 items-center justify-center rounded-feed-md text-base transition-colors ${FOCUS_RING}`;
+const buttonClass = `flex size-10 items-center justify-center rounded-feed-md text-[20px] transition-colors ${FOCUS_RING}`;
 
 export default function Pagination({ page, totalPages, onChange }: PaginationProps) {
     const start = Math.max(1, Math.min(page - Math.floor(VISIBLE_PAGES / 2), totalPages - VISIBLE_PAGES + 1));

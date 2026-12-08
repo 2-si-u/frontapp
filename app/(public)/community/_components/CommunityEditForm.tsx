@@ -29,7 +29,7 @@ export default function CommunityEditForm({ formId, postId }: CommunityEditFormP
         return (
             <div role="alert" className="py-20 text-center">
                 <p>{post.error.message}</p>
-                <Link href={`/community/${postId}`} className="mt-4 inline-block text-sm font-bold text-primary hover:underline">게시글로 돌아가기 →</Link>
+                <Link href={`/community/${postId}`} className="mt-4 inline-block text-[20px] font-bold text-primary hover:underline">게시글로 돌아가기 →</Link>
             </div>
         );
     }

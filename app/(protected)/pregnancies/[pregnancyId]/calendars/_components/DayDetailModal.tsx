@@ -38,7 +38,7 @@ const itemBoxClass = "flex h-14 items-center gap-2.5 rounded-feed-md border bord
 
 function KindChip({ kind }: { kind: CalendarKind }) {
     const { label, chip } = CALENDAR_KINDS[kind];
-    return <span className={`shrink-0 rounded-feed-md px-2 py-0.5 text-caption font-bold ${chip}`}>{label}</span>;
+    return <span className={`shrink-0 rounded-feed-md px-2 py-0.5 text-[20px] font-bold ${chip}`}>{label}</span>;
 }
 
 function KindSection({ kind, count, onShowAll, children }: { kind: CalendarKind; count: number; onShowAll?: () => void; children: ReactNode }) {
@@ -46,11 +46,11 @@ function KindSection({ kind, count, onShowAll, children }: { kind: CalendarKind;
     return (
         <section>
             <div className="flex items-center justify-between">
-                <h3 className="flex items-center gap-2 text-base font-bold">
+                <h3 className="flex items-center gap-2 text-[20px] font-bold">
                     <span className={`size-2 rounded-pill ${dot}`} aria-hidden="true" />
                     {label}
                 </h3>
-                <span className="text-caption text-mute">
+                <span className="text-[20px] text-mute">
                     {count}건
                     {onShowAll && count > 0 && (
                         <>
@@ -106,7 +106,7 @@ export default function DayDetailModal({
                 <h2 className="text-[26px] leading-[1.4] font-extrabold">일정 상세</h2>
                 <div className="flex items-center gap-3">
                     {isToday && (
-                        <span className="inline-flex items-center gap-1.5 rounded-pill bg-brand-subtle px-3 py-1.5 text-caption font-bold text-brand-text">
+                        <span className="inline-flex items-center gap-1.5 rounded-pill bg-brand-subtle px-3 py-1.5 text-[20px] font-bold text-brand-text">
                             <CheckCircle2 size={14} aria-hidden="true" />
                             오늘
                         </span>
@@ -118,15 +118,15 @@ export default function DayDetailModal({
             </div>
 
             <h3 className="mt-5 text-[26px] leading-[1.4] font-extrabold">{formatDayTitle(dateKey)}</h3>
-            <p className="mt-1.5 text-small text-mute">
+            <p className="mt-1.5 text-[20px] text-mute">
                 {gestation ? `${gestation} · ` : ""}
                 {day ? `일정 ${total}개` : " "}
             </p>
 
             <div className="mt-6 space-y-6" aria-busy={loading} aria-live="polite">
-                {loading && <p className="text-small text-mute">불러오고 있어요.</p>}
+                {loading && <p className="text-[20px] text-mute">불러오고 있어요.</p>}
                 {error && (
-                    <div role="alert" className="text-small text-mute">
+                    <div role="alert" className="text-[20px] text-mute">
                         불러오지 못했어요.{" "}
                         <button type="button" onClick={onRetry} className={`font-bold text-brand-text underline ${FOCUS_RING}`}>다시 시도</button>
                     </div>
@@ -141,8 +141,8 @@ export default function DayDetailModal({
                                     onClick={() => canWrite ? onSelectSchedule(schedule) : onShowAll()}
                                     className={`${itemBoxClass} w-full ${CALENDAR_KINDS.schedule.bar} ${CALENDAR_KINDS.schedule.cellBg} hover:brightness-97 ${FOCUS_RING}`}>
                                     <KindChip kind="schedule" />
-                                    <span className="min-w-0 flex-1 truncate text-base font-bold">{schedule.calender_schedule_title}</span>
-                                    <span className="shrink-0 text-small text-mute">
+                                    <span className="min-w-0 flex-1 truncate text-[20px] font-bold">{schedule.calender_schedule_title}</span>
+                                    <span className="shrink-0 text-[20px] text-mute">
                                         {schedule.calender_place ? `${schedule.calender_place} · ` : ""}
                                         {formatTimeLabel(schedule.calender_schedule_time)}
                                     </span>
@@ -160,7 +160,7 @@ export default function DayDetailModal({
                                     href={`${base}/records/${record.id}`}
                                     className={`${itemBoxClass} ${CALENDAR_KINDS.record.bar} ${CALENDAR_KINDS.record.cellBg} hover:brightness-97 ${FOCUS_RING}`}>
                                     <KindChip kind="record" />
-                                    <span className="min-w-0 flex-1 truncate text-base font-bold">{record.pren_record_title}</span>
+                                    <span className="min-w-0 flex-1 truncate text-[20px] font-bold">{record.pren_record_title}</span>
                                     <ChevronRight size={16} className="shrink-0 text-mute" aria-hidden="true" />
                                 </Link>
                             </li>
@@ -176,7 +176,7 @@ export default function DayDetailModal({
                                     href={`${base}/symptoms/${symptom.id}`}
                                     className={`${itemBoxClass} ${CALENDAR_KINDS.symptom.bar} ${CALENDAR_KINDS.symptom.cellBg} hover:brightness-97 ${FOCUS_RING}`}>
                                     <KindChip kind="symptom" />
-                                    <span className="min-w-0 flex-1 truncate text-base font-bold">{formatSymptoms(symptom.symptoms)}</span>
+                                    <span className="min-w-0 flex-1 truncate text-[20px] font-bold">{formatSymptoms(symptom.symptoms)}</span>
                                     <ChevronRight size={16} className="shrink-0 text-mute" aria-hidden="true" />
                                 </Link>
                             </li>
@@ -184,13 +184,13 @@ export default function DayDetailModal({
                     </KindSection>
                 )}
 
-                {day && total === 0 && <p className="text-small text-mute">이 날은 기록된 내용이 없어요.</p>}
+                {day && total === 0 && <p className="text-[20px] text-mute">이 날은 기록된 내용이 없어요.</p>}
             </div>
 
             <section className="mt-8">
-                <h3 className="text-base font-bold">이번 달 주요 일정</h3>
+                <h3 className="text-[20px] font-bold">이번 달 주요 일정</h3>
                 {upcoming.length === 0 ? (
-                    <p className="mt-2 text-small text-mute">이번 달 등록된 일정이 없어요.</p>
+                    <p className="mt-2 text-[20px] text-mute">이번 달 등록된 일정이 없어요.</p>
                 ) : (
                     <ul className="mt-2">
                         {upcoming.map((schedule) => {
@@ -201,7 +201,7 @@ export default function DayDetailModal({
                                     <button
                                         type="button"
                                         onClick={() => onSelectDate(dateOfSchedule)}
-                                        className={`flex w-full items-center gap-2.5 py-2.5 text-left text-small ${active ? "font-bold text-ink" : "text-mute"} ${FOCUS_RING}`}>
+                                        className={`flex w-full items-center gap-2.5 py-2.5 text-left text-[20px] ${active ? "font-bold text-ink" : "text-mute"} ${FOCUS_RING}`}>
                                         <span className={`size-1.5 shrink-0 rounded-pill ${active ? "bg-brand" : "bg-line"}`} aria-hidden="true" />
                                         <span className="shrink-0">{formatDayTitle(dateOfSchedule)}</span>
                                         <span className="ml-auto min-w-0 truncate">{schedule.calender_schedule_title}</span>
@@ -216,7 +216,7 @@ export default function DayDetailModal({
             {canWrite && <button
                 type="button"
                 onClick={onAdd}
-                className={`mt-8 flex h-15 w-full items-center justify-center gap-2 rounded-pill bg-brand text-title font-bold text-white hover:bg-brand-hover ${FOCUS_RING}`}>
+                className={`mt-8 flex h-15 w-full items-center justify-center gap-2 rounded-pill bg-brand text-[20px] font-bold text-white hover:bg-brand-hover ${FOCUS_RING}`}>
                 <Pencil size={16} aria-hidden="true" />
                 일정 추가
             </button>}

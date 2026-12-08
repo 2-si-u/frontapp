@@ -30,13 +30,13 @@ export default function CustomerServicePage() {
     return (
         <main className="mx-auto max-w-7xl px-8 pb-28 pt-14">
             <section className="relative overflow-hidden rounded-[40px] bg-bs-mint px-24 pb-20 pt-16 text-white">
-                <p className="absolute left-14 top-3 text-[10px] font-semibold tracking-widest text-white/20">NESTEP HELP CENTER</p>
+                <p className="absolute left-14 top-3 text-[20px] font-semibold tracking-widest text-white/20">NESTEP HELP CENTER</p>
                 <Heart className="absolute right-24 top-10 size-10 text-white/25" strokeWidth={1.5} aria-hidden="true" />
-                <h1 className="mt-4 text-[34px] font-bold">무엇을 도와드릴까요?</h1>
-                <p className="mt-5 text-sm font-semibold">엄마와 아기의 소중한 일상, 네스텝이 함께 도와드릴게요.</p>
+                <h1 className="mt-4 text-[48px] leading-[1.4] font-extrabold tracking-tight">무엇을 도와드릴까요?</h1>
+                <p className="mt-5 text-[20px] font-semibold">엄마와 아기의 소중한 일상, 네스텝이 함께 도와드릴게요.</p>
                 <form role="search" onSubmit={search} className="relative mt-9 max-w-162.5">
                     <input value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="궁금한 내용을 검색해 보세요" aria-label="도움말 검색"
-                        className="h-17 w-full rounded-2xl bg-white px-6 text-sm text-[#284C45] outline-none placeholder:text-bs-sub" />
+                        className="h-17 w-full rounded-2xl bg-white px-6 text-[20px] text-[#284C45] outline-none placeholder:text-bs-sub" />
                     <button type="submit" aria-label="검색" className="absolute right-6 top-1/2 -translate-y-1/2 text-bs-mint"><Search className="size-5" /></button>
                 </form>
             </section>
@@ -44,7 +44,7 @@ export default function CustomerServicePage() {
             <h2 className="mt-14 text-2xl font-bold text-[#284C45]">자주 찾는 질문</h2>
             <div className="mt-8 flex flex-wrap gap-4">
                 {FAQS.map((q) => (
-                    <button key={q} type="button" onClick={() => setKeyword(q)} className="rounded-2xl border border-black/10 bg-white px-10 py-4 text-sm text-[#284C45] transition hover:border-bs-mint hover:text-bs-mint">{q}</button>
+                    <button key={q} type="button" onClick={() => setKeyword(q)} className="rounded-2xl border border-black/10 bg-white px-10 py-4 text-[20px] text-[#284C45] transition hover:border-bs-mint hover:text-bs-mint">{q}</button>
                 ))}
             </div>
 
@@ -53,8 +53,8 @@ export default function CustomerServicePage() {
                 {TOPICS.map(({ icon: Icon, title, desc }) => (
                     <button key={title} type="button" onClick={() => soon(title)} className="rounded-3xl bg-white p-8 text-left shadow-[0_4px_16px_rgba(0,0,0,0.07)] transition hover:-translate-y-1">
                         <span className="flex size-12 items-center justify-center rounded-xl bg-bs-mint-soft/60"><Icon className="size-5 text-bs-mint" /></span>
-                        <span className="mt-5 block text-lg font-bold text-[#284C45]">{title}</span>
-                        <span className="mt-3 block text-[11px] text-bs-sub">{desc}</span>
+                        <span className="mt-5 block text-[20px] font-bold text-[#284C45]">{title}</span>
+                        <span className="mt-3 block text-[20px] text-bs-sub">{desc}</span>
                     </button>
                 ))}
             </div>
@@ -64,14 +64,14 @@ export default function CustomerServicePage() {
                 {CHANNELS.map((c) => (
                     <div key={c.title} className="rounded-3xl bg-[#C9F1EC] px-11 py-10">
                         <p className="text-xl font-bold text-[#284C45]">{c.title}</p>
-                        <p className="mt-5 text-[11px] text-bs-sub">{c.desc}</p>
-                        <button type="button" onClick={() => soon(c.title)} className="mt-6 text-[13px] font-bold text-bs-mint hover:underline">{c.action}</button>
+                        <p className="mt-5 text-[20px] text-bs-sub">{c.desc}</p>
+                        <button type="button" onClick={() => soon(c.title)} className="mt-6 text-[20px] font-bold text-bs-mint hover:underline">{c.action}</button>
                     </div>
                 ))}
             </div>
 
-            <div className="mt-16 flex items-center justify-between rounded-3xl bg-bs-yellow-soft px-12 py-9 text-sm text-bs-sub">
-                <b className="text-base text-[#284C45]">상담 운영 안내</b>
+            <div className="mt-16 flex items-center justify-between rounded-3xl bg-bs-yellow-soft px-12 py-9 text-[20px] text-bs-sub">
+                <b className="text-[20px] text-[#284C45]">상담 운영 안내</b>
                 <span>평일 09:00–18:00 · 점심 12:00–13:00 · 주말 및 공휴일 휴무</span>
                 <span>010-1234-5678</span>
             </div>

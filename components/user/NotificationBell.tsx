@@ -7,6 +7,7 @@ import { Bell, CalendarDays, ClipboardList, EyeOff, PencilLine, RotateCcw, Steth
 import { getMyNotifications, NOTIFICATIONS_QUERY_KEY, readMyNotifications, type UserNotificationItem } from "@/api/user/my-page.api";
 import useAuthStore from "@/stores/useAuthStore";
 import NotificationLink from "./NotificationLink";
+import { formatFullDate } from "@/lib/format";
 
 const QUERY_KEY = [...NOTIFICATIONS_QUERY_KEY, "unread"];
 
@@ -27,7 +28,7 @@ function timeAgo(iso: string) {
     if (minutes < 60) return `${minutes}분 전`;
     if (minutes < 60 * 24) return `${Math.floor(minutes / 60)}시간 전`;
     if (minutes < 60 * 24 * 7) return `${Math.floor(minutes / 1440)}일 전`;
-    return new Date(iso).toLocaleDateString("ko-KR");
+    return formatFullDate(new Date(iso).toLocaleDateString("sv-SE"));
 }
 
 // 헤더에는 읽지 않은 알림을 표시합니다.

@@ -27,7 +27,7 @@ export default function CategoryMenu() {
                         alt=""
                         className="size-19.25 transition group-hover:-translate-y-1"
                     />
-                    <span className={cn("text-xs font-medium", menu === c.key ? "font-bold text-bs-mint" : "text-bs-sub group-hover:text-bs-ink")}>{c.label}</span>
+                    <span className={cn("text-[20px] font-medium", menu === c.key ? "font-bold text-bs-mint" : "text-bs-sub group-hover:text-bs-ink")}>{c.label}</span>
                 </button>
             ))}
         </nav>

@@ -15,8 +15,8 @@ export default function BabyshopFooterBanner() {
                 <div key={title} className="flex items-center gap-3">
                     <Icon className="size-6 shrink-0 opacity-80" />
                     <div>
-                        <p className="text-sm font-bold">{title}</p>
-                        <p className="text-[11px] opacity-80">{desc}</p>
+                        <p className="text-[20px] font-bold">{title}</p>
+                        <p className="text-[20px] opacity-80">{desc}</p>
                     </div>
                 </div>
             ))}

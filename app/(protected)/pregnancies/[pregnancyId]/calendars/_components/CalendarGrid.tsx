@@ -81,7 +81,7 @@ export default function CalendarGrid({
         <div aria-busy={loading}>
             <div className="mb-2 grid grid-cols-7" aria-hidden="true">
                 {WEEKDAY_LABELS.map((label, index) => (
-                    <div key={label} className={`py-2.5 text-center text-small font-bold ${weekdayColor(index)}`}>{label}</div>
+                    <div key={label} className={`py-2.5 text-center text-[20px] font-bold ${weekdayColor(index)}`}>{label}</div>
                 ))}
             </div>
 
@@ -107,7 +107,7 @@ export default function CalendarGrid({
                             } ${FOCUS_RING}`}>
                             <span className="flex items-center justify-between">
                             <span
-                                className={`flex size-7 items-center justify-center rounded-pill text-[15px] font-bold ${
+                                className={`flex size-9 items-center justify-center rounded-pill text-[20px] font-bold ${
                                     today
                                         ? "bg-brand text-white"
                                         : !cell.inMonth
@@ -117,13 +117,13 @@ export default function CalendarGrid({
                                 {cell.day}
                             </span>
                             {hidden > 0 && (
-                                <span className="pr-0.5 text-caption font-bold text-mute" aria-hidden="true">+{hidden}</span>
+                                <span className="pr-0.5 text-[20px] font-bold text-mute" aria-hidden="true">+{hidden}</span>
                             )}
                             </span>
                             {visible.map((item) => (
                                 <span
                                     key={item.id}
-                                    className={`block h-9 truncate rounded-sm border-l-4 px-2 text-base leading-9 font-bold text-ink ${CALENDAR_KINDS[item.kind].bar} ${CALENDAR_KINDS[item.kind].cellBg} ${cell.inMonth ? "" : "opacity-60"}`}>
+                                    className={`block h-9 truncate rounded-sm border-l-4 px-2 text-[20px] leading-9 font-bold text-ink ${CALENDAR_KINDS[item.kind].bar} ${CALENDAR_KINDS[item.kind].cellBg} ${cell.inMonth ? "" : "opacity-60"}`}>
                                     {item.label}
                                 </span>
                             ))}

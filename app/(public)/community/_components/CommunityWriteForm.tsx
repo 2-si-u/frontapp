@@ -274,9 +274,9 @@ export default function CommunityWriteForm({ formId, initialPost, defaultCategor
     };
 
     const toolbarClass = (active: boolean) =>
-        `flex w-16 flex-col items-center gap-1 rounded-lg py-2 text-xs hover:bg-[#F4F7F5] ${active ? "bg-[#F4F7F5] font-bold text-primary" : "text-[#61766D]"}`;
+        `flex w-16 flex-col items-center gap-1 rounded-lg py-2 text-[20px] hover:bg-[#F4F7F5] ${active ? "bg-[#F4F7F5] font-bold text-primary" : "text-[#61766D]"}`;
     const inputClass =
-        "h-12 w-full rounded-xl border border-[#E1E9E4] px-4 text-base outline-none placeholder:text-[#98A89F] focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20";
+        "h-12 w-full rounded-xl border border-[#E1E9E4] px-4 text-[20px] outline-none placeholder:text-[#98A89F] focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20";
 
     const previews = new Map<string, string>([
         ...savedPhotos.map((photo): [string, string] => [toSavedKey("photo", photo.id), photo.url]),
@@ -289,8 +289,8 @@ export default function CommunityWriteForm({ formId, initialPost, defaultCategor
         <form id={formId} onSubmit={handleSubmit} className="rounded-3xl bg-white p-10 shadow-[0_6px_24px_rgb(0_0_0/0.04)]">
             <div className="flex items-start justify-between gap-6">
                 <div>
-                    <h2 className="text-lg font-bold">공개 설정</h2>
-                    <p className="mt-2 text-sm text-[#8A9A90]">커뮤니티 멤버에게만 보여요. 검색에는 노출되지 않습니다.</p>
+                    <h2 className="text-[20px] font-bold">공개 설정</h2>
+                    <p className="mt-2 text-[20px] text-[#8A9A90]">커뮤니티 멤버에게만 보여요. 검색에는 노출되지 않습니다.</p>
                 </div>
                 <button
                     type="button"
@@ -306,23 +306,23 @@ export default function CommunityWriteForm({ formId, initialPost, defaultCategor
 
             <div className="mt-8 grid grid-cols-2 gap-6">
                 <div>
-                    <label htmlFor={`${formId}-board`} className="text-sm font-bold">게시판</label>
+                    <label htmlFor={`${formId}-board`} className="text-[20px] font-bold">게시판</label>
                     <select
                         id={`${formId}-board`}
                         value={category}
                         onChange={(event) => handleCategoryChange(event.target.value as CommunityCategory)}
-                        className="mt-3 h-14 w-full rounded-xl border border-[#E1E9E4] bg-white px-5 text-base outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+                        className="mt-3 h-14 w-full rounded-xl border border-[#E1E9E4] bg-white px-5 text-[20px] outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                     >
                         {BOARDS.map((board) => <option key={board} value={board}>{board}</option>)}
                     </select>
                 </div>
                 <div>
-                    <label htmlFor={`${formId}-prefix`} className="text-sm font-bold">말머리</label>
+                    <label htmlFor={`${formId}-prefix`} className="text-[20px] font-bold">말머리</label>
                     <select
                         id={`${formId}-prefix`}
                         value={prefix}
                         onChange={(event) => setPrefix(event.target.value as CommunityPrefix)}
-                        className="mt-3 h-14 w-full rounded-xl border border-[#E1E9E4] bg-white px-5 text-base text-[#253B3A] outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+                        className="mt-3 h-14 w-full rounded-xl border border-[#E1E9E4] bg-white px-5 text-[20px] text-[#253B3A] outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                     >
                         {BOARD_PREFIXES[category].map((item) => <option key={item} value={item}>{item}</option>)}
                     </select>
@@ -330,7 +330,7 @@ export default function CommunityWriteForm({ formId, initialPost, defaultCategor
             </div>
 
             <div className="mt-8">
-                <label htmlFor={`${formId}-title`} className="text-sm font-bold">제목</label>
+                <label htmlFor={`${formId}-title`} className="text-[20px] font-bold">제목</label>
                 <input
                     id={`${formId}-title`}
                     type="text"
@@ -338,27 +338,27 @@ export default function CommunityWriteForm({ formId, initialPost, defaultCategor
                     maxLength={MAX_TITLE_LENGTH}
                     onChange={(event) => setTitle(event.target.value)}
                     placeholder="어떤 이야기를 나누고 싶으세요?"
-                    className="mt-3 h-14 w-full rounded-xl border border-[#E1E9E4] px-5 text-base outline-none placeholder:text-[#98A89F] focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+                    className="mt-3 h-14 w-full rounded-xl border border-[#E1E9E4] px-5 text-[20px] outline-none placeholder:text-[#98A89F] focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                 />
             </div>
 
             <div className="mt-8">
-                <span className="text-sm font-bold">내용</span>
+                <span className="text-[20px] font-bold">내용</span>
                 <div role="toolbar" aria-label="본문 도구" className="mt-3 flex flex-wrap gap-2 rounded-t-xl border border-b-0 border-[#E1E9E4] px-4 pt-4 pb-3">
                     <button type="button" onClick={() => photoInputRef.current?.click()} className={toolbarClass(savedPhotos.length + photos.length > 0)}>
-                        <span aria-hidden="true" className="text-base">📷</span>
+                        <span aria-hidden="true" className="text-[20px]">📷</span>
                         사진
                     </button>
                     <button type="button" onClick={() => videoInputRef.current?.click()} disabled={isReadingVideos} className={toolbarClass(savedVideos.length + videos.length > 0)}>
-                        <span aria-hidden="true" className="text-base">🎥</span>
+                        <span aria-hidden="true" className="text-[20px]">🎥</span>
                         동영상
                     </button>
                     <button type="button" onClick={() => setPlaceOpen((prev) => !prev)} aria-pressed={placeOpen} className={toolbarClass(placeOpen)}>
-                        <span aria-hidden="true" className="text-base">📍</span>
+                        <span aria-hidden="true" className="text-[20px]">📍</span>
                         장소
                     </button>
                     <button type="button" onClick={() => setPollOpen((prev) => !prev)} disabled={isPollLocked} aria-pressed={pollOpen} className={toolbarClass(pollOpen)}>
-                        <span aria-hidden="true" className="text-base">📊</span>
+                        <span aria-hidden="true" className="text-[20px]">📊</span>
                         투표
                     </button>
                     <input ref={photoInputRef} type="file" accept="image/*" multiple hidden onChange={handlePhotos} />
@@ -372,12 +372,12 @@ export default function CommunityWriteForm({ formId, initialPost, defaultCategor
                         {pollOpen && (
                             <fieldset disabled={isPollLocked}>
                                 <div className="flex items-center justify-between gap-4">
-                                    <p className="text-sm font-bold">📊 투표</p>
+                                    <p className="text-[20px] font-bold">📊 투표</p>
                                     {!isPollLocked && (
-                                        <button type="button" aria-label="투표 삭제" onClick={removePoll} className="shrink-0 text-sm font-bold text-primary hover:underline">삭제</button>
+                                        <button type="button" aria-label="투표 삭제" onClick={removePoll} className="shrink-0 text-[20px] font-bold text-primary hover:underline">삭제</button>
                                     )}
                                 </div>
-                                {isPollLocked && <p className="mt-2 text-sm text-[#8A9A90]">참여한 사람이 있는 투표는 수정하거나 삭제할 수 없어요.</p>}
+                                {isPollLocked && <p className="mt-2 text-[20px] text-[#8A9A90]">참여한 사람이 있는 투표는 수정하거나 삭제할 수 없어요.</p>}
                                 <input value={pollQuestion} onChange={(event) => setPollQuestion(event.target.value)} placeholder="투표 제목을 입력해 주세요" aria-label="투표 제목" maxLength={MAX_POLL_QUESTION_LENGTH} className={`${inputClass} mt-3`} />
                                 <ul className="mt-3 space-y-2">
                                     {pollOptions.map((option, index) => (
@@ -396,9 +396,9 @@ export default function CommunityWriteForm({ formId, initialPost, defaultCategor
                                     ))}
                                 </ul>
                                 {!isPollLocked && pollOptions.length < MAX_POLL_OPTIONS && (
-                                    <button type="button" onClick={() => setPollOptions((prev) => [...prev, ""])} className="mt-3 text-sm font-bold text-primary hover:underline">+ 항목 추가</button>
+                                    <button type="button" onClick={() => setPollOptions((prev) => [...prev, ""])} className="mt-3 text-[20px] font-bold text-primary hover:underline">+ 항목 추가</button>
                                 )}
-                                <label className="mt-4 flex w-fit items-center gap-2 text-sm text-[#61766D]">
+                                <label className="mt-4 flex w-fit items-center gap-2 text-[20px] text-[#61766D]">
                                     <input type="checkbox" checked={pollMultiple} onChange={(event) => setPollMultiple(event.target.checked)} className="size-4 accent-primary" />
                                     복수 선택 허용
                                 </label>
@@ -416,7 +416,7 @@ export default function CommunityWriteForm({ formId, initialPost, defaultCategor
                     onChange={setContent}
                     onRemove={handleRemoveMedia}
                 />
-                <p className="mt-2 text-sm text-mute">사진·동영상은 본문에서 커서가 있는 자리에 들어가요.</p>
+                <p className="mt-2 text-[20px] text-mute">사진·동영상은 본문에서 커서가 있는 자리에 들어가요.</p>
             </div>
         </form>
     );

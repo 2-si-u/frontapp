@@ -21,7 +21,7 @@ export default function PopularPostSection({ posts, isError, onRetry, isPreview 
             <div className="mx-auto w-330 pt-[88px]">
                 <div className="mx-auto w-[1096px]">
                     <div className="flex items-center justify-between">
-                        <h2 id="popular-heading" className="text-[50px] leading-[74px] font-extrabold tracking-[-0.03em] text-ink">이런 글이 인기있어요</h2>
+                        <h2 id="popular-heading" className="text-[56px] leading-[74px] font-bold tracking-[-0.03em] text-ink">이런 글이 인기있어요</h2>
                         <Link href="/community" className="mt-3 flex items-center gap-2 rounded-sm text-title font-bold text-primary hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
                             커뮤니티 둘러보기 <ArrowRight size={18} aria-hidden="true" />
                         </Link>

@@ -53,22 +53,22 @@ export default function EndPregnancy({ fetuses, requestedIds, submitting, messag
 
     return (
         <>
-            <div className="mb-2.5 text-sm font-semibold">
-                임신 종료 신청 <span className="ml-1 text-xs font-normal text-mute-light">(선택)</span>
+            <div className="mb-4 text-[20px] font-semibold">
+                임신 종료 신청 <span className="ml-1 text-[20px] font-normal text-mute-light">(선택)</span>
             </div>
 
             <div className="flex items-start gap-2">
-                <div ref={wrapRef} className="relative w-70.5">
+                <div ref={wrapRef} className="relative w-[420px]">
                     <button
                         type="button"
                         onClick={() => setOpen((prev) => !prev)}
                         aria-haspopup="listbox"
                         aria-expanded={open}
-                        className={`box-border flex h-13 w-full items-center gap-2.5 rounded-xl border bg-surface px-4 text-left text-[15px] ${
+                        className={`box-border flex h-13 w-full items-center gap-2.5 rounded-xl border bg-surface px-4 text-left text-[20px] ${
                             open ? "border-primary" : "border-line"
                         }`}>
                         {selected.length === 0 ? (
-                            <span className="flex-1 truncate text-[13px] text-mute-light">종료된 태아를 선택해 주세요</span>
+                            <span className="flex-1 truncate text-[20px] text-mute-light">종료된 태아를 선택해 주세요</span>
                         ) : (
                             <>
                                 <span className="flex shrink-0">
@@ -83,7 +83,7 @@ export default function EndPregnancy({ fetuses, requestedIds, submitting, messag
                                         />
                                     ))}
                                 </span>
-                                <span className="flex-1 truncate text-sm font-semibold">
+                                <span className="flex-1 truncate text-[20px] font-semibold">
                                     {selected.map((f) => f.fetus_name).join(" & ")}
                                 </span>
                             </>
@@ -97,10 +97,10 @@ export default function EndPregnancy({ fetuses, requestedIds, submitting, messag
 
                     {open && (
                         <div className="absolute top-14.5 left-0 z-10 box-border w-full rounded-2xl border border-line bg-surface p-2 shadow-[0_12px_32px_rgb(20_30_50/0.12)]">
-                            <div className="px-2 pt-1.5 pb-2 text-xs text-mute-light">
+                            <div className="px-2 pt-1.5 pb-2 text-[20px] text-mute-light">
                                 {`태아 ${fetuses.length}명 · 여러 명 선택할 수 있어요`}
                             </div>
-                            <ul role="listbox" aria-multiselectable="true" className="m-0 max-h-48 list-none overflow-y-auto p-0">
+                            <ul role="listbox" aria-multiselectable="true" className="m-0 max-h-60 list-none overflow-y-auto p-0">
                                 {fetuses.map((f, i) => {
                                     const requested = requestedIds.includes(f.id);
                                     const on = selectedIds.includes(f.id);
@@ -109,7 +109,7 @@ export default function EndPregnancy({ fetuses, requestedIds, submitting, messag
                                             <button
                                                 type="button"
                                                 onClick={() => toggleFetus(f.id)}
-                                                className={`flex h-14.5 w-full items-center gap-2.5 rounded-xl px-2.5 text-left ${
+                                                className={`flex h-18 w-full items-center gap-2.5 rounded-xl px-2.5 text-left ${
                                                     on ? "bg-brand-subtle" : "hover:bg-surface-alt"
                                                 }`}>
                                                 <Image
@@ -120,8 +120,8 @@ export default function EndPregnancy({ fetuses, requestedIds, submitting, messag
                                                     className="size-9 shrink-0 rounded-full object-cover"
                                                 />
                                                 <span className="flex-1">
-                                                    <span className="block text-sm font-bold">{f.fetus_name}</span>
-                                                    <span className="block text-[11px] text-mute-light">
+                                                    <span className="block text-[20px] font-bold">{f.fetus_name}</span>
+                                                    <span className="block text-[20px] text-mute-light">
                                                         {`${ORDINALS[i] ?? `${i + 1}번째`} 태아${requested ? " · 검토중" : ""}`}
                                                     </span>
                                                 </span>
@@ -149,7 +149,7 @@ export default function EndPregnancy({ fetuses, requestedIds, submitting, messag
                         setSelectedIds([]);
                     }}
                     disabled={submitting || applyIds.length === 0}
-                    className="box-border h-13 w-22.75 shrink-0 rounded-xl border border-destructive bg-surface text-[13px] font-semibold text-destructive disabled:opacity-30">
+                    className="box-border h-13 w-28 shrink-0 rounded-xl border border-destructive bg-surface text-[20px] font-semibold text-destructive disabled:opacity-30">
                     {submitting ? "처리 중..." : "종료 신청"}
                 </button>
                 <button
@@ -159,19 +159,19 @@ export default function EndPregnancy({ fetuses, requestedIds, submitting, messag
                         setSelectedIds([]);
                     }}
                     disabled={submitting || cancelIds.length === 0}
-                    className="box-border h-13 w-22.75 shrink-0 rounded-xl border border-line bg-surface text-[13px] font-semibold text-mute enabled:border-ink enabled:text-ink disabled:opacity-50">
+                    className="box-border h-13 w-28 shrink-0 rounded-xl border border-line bg-surface text-[20px] font-semibold text-mute enabled:border-ink enabled:text-ink disabled:opacity-50">
                     신청 삭제
                 </button>
             </div>
 
-            <p className="mt-2 text-[11.5px] text-mute-light">출산·유산 등으로 임신이 종료되었나요?</p>
+            <p className="mt-4 text-[20px] text-mute-light">출산·유산 등으로 임신이 종료되었나요?</p>
             {message && (
-                <p role="status" className="mt-2 text-[13px] text-brand-text">
+                <p role="status" className="mt-3 text-[20px] text-brand-text">
                     {message}
                 </p>
             )}
             {error && (
-                <p role="alert" className="mt-2 text-[13px] text-destructive">
+                <p role="alert" className="mt-3 text-[20px] text-destructive">
                     {error}
                 </p>
             )}

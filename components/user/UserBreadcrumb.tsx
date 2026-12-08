@@ -81,12 +81,12 @@ export default function UserBreadcrumb() {
 
     return (
         // 화면 배경이나 아이콘 줄이 이 높이까지 올라와도 가려지지 않도록 z-10, 클릭을 막지 않도록 w-fit 을 둡니다.
-        <nav aria-label="현재 위치" className="relative z-10 flex w-fit items-center gap-2 pt-11 font-pretendard text-sm text-mute">
+        <nav aria-label="현재 위치" className="relative z-10 flex w-fit items-center gap-2 pt-11 font-pretendard text-base text-mute">
             <Link href="/" className="hover:text-ink">홈</Link>
             {items.map(({ label, href }) => (
                 <Fragment key={label}>
                     {/* 화살표 이미지를 마스크로 써서 글자색(회색)으로 칠합니다. */}
-                    <span aria-hidden="true" className="size-3 bg-current mask-[url(/assets/images/icons/breadcrumb_arrow.png)] mask-contain mask-center mask-no-repeat" />
+                    <span aria-hidden="true" className="size-4 bg-current mask-[url(/assets/images/icons/breadcrumb_arrow.png)] mask-contain mask-center mask-no-repeat" />
                     {href
                         ? <Link href={href} className="hover:text-ink">{label}</Link>
                         : <span aria-current="page">{label}</span>}

@@ -185,8 +185,8 @@ function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; r
                 {/* 제목 · 월 이동 그룹(가운데) · 일정 추가하기(오른쪽 끝)를 한 줄에 둡니다. */}
                 <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-6">
                     <div>
-                        <h1 id="calendar-heading" className="text-[28px] leading-[1.4] font-extrabold">임신 케어 캘린더</h1>
-                        <p className="mt-2 text-small text-mute">검진, 건강 기록, 중요한 일정을 한눈에 관리해요.</p>
+                        <h1 id="calendar-heading" className="text-[40px] leading-[1.4] font-extrabold">임신 케어 캘린더</h1>
+                        <p className="mt-2 text-[20px] text-mute">검진, 건강 기록, 중요한 일정을 한눈에 관리해요.</p>
                     </div>
                     <div className="flex items-center gap-3">
                         <button
@@ -196,7 +196,7 @@ function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; r
                             className={`flex size-10 items-center justify-center rounded-pill bg-surface-alt text-mute hover:text-ink ${FOCUS_RING}`}>
                             <ChevronLeft size={18} aria-hidden="true" />
                         </button>
-                        <p className="min-w-34 text-center text-[22px] font-bold" aria-live="polite">{view.year}년 {view.month}월</p>
+                        <p className="min-w-44 text-center text-[26px] font-bold" aria-live="polite">{view.year}년 {view.month}월</p>
                         <button
                             type="button"
                             onClick={() => moveMonth(1)}
@@ -207,7 +207,7 @@ function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; r
                         <button
                             type="button"
                             onClick={goToday}
-                            className={`h-10 rounded-pill border border-line px-5 text-small font-bold hover:bg-surface-alt ${FOCUS_RING}`}>
+                            className={`h-10 rounded-pill border border-line px-5 text-[20px] font-bold hover:bg-surface-alt ${FOCUS_RING}`}>
                             오늘
                         </button>
                     </div>
@@ -215,7 +215,7 @@ function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; r
                         <button
                             type="button"
                             onClick={() => openForm(null, selectedKey)}
-                            className={`flex h-15 items-center gap-2 justify-self-end rounded-pill bg-brand px-7 text-base font-bold text-white hover:bg-brand-hover ${FOCUS_RING}`}>
+                            className={`flex h-15 items-center gap-2 justify-self-end rounded-pill bg-brand px-7 text-[20px] font-bold text-white hover:bg-brand-hover ${FOCUS_RING}`}>
                             <Plus size={18} aria-hidden="true" />
                             일정 추가하기
                         </button>
@@ -232,7 +232,7 @@ function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; r
                                 role="tab"
                                 aria-selected={active}
                                 onClick={() => setFilter(id)}
-                                className={`flex h-13 items-center justify-center gap-2 rounded-pill text-base font-bold ${
+                                className={`flex h-13 items-center justify-center gap-2 rounded-pill text-[20px] font-bold ${
                                     active ? "bg-brand text-white" : "text-mute hover:text-ink"
                                 } ${FOCUS_RING}`}>
                                 {id !== "all" && <span className={`size-2 rounded-pill ${CALENDAR_KINDS[id].dot}`} aria-hidden="true" />}
@@ -256,7 +256,7 @@ function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; r
                         onSelect={openDay}
                     />
                     {monthQuery.isError && (
-                        <p role="alert" className="mt-3 text-small text-mute">
+                        <p role="alert" className="mt-3 text-[20px] text-mute">
                             캘린더를 불러오지 못했어요.{" "}
                             <button type="button" onClick={() => monthQuery.refetch()} className={`font-bold text-brand-text underline ${FOCUS_RING}`}>
                                 다시 시도
@@ -266,7 +266,7 @@ function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; r
                 </div>
             </section>
 
-            <p className="mt-6 flex items-center gap-2 text-small text-mute">
+            <p className="mt-6 flex items-center gap-2 text-[20px] text-mute">
                 <Info size={16} className="shrink-0" aria-hidden="true" />
                 {readOnly ? "산모의 개인 일정과 방문 일정을 확인할 수 있어요." : "개인 일정과 담당 의료진과 공유한 방문 일정을 함께 확인할 수 있어요."}
             </p>

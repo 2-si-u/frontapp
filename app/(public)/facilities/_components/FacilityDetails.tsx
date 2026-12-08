@@ -20,7 +20,7 @@ export default function FacilityDetails({
       aria-label="선택한 의료기관 정보"
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold text-[#007D68]">
+        <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-[20px] font-semibold text-[#007D68]">
           {hospital.hospital_type}
         </span>
         <button
@@ -35,8 +35,8 @@ export default function FacilityDetails({
       <h2 className="mt-1 text-xl font-bold wrap-anywhere text-[#24362F]">
         {hospital.hospital_name}
       </h2>
-      <p className="mt-1.5 text-sm wrap-anywhere text-[#687C76]">{hospital.hospital_address}</p>
-      <div className="mt-3 flex items-center gap-2 text-sm text-[#526A62]">
+      <p className="mt-1.5 text-[20px] wrap-anywhere text-[#687C76]">{hospital.hospital_address}</p>
+      <div className="mt-3 flex items-center gap-2 text-[20px] text-[#526A62]">
         <Phone size={16} aria-hidden="true" />
         {phone ? (
           <a
@@ -49,7 +49,7 @@ export default function FacilityDetails({
           "전화번호 정보 없음"
         )}
       </div>
-      <dl className="mt-4 grid gap-2.5 border-t border-[#E5EDE9] pt-4 text-sm [&>div]:flex [&>div]:justify-between [&>div]:gap-3 [&_dt]:text-[#687C76] [&_dd]:text-right [&_dd]:font-medium">
+      <dl className="mt-4 grid gap-2.5 border-t border-[#E5EDE9] pt-4 text-[20px] [&>div]:flex [&>div]:justify-between [&>div]:gap-3 [&_dt]:text-[#687C76] [&_dd]:text-right [&_dd]:font-medium">
         <div>
           <dt>분만 안내</dt>
           <dd>{facility.isDeliveryHospital ? "분만 가능" : "병원에 문의"}</dd>
@@ -73,7 +73,7 @@ export default function FacilityDetails({
         href={directions}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-[#DBE8E2] px-4 py-2.5 text-sm font-semibold text-[#405E52] hover:bg-[#F5F9F7] focus-visible:outline-2 focus-visible:outline-primary"
+        className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-[#DBE8E2] px-4 py-2.5 text-[20px] font-semibold text-[#405E52] hover:bg-[#F5F9F7] focus-visible:outline-2 focus-visible:outline-primary"
       >
         카카오맵 길찾기 <ExternalLink size={15} aria-hidden="true" />
       </a>

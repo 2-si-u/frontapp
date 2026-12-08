@@ -11,7 +11,7 @@ const SLIDE_MS = 500; // 넘어가는 시간 (아래 duration-500 과 같아야 
 // 무한 반복용 배열: 양 끝에 복제 장을 하나씩 둡니다. [마지막 복제, 1 ~ 마지막 장, 첫 장 복제]
 const TRACK = Array.from({ length: SLIDE_COUNT + 2 }, (_, position) => position);
 
-const headingClass = "absolute top-[418px] left-0 z-10 font-nanum-square-round text-[53px] leading-[75px] font-bold tracking-[-0.065em] whitespace-nowrap text-ink";
+const headingClass = "absolute top-[418px] left-0 z-10 text-[56px] leading-[75px] font-bold tracking-[-0.065em] whitespace-nowrap text-ink";
 
 interface HeroSlideProps {
     isFirst: boolean;
