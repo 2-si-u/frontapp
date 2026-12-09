@@ -48,8 +48,9 @@ export default function BabyshopHeader() {
                     <form
                         role="search"
                         onSubmit={(e) => { e.preventDefault(); router.push("/shop#products"); }}
-                        className="flex w-72 items-center gap-2 rounded-full bg-bs-cream px-4 py-2.5"
+                        className="flex h-12 w-72 items-center gap-3 rounded-full border border-[#E6EAE8] bg-white px-5 md:w-104"
                     >
+                        <button type="submit" aria-label="검색"><Search className="size-5 text-bs-sub" strokeWidth={1.5} /></button>
                         <input
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
@@ -57,7 +58,6 @@ export default function BabyshopHeader() {
                             aria-label="상품 검색"
                             className="w-full bg-transparent text-xs outline-none placeholder:text-bs-sub"
                         />
-                        <button type="submit" aria-label="검색"><Search className="size-4 text-bs-ink" /></button>
                     </form>
                 </div>
             )}

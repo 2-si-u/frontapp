@@ -6,8 +6,8 @@ import "./shop.css";
 
 export default function Layout({ children }: { children: ReactNode }) {
     return (
-        <div className="bg-white">
-            <Suspense fallback={null}><BabyshopHeader /></Suspense>
+        <div className="bs-shop bg-white">
+            <div className="hidden md:block"><Suspense fallback={null}><BabyshopHeader /></Suspense></div>
             <Suspense fallback={null}>{children}</Suspense>
             <Toast />
             <StoreHydration />

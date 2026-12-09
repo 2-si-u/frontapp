@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Product } from "@/types/shop/shop.type";
 import DescriptionSection from "./DescriptionSection";
+import ExpandableDetail from "./ExpandableDetail";
 import ReviewSection from "./ReviewSection";
 import InquirySection from "./InquirySection";
 import ShippingGuide from "./ShippingGuide";
@@ -60,7 +61,7 @@ export default function DetailTabs({ product }: { product: Product }) {
                 ))}
             </div>
             <div>
-                <section id="sec-desc" className="scroll-mt-40 pt-12 pb-24"><DescriptionSection product={product} /></section>
+                <section id="sec-desc" className="scroll-mt-40 pt-12 pb-24"><ExpandableDetail><DescriptionSection product={product} /></ExpandableDetail></section>
                 <section id="sec-review" className={SECTION}><ReviewSection key={myReviews} product={product} /></section>
                 <section id="sec-inquiry" className={SECTION}><InquirySection key={myInquiries} product={product} /></section>
                 <section id="sec-shipping" className={SECTION}><ShippingGuide /></section>

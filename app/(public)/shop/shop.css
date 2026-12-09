@@ -35,3 +35,12 @@
     --color-bs-cream: #F8F6F2;
     color: var(--color-bs-ink);
 }
+
+/* 모바일(768px 미만): 베이비샵은 앱처럼 자체 상단바를 쓴다. 사이트 공통 헤더·이동 경로·푸터를 숨기고 PC 전용 최소 폭을 푼다. */
+@media (max-width: 767px) {
+    body:has(.bs-shop) { min-width: 0; }
+    body:has(.bs-shop) > div > header,
+    body:has(.bs-shop) > div > footer,
+    body:has(.bs-shop) > div > main > nav { display: none; }
+    body:has(.bs-shop) > div > main { width: 100%; min-width: 0; }
+}

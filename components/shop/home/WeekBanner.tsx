@@ -14,13 +14,13 @@ export default function WeekBanner() {
                 </span>
                 <div>
                     <p className="text-lg font-bold">지금은 28주차, 설레는 준비를 시작할 때</p>
-                    <p className="mt-1 text-[11px] opacity-80">우리 아기를 만날 날을 생각하며, 필요한 준비물을 하나씩 살펴보세요.</p>
+                    <p className="mt-1 text-[11px]">우리 아기를 만날 날을 생각하며, 필요한 준비물을 하나씩 살펴보세요.</p>
                 </div>
             </div>
             <button
                 type="button"
                 onClick={() => showToast("나의 준비 목록은 곧 만나볼 수 있어요.")}
-                className="flex shrink-0 items-center gap-2 rounded-full bg-white px-6 py-3 text-xs font-bold text-bs-ink transition hover:bg-bs-yellow"
+                className="flex shrink-0 items-center gap-2 rounded-full bg-white px-6 py-3 text-xs font-bold text-bs-mint transition hover:bg-bs-yellow"
             >
                 나의 준비 목록 보기 <ArrowRight className="size-4" />
             </button>
