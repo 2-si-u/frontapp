@@ -14,38 +14,36 @@ export default function PostCard({ post }: PostCardProps) {
     return (
         <Link
             href={`/community/${post.id}`}
-            className={`flex h-[111px] items-center gap-4 rounded-feed-lg border border-line bg-white py-2 pr-3.5 pl-[23px] transition-colors hover:bg-surface-alt ${FOCUS_RING}`}
+            className={`flex min-h-[111px] items-center gap-4 rounded-feed-lg border border-line bg-white py-4 pr-3.5 pl-[23px] transition-colors hover:bg-surface-alt ${FOCUS_RING}`}
         >
             <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 text-[20px]">
+                <div className="flex items-center gap-2 text-[16px]">
                     {post.prefix && (
                         <>
-                            <span className="text-mute">{post.prefix}</span>
+                            <span className="shrink-0 text-mute">{post.prefix}</span>
                             <span aria-hidden="true" className="text-mute-light">·</span>
                         </>
                     )}
-                    <span className="text-mute-light">{formatRelativeTime(post.createdAt)}</span>
+                    <span className="shrink-0 text-mute-light">{formatRelativeTime(post.createdAt)}</span>
                 </div>
-                <h3 className="mt-3 truncate text-[20px] font-semibold text-ink">{post.title}</h3>
-                <div className="mt-3 flex items-center gap-3 text-[20px] text-mute">
-                    <span className="flex items-center gap-2">
-                        <AuthorAvatar imageUrl={post.authorImageUrl} fallback={post.authorName.slice(0, 1)} sizeClass="size-6" />
-                        {post.authorName}
-                    </span>
-                    <span aria-hidden="true" className="text-mute-light">|</span>
-                    <span className="flex items-center gap-4">
+                <h3 className="mt-2.5 truncate text-[20px] font-semibold text-ink">{post.title}</h3>
+                <div className="mt-2.5 flex items-center gap-2 text-[16px] text-mute">
+                    <AuthorAvatar imageUrl={post.authorImageUrl} fallback={post.authorName.slice(0, 1)} sizeClass="size-4" />
+                    <span className="truncate">{post.authorName}</span>
+                    <span aria-hidden="true" className="mx-1 text-xs text-mute-light/50">|</span>
+                    <span className="flex shrink-0 items-center gap-4">
                         <span className="flex items-center gap-1">
-                            <Eye aria-hidden="true" className="size-3.5" />
+                            <Eye aria-hidden="true" className="size-4" />
                             <span aria-hidden="true">{formatCount(post.viewCount)}</span>
                             <span className="sr-only">조회수 {formatCount(post.viewCount)}회</span>
                         </span>
                         <span className="flex items-center gap-1">
-                            <Heart aria-hidden="true" className="size-3.5" />
+                            <Heart aria-hidden="true" className="size-4" />
                             <span aria-hidden="true">{formatCount(post.likeCount)}</span>
                             <span className="sr-only">좋아요 {formatCount(post.likeCount)}개</span>
                         </span>
                         <span className="flex items-center gap-1">
-                            <MessageCircle aria-hidden="true" className="size-3.5" />
+                            <MessageCircle aria-hidden="true" className="size-4" />
                             <span aria-hidden="true">{formatCount(post.commentCount)}</span>
                             <span className="sr-only">댓글 {formatCount(post.commentCount)}개</span>
                         </span>

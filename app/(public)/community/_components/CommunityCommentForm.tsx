@@ -2,9 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
-import { useQuery } from "@tanstack/react-query";
 import { Send } from "lucide-react";
-import { myPageRequest, type MyDashboardData } from "@/api/user/my-page.api";
 import useAuthStore from "@/stores/useAuthStore";
 
 const MAX_COMMENT_LENGTH = 1000;
@@ -19,15 +17,11 @@ export default function CommunityCommentForm({ onSubmit }: CommunityCommentFormP
     const [isSubmitting, setIsSubmitting] = useState(false);
     const trimmed = draft.trim();
     const [failedImageUrl, setFailedImageUrl] = useState<string>();
-    const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-    // 마이페이지와 같은 캐시를 써서 프로필 사진을 바꾸면 여기에도 반영됩니다.
-    const { data } = useQuery({
-        queryKey: ["my-dashboard"],
-        queryFn: ({ signal }) => myPageRequest<MyDashboardData>("/users/me/dashboard", { signal }),
-        enabled: isAuthenticated,
-        retry: false,
-    });
-    const imageUrl = isAuthenticated ? data?.user_profile_image_url : null;
+    // 로그인 확인(/users/me)으로 받아 둔 내 정보를 씁니다. 비로그인이면 user 가 null 입니다.
+    const user = useAuthStore((state) => state.user);
+    const imageUrl = user?.user_profile_image_url;
+    // 사진이 없으면 댓글 목록과 같이 내 닉네임 첫 글자를 보여 줍니다.
+    const initial = user?.user_nickname.slice(0, 1);
 
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -42,7 +36,7 @@ export default function CommunityCommentForm({ onSubmit }: CommunityCommentFormP
             <span aria-hidden="true" className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-placeholder text-[20px]">
                 {imageUrl && imageUrl !== failedImageUrl
                     ? <Image src={imageUrl} alt="" fill sizes="36px" unoptimized className="object-cover" onError={() => setFailedImageUrl(imageUrl)} />
-                    : "🌱"}
+                    : (initial ?? "🌱")}
             </span>
             <label htmlFor="community-comment" className="sr-only">응원의 댓글 작성</label>
             <input
