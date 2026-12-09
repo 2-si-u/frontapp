@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { Eye } from "lucide-react";
 import useGuardianView from "@/hooks/pregnancy/useGuardianView";
+import { REGISTER_PREGNANCY_HREF } from "@/lib/pregnancy/default-mother";
 
 // 보호자가 산모의 임신 화면을 볼 때만 페이지 위에 보여 주는 안내입니다.
 export default function GuardianViewBanner() {
-    const { readOnly, motherName } = useGuardianView();
+    const { readOnly, motherName, hasOwnPregnancy } = useGuardianView();
     if (!readOnly) return null;
 
     return (
@@ -19,7 +20,10 @@ export default function GuardianViewBanner() {
                 </p>
                 <p className="mt-1 text-[20px] text-mute">{motherName}님의 임신 기록을 보고 있어요. 내용을 추가하거나 수정·삭제할 수 없어요.</p>
             </div>
-            <Link href="/my" className="shrink-0 text-[20px] font-bold text-brand-text hover:underline">마이페이지로</Link>
+            {!hasOwnPregnancy && (
+                <Link href={REGISTER_PREGNANCY_HREF} className="shrink-0 text-[20px] font-bold text-brand-text hover:underline">내 임신 등록</Link>
+            )}
+            <Link href="/my"className="shrink-0 text-[20px] font-bold text-brand-text hover:underline">마이페이지로</Link>
         </div>
     );
 }
