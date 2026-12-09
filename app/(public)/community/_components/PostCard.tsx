@@ -4,6 +4,7 @@ import { Eye, Heart, MessageCircle } from "lucide-react";
 import { formatCount, formatRelativeTime } from "@/lib/format";
 import type { FeedPost } from "@/types/community/communityFeed.type";
 import { FOCUS_RING } from "@/constants/community/feed";
+import AuthorAvatar from "./AuthorAvatar";
 
 interface PostCardProps {
     post: FeedPost;
@@ -28,9 +29,7 @@ export default function PostCard({ post }: PostCardProps) {
                 <h3 className="mt-3 truncate text-[20px] font-semibold text-ink">{post.title}</h3>
                 <div className="mt-3 flex items-center gap-3 text-[20px] text-mute">
                     <span className="flex items-center gap-2">
-                        <span aria-hidden="true" className="flex size-4 items-center justify-center rounded-full bg-brand-subtle text-[8px] font-bold text-brand-text">
-                            {post.authorName.slice(0, 1)}
-                        </span>
+                        <AuthorAvatar imageUrl={post.authorImageUrl} fallback={post.authorName.slice(0, 1)} sizeClass="size-6" />
                         {post.authorName}
                     </span>
                     <span aria-hidden="true" className="text-mute-light">|</span>

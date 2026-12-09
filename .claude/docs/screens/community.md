@@ -376,6 +376,7 @@ type Post = {
   authorTag: AuthorTag
   title: string
   authorName: string
+  authorImageUrl: string | null // 작성자 프로필 사진. 없으면 이름 첫 글자를 표시
   thumbnailUrl: string | null
   likeCount: number
   commentCount: number

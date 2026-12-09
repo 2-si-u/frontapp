@@ -6,6 +6,7 @@ import { createPostComment, deletePostComment } from "@/api/community/postIntera
 import type { ServerComment } from "@/types/community/community.type";
 import useRequestError from "@/hooks/community/useRequestError";
 import usePostComments, { getCommentsQueryKey } from "@/hooks/community/usePostComments";
+import AuthorAvatar from "./AuthorAvatar";
 import CommunityCommentForm from "./CommunityCommentForm";
 import RelativeTime from "./RelativeTime";
 
@@ -17,14 +18,15 @@ interface CommunityCommentSectionProps {
 interface CommentItemProps {
     name: string;
     avatar: string;
+    imageUrl: string | null;
     content: string;
     meta: ReactNode;
 }
 
-function CommentItem({ name, avatar, content, meta }: CommentItemProps) {
+function CommentItem({ name, avatar, imageUrl, content, meta }: CommentItemProps) {
     return (
         <li className="flex gap-3 border-b border-line py-[21px] first:pt-0 last:border-b-0 last:pb-0">
-            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-placeholder text-[20px]">{avatar}</span>
+            <AuthorAvatar imageUrl={imageUrl} fallback={avatar} sizeClass="size-9" />
             <div>
                 <p className="text-[20px] font-bold">{name}</p>
                 <p className="mt-1.5 text-[20px] leading-7 whitespace-pre-line">{content}</p>
@@ -94,6 +96,7 @@ export default function CommunityCommentSection({ postId, initialCount }: Commun
                         key={comment.id}
                         name={comment.authorName}
                         avatar={comment.authorName.slice(0, 1)}
+                        imageUrl={comment.authorImageUrl}
                         content={comment.content}
                         meta={
                             <>
