@@ -12,6 +12,7 @@ import PostOwnerActions from "./PostOwnerActions";
 import PostReportButton from "./PostReportButton";
 import PostViewCount from "./PostViewCount";
 import RelativeTime from "./RelativeTime";
+import AuthorAvatar from "./AuthorAvatar";
 
 interface PostDetailViewProps {
     post: CommunityPostDetail;
@@ -44,7 +45,7 @@ export default function PostDetailView({ post }: PostDetailViewProps) {
 
                     <div className="mt-[22px] flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                            <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-full bg-placeholder text-[20px]">{post.author.avatar}</span>
+                            <AuthorAvatar imageUrl={post.author.imageUrl} fallback={post.author.avatar} sizeClass="size-10" />
                             <div>
                                 <p className="text-[20px] font-bold">{post.author.name}</p>
                                 <p className="mt-0.5 text-[20px] text-mute-light">우리의 소중한 순간 나눠요</p>

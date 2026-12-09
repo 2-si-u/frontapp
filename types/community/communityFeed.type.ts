@@ -19,6 +19,7 @@ export interface FeedPost {
     prefix?: string; // 말머리
     title: string;
     authorName: string;
+    authorImageUrl: string | null;
     thumbnailUrl: string | null;
     likeCount: number;
     commentCount: number;

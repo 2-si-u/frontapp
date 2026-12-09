@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import { Send } from "lucide-react";
+import useAuthStore from "@/stores/useAuthStore";
 
 const MAX_COMMENT_LENGTH = 1000;
 
@@ -14,6 +16,12 @@ export default function CommunityCommentForm({ onSubmit }: CommunityCommentFormP
     const [draft, setDraft] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const trimmed = draft.trim();
+    const [failedImageUrl, setFailedImageUrl] = useState<string>();
+    // 로그인 확인(/users/me)으로 받아 둔 내 정보를 씁니다. 비로그인이면 user 가 null 입니다.
+    const user = useAuthStore((state) => state.user);
+    const imageUrl = user?.user_profile_image_url;
+    // 사진이 없으면 댓글 목록과 같이 내 닉네임 첫 글자를 보여 줍니다.
+    const initial = user?.user_nickname.slice(0, 1);
 
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -25,7 +33,11 @@ export default function CommunityCommentForm({ onSubmit }: CommunityCommentFormP
 
     return (
         <form onSubmit={handleSubmit} className="mt-3 flex h-[60px] items-center gap-3 rounded-feed-lg border border-line pr-2.5 pl-3.5">
-            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-placeholder text-[20px]">🌱</span>
+            <span aria-hidden="true" className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-placeholder text-[20px]">
+                {imageUrl && imageUrl !== failedImageUrl
+                    ? <Image src={imageUrl} alt="" fill sizes="36px" unoptimized className="object-cover" onError={() => setFailedImageUrl(imageUrl)} />
+                    : (initial ?? "🌱")}
+            </span>
             <label htmlFor="community-comment" className="sr-only">응원의 댓글 작성</label>
             <input
                 id="community-comment"
