@@ -21,6 +21,7 @@ import DoctorConnection, {
 import MyPosts from "./MyPosts";
 import ProfilePhoto from "./ProfilePhoto";
 import { formatFullDate } from "@/lib/format";
+import { pickDefaultMother, REGISTER_PREGNANCY_HREF } from "@/lib/pregnancy/default-mother";
 
 const card =
     "rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_4px_20px_#0623440a] md:p-8";
@@ -197,8 +198,9 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                 ? current.filter((item) => item !== key)
                 : [...current, key],
         );
+    const defaultLink = pickDefaultMother(linked);
     const activeLink =
-        linked.find((item) => item.id === selectedLink) ?? linked[0];
+        linked.find((item) => item.id === selectedLink) ?? defaultLink;
     const pastIndex = Math.min(history, Math.max(0, past.length - 1));
     const reload = () =>
         client.invalidateQueries({ queryKey: ["my-dashboard"] });
@@ -243,6 +245,13 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
             myPageRequest(`/users/me/dashboard/guardians/${id}`, {
                 method: "PATCH",
                 body: JSON.stringify({ action }),
+            }),
+        onSuccess: reload,
+    });
+    const defaultChoice = useMutation({
+        mutationFn: (linkId: number) =>
+            myPageRequest(`/users/me/dashboard/linked/${linkId}/default`, {
+                method: "PUT",
             }),
         onSuccess: reload,
     });
@@ -407,7 +416,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                             ))
                         ) : (
                             <Link
-                                href="/pregnancies/new"
+                                href={REGISTER_PREGNANCY_HREF}
                                 className="grid min-h-52 flex-1 place-content-center justify-items-center gap-3 rounded-2xl border border-dashed border-primary bg-teal-50/30 font-bold text-teal-800">
                                 <Plus className="size-6" />새 임신(아이) 등록
                             </Link>
@@ -643,24 +652,41 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                         {linked
                             .slice(0, shown("linked") ? undefined : 2)
                             .map((item) => (
-                                <button
-                                    key={item.id}
-                                    aria-pressed={activeLink?.id === item.id}
-                                    onClick={() => setSelectedLink(item.id)}
-                                    className="flex w-full justify-between rounded-2xl border border-transparent bg-slate-50 p-4 text-left aria-pressed:border-primary aria-pressed:bg-teal-50">
-                                    <span>
-                                        <strong>{item.name}</strong>
-                                        <span className="block text-[20px] text-slate-600">
-                                            {item.pregnancy.names.join(", ")}
+                                <div key={item.id} className="flex items-center gap-2">
+                                    <button
+                                        aria-pressed={activeLink?.id === item.id}
+                                        onClick={() => setSelectedLink(item.id)}
+                                        className="flex min-w-0 flex-1 justify-between gap-3 rounded-2xl border border-transparent bg-slate-50 p-4 text-left aria-pressed:border-primary aria-pressed:bg-teal-50">
+                                        <span className="min-w-0">
+                                            <strong>{item.name}</strong>
+                                            <span className="block text-[20px] text-slate-600">
+                                                {item.pregnancy.names.join(", ")}
+                                            </span>
                                         </span>
-                                    </span>
-                                    <span className="text-[20px] text-teal-800">
-                                        {activeLink?.id === item.id
-                                            ? "보는 중"
-                                            : "기록 보기"}
-                                    </span>
-                                </button>
+                                        <span className="shrink-0 text-[20px] text-teal-800">
+                                            {activeLink?.id === item.id
+                                                ? "보는 중"
+                                                : "기록 보기"}
+                                        </span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={secondary + " shrink-0 aria-pressed:border-primary aria-pressed:bg-teal-50 aria-pressed:text-teal-800"}
+                                        aria-pressed={defaultLink?.id === item.id}
+                                        aria-label={`${item.name}님을 기본 산모로 설정`}
+                                        disabled={defaultChoice.isPending}
+                                        onClick={() => defaultChoice.mutate(item.id)}>
+                                        {defaultLink?.id === item.id
+                                            ? "기본 산모"
+                                            : "기본으로 설정"}
+                                    </button>
+                                </div>
                             ))}
+                        {defaultChoice.error && (
+                            <p role="alert" className="text-[20px] text-red-700">
+                                {defaultChoice.error.message}
+                            </p>
+                        )}
                         {linked.length > 2 && (
                             <button
                                 className={secondary}

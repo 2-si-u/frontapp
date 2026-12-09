@@ -9,7 +9,7 @@ import NewInput, { changeHistoryValue, DEFAULT_GENDER, GENDER_VALUES, getLmpWeek
 import NewSummary from "./NewSummary";
 
 // 임신 등록 화면의 상태와 등록 요청을 맡고, 입력란(NewInput)과 등록 요약(NewSummary)을 합칩니다.
-export default function NewContainer() {
+export default function NewContainer({ registering }: { registering: boolean }) {
     // 입력받는 값은 총 임신 일수이고, 주·일은 여기서 계산합니다.
     const [totalDays, setTotalDays] = useState("");
     const weekCount = totalDays ? Math.floor(Number(totalDays) / 7) : null;
@@ -108,7 +108,7 @@ export default function NewContainer() {
     return (
         <main className="mx-auto w-full max-w-desktop-n pt-7 pb-20 font-pretendard text-ink">
             {/* 이미 임신 정보를 등록했다면 이 화면에 머물지 못하게 합니다(뒤로가기 포함). */}
-            <ExistingPregnancyRedirect />
+            <ExistingPregnancyRedirect toLinkedMother={!registering} />
             <h1 className="text-[32px] font-bold tracking-[-0.6px]">우리 아이를 등록해 주세요</h1>
             <p className="mt-3.5 text-[15px] text-mute">아기와 함께하는 소중한 여정을 시작해 보세요.</p>
 
