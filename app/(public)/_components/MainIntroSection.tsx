@@ -1,0 +1,105 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import "./main-intro.css";
+
+const STAGE_HEIGHT = 1017;
+const BAND_TOP = 186; // 화면 내용(문구·영상)이 놓이는 띠의 위치와 높이
+const BAND_HEIGHT = 640;
+const HEADER_HEIGHT = 80; // 공통 헤더(sticky)의 높이
+const SCRUB_DISTANCE = 4200; // 영상 전체를 지나가는 데 필요한 스크롤 거리(px). 클수록 아기가 천천히 움직입니다.
+const FOLLOW_SPEED = 0.14; // 영상이 스크롤 위치를 따라가는 부드러움 (클수록 빠르게 따라갑니다)
+const VIDEO_SRC = "/assets/videos/main-banner.mp4";
+
+// 화면 높이가 작아도 내용 띠(BAND)가 헤더 아래 가운데에 오도록 고정 위치를 정합니다.
+const STICKY_TOP = `min(${HEADER_HEIGHT}px, calc(${HEADER_HEIGHT}px + (100vh - ${HEADER_HEIGHT}px - ${BAND_HEIGHT}px) / 2 - ${BAND_TOP}px))`;
+
+const headingClass = "absolute top-[418px] left-0 z-10 text-[56px] leading-[75px] font-bold tracking-[-0.065em] whitespace-nowrap text-ink";
+
+// 메인 첫 화면: 서비스 소개 문구와 배너 영상. 화면이 고정된 채 스크롤에 따라 영상 프레임이 앞뒤로 움직입니다.
+export default function MainIntroSection() {
+    const trackRef = useRef<HTMLElement>(null);
+    const stageRef = useRef<HTMLDivElement>(null);
+    const videoRef = useRef<HTMLVideoElement>(null);
+
+    useEffect(() => {
+        const track = trackRef.current;
+        const stage = stageRef.current;
+        const video = videoRef.current;
+        if (!track || !stage || !video) return;
+        // 동작 줄이기를 켠 사용자에게는 영상을 움직이지 않습니다.
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        let frame = 0;
+        let current = 0; // 지금 보여 주는 영상 시각(초)
+        let target = 0; // 스크롤 위치가 가리키는 영상 시각(초)
+
+        // 스크롤 위치(0~1)를 영상 시각으로 바꿉니다. 화면이 고정되는 순간이 0, 풀리는 순간이 1 입니다.
+        const readTarget = () => {
+            const pinnedAt = parseFloat(getComputedStyle(stage).top) || 0;
+            const progress = Math.min(1, Math.max(0, (pinnedAt - track.getBoundingClientRect().top) / SCRUB_DISTANCE));
+            target = progress * (Number.isFinite(video.duration) ? video.duration : 0);
+        };
+
+        const step = () => {
+            frame = 0;
+            const gap = target - current;
+            if (Math.abs(gap) < 0.01) {
+                current = target;
+            } else {
+                current += gap * FOLLOW_SPEED;
+                frame = requestAnimationFrame(step);
+            }
+            // 이전 이동이 끝나기 전에 또 이동을 요청하면 끊겨 보이므로 한 번에 하나씩만 보냅니다.
+            if (!video.seeking && Math.abs(video.currentTime - current) > 0.001) video.currentTime = current;
+        };
+
+        const onScroll = () => {
+            readTarget();
+            if (!frame) frame = requestAnimationFrame(step);
+        };
+
+        video.addEventListener("loadedmetadata", onScroll);
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll);
+        onScroll();
+        return () => {
+            cancelAnimationFrame(frame);
+            video.removeEventListener("loadedmetadata", onScroll);
+            window.removeEventListener("scroll", onScroll);
+            window.removeEventListener("resize", onScroll);
+        };
+    }, []);
+
+    return (
+        <section ref={trackRef} className="intro-track relative" style={{ height: STAGE_HEIGHT + SCRUB_DISTANCE }} aria-label="서비스 소개">
+            <div ref={stageRef} className="intro-stage sticky overflow-hidden" style={{ top: STICKY_TOP, height: STAGE_HEIGHT }}>
+                {/* 장식 영상입니다. 아주 넓은 화면에서도 높이를 넘지 않도록 너비를 제한합니다. 소리가 없고 재생하지 않으며, 스크롤 위치에 맞춰 프레임만 바뀝니다. */}
+                <video
+                    ref={videoRef}
+                    src={VIDEO_SRC}
+                    muted
+                    playsInline
+                    preload="auto"
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    className="intro-video pointer-events-none absolute top-[506px] left-1/2 h-auto w-full max-w-[2100px] -translate-x-1/2 -translate-y-1/2"
+                />
+                <div className="relative mx-auto h-full w-330">
+                    <p className="absolute top-[339px] left-0 flex h-[45px] w-65 items-center justify-center rounded-pill bg-primary text-title font-bold text-white">
+                        <span aria-hidden="true" className="mr-2 size-1 rounded-full bg-white" />
+                        PARENTS &amp; BABY CARE
+                    </p>
+                    <h1 id="hero-heading" className={headingClass}>
+                        엄마, 아빠와 아기의 건강한 여정,<br />
+                        매일의 기록으로 <span className="text-primary">더 안심하게</span>
+                    </h1>
+                    <p className="absolute top-[602px] left-0 w-[600px] text-[20px] leading-[33px] tracking-[-0.02em] break-keep text-mute">
+                        NESTEP은 산모, 보호자, 의료진이 임신 기록, 초음파 앨범, 병원 기록,<br />
+                        증상, 일정까지 하나로 연결해 더 안전하고 든든한 임신 관리를 도와드립니다.
+                    </p>
+                </div>
+            </div>
+        </section>
+    );
+}
