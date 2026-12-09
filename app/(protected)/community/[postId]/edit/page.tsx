@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import CommunityEditForm from "@/app/(public)/community/_components/CommunityEditForm";
 
 export const metadata: Metadata = {
-    title: "이야기 수정하기 | NESTEP",
+    title: "NESTEP",
 };
 
 export default function Page({ params }: { params: Promise<{ postId: string }> }) {

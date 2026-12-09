@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 const CARDS = ["삼성", "신한", "KB국민", "NH농협", "롯데", "BC", "우리", "하나", "현대"];
 const INSTALLMENTS = ["일시불", "2개월", "3개월", "6개월"];
 
-const label = "block text-sm font-bold text-[#3D5F57]";
-const field = "mt-5 h-14 w-full max-w-[696px] rounded-xl border border-bs-mint bg-white px-5 text-left text-[15px]";
+const label = "block text-[20px] font-bold text-[#3D5F57]";
+const field = "mt-5 h-14 w-full max-w-[696px] rounded-xl border border-bs-mint bg-white px-5 text-left text-[20px]";
 
 interface Props {
     card: string;
@@ -48,7 +48,7 @@ export default function CardOptions({ card, installment, onCard, onInstallment }
                                 <li key={name}>
                                     <button type="button" role="option" aria-selected={card === name}
                                         onClick={() => { onCard(name); setOpen(false); trigger.current?.focus(); }}
-                                        className={cn("h-10 w-full rounded-lg px-3.5 text-left text-[15px] hover:bg-[#F0F8F5] focus-visible:bg-[#F0F8F5]", card === name ? "bg-[#F0F8F5] font-bold text-bs-mint" : "text-[#3D5F57]")}>
+                                        className={cn("h-10 w-full rounded-lg px-3.5 text-left text-[20px] hover:bg-[#F0F8F5] focus-visible:bg-[#F0F8F5]", card === name ? "bg-[#F0F8F5] font-bold text-bs-mint" : "text-[#3D5F57]")}>
                                         {name}
                                     </button>
                                 </li>

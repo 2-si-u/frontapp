@@ -20,10 +20,11 @@ export interface MyDashboardData {
     };
     pregnancies: PregnancySummary[];
     guardians: { id: number; name: string; names: string[]; approved: boolean; approved_at: string | null }[];
-    linked: { id: number; name: string; approved_at: string | null; pregnancy: PregnancySummary }[];
+    linked: { id: number; name: string; approved_at: string | null; is_default: boolean; pregnancy: PregnancySummary }[];
 }
 
 export interface CareDoctor { id: number; doctor_name: string; doctor_hospital: string }
+export interface CareHospital { id: number; hospital_name: string; hospital_address: string }
 export interface CareContext {
     requests: (CareDoctor & {
         doctor_id: number;

@@ -33,14 +33,14 @@ export default function ProductPicker({ choices, selected, onSelect, emptyTitle,
             {product ? (
                 <ProductThumb emoji={product.emoji} tint={product.tint} src={product.images[0]} alt={product.name} size="sm" className="size-22 shrink-0 rounded-[14px]" />
             ) : (
-                <span className="flex size-22 shrink-0 items-center justify-center rounded-[14px] bg-[#B8ECE3] text-center text-lg font-bold leading-[25px] text-[#00BFA5]" aria-hidden="true">BABY<br />SHOP</span>
+                <span className="flex size-22 shrink-0 items-center justify-center rounded-[14px] bg-[#B8ECE3] text-center text-[20px] font-bold leading-7 text-[#00BFA5]" aria-hidden="true">BABY<br />SHOP</span>
             )}
             <div className="min-w-0 flex-1" aria-live="polite">
                 <p className="truncate text-xl font-bold">{product ? product.name : emptyTitle}</p>
-                <p className="mt-2 truncate text-[13px] text-[#7C8B87]">{selected ? selected.desc : emptyDesc}</p>
+                <p className="mt-2 truncate text-[20px] text-[#7C8B87]">{selected ? selected.desc : emptyDesc}</p>
             </div>
             <button type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}
-                className="h-13 w-37.5 shrink-0 rounded-2xl border border-black/5 bg-white text-base font-bold transition hover:border-bs-mint">
+                className="h-13 w-37.5 shrink-0 rounded-2xl border border-black/5 bg-white text-[20px] font-bold transition hover:border-bs-mint">
                 {product ? "상품 변경" : "상품 선택"}
             </button>
 
@@ -52,7 +52,7 @@ export default function ProductPicker({ choices, selected, onSelect, emptyTitle,
                         <button type="button" aria-label="닫기" onClick={() => dialog.current?.close()}><X className="size-5" /></button>
                     </div>
                     {choices.length === 0 ? (
-                        <p className="py-14 text-center text-sm text-[#7C8B87]">선택할 수 있는 상품이 없어요.</p>
+                        <p className="py-14 text-center text-[20px] text-[#7C8B87]">선택할 수 있는 상품이 없어요.</p>
                     ) : (
                         <ul className="mt-5 max-h-110 space-y-2 overflow-y-auto">
                             {choices.map((c) => {
@@ -66,8 +66,8 @@ export default function ProductPicker({ choices, selected, onSelect, emptyTitle,
                                                 selected?.key === c.key ? "border-bs-mint bg-[#E6F8F5]" : "border-black/8 enabled:hover:border-bs-mint")}>
                                             <ProductThumb emoji={p.emoji} tint={p.tint} src={p.images[0]} size="sm" className="size-14 shrink-0 rounded-xl" />
                                             <span className="min-w-0">
-                                                <span className="block truncate text-[15px] font-bold">{p.name}</span>
-                                                <span className="mt-1 block truncate text-xs text-[#7C8B87]">{c.desc}</span>
+                                                <span className="block truncate text-[20px] font-bold">{p.name}</span>
+                                                <span className="mt-1 block truncate text-[20px] text-[#7C8B87]">{c.desc}</span>
                                             </span>
                                         </button>
                                     </li>

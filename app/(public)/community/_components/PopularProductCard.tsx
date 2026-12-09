@@ -21,14 +21,14 @@ export default function PopularProductCard({ products, fetchedAt, loading, error
     return (
         <section className="rounded-feed-lg border border-line bg-white px-5 pt-5 pb-2.5">
             <div className="flex items-center justify-between">
-                <h2 className="text-base leading-6 font-bold text-ink">오늘의 인기상품</h2>
-                <Link href="/shop" className={`text-xs font-bold text-brand-text ${FOCUS_RING}`}>더보기 →</Link>
+                <h2 className="text-[20px] leading-6 font-bold text-ink">오늘의 인기상품</h2>
+                <Link href="/shop" className={`text-base text-brand-text ${FOCUS_RING}`}>더보기 →</Link>
             </div>
-            <p className="mt-0.5 border-b border-line pb-2.5 text-[10px] leading-[14px] font-bold text-mute-light">베이비샵 · {baseDay} 09:00 기준</p>
+            <p className="mt-0.5 border-b border-line pb-2.5 text-base leading-7 text-mute-light">{baseDay} 09:00 기준</p>
             {message ? (
-                <p className="py-5 text-center text-xs text-mute">{message}</p>
+                <p className="py-5 text-center text-[20px] text-mute">{message}</p>
             ) : (
-                <ol className="mt-[9px] flex flex-col gap-2.5">
+                <ol className="mt-[9px] flex flex-col gap-5">
                     {products.map((product) => (
                         <ProductRankItem
                             key={product.id}

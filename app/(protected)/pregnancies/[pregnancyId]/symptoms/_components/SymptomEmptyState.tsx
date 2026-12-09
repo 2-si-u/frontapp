@@ -12,14 +12,14 @@ export default function SymptomEmptyState({ pregnancyId, canWrite }: { pregnancy
                 </span>
             </div>
             <h3 className="mt-[28px] text-[22px] font-bold leading-[33px] text-[#1B2340]">아직 기록된 증상이 없어요</h3>
-            {canWrite && <p className="mt-2 text-[13px] leading-6 text-[#A4AAB8]">
+            {canWrite && <p className="mt-2 text-[20px] leading-6 text-[#A4AAB8]">
                 오늘 몸 상태는 어떠세요?
                 <br />
                 첫 증상을 기록하면 날짜별로 모아서 보여드릴게요.
             </p>}
             {canWrite && <Link
                 href={`/pregnancies/${pregnancyId}/symptoms/today`}
-                className="mt-[32px] inline-flex h-[57px] w-[260px] items-center justify-center rounded-full bg-[#00CBA8] text-[16px] font-bold text-white shadow-[0_10px_24px_rgb(0_203_168/0.25)] transition-colors hover:bg-[#00B898] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A98C]">
+                className="mt-[32px] inline-flex h-[57px] w-[260px] items-center justify-center rounded-full bg-[#00CBA8] text-[20px] font-bold text-white shadow-[0_10px_24px_rgb(0_203_168/0.25)] transition-colors hover:bg-[#00B898] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A98C]">
                 + 첫 증상 기록하기
             </Link>}
         </div>

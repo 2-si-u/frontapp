@@ -1,0 +1,15 @@
+/* 앱 안내 영역의 배경 물결. 경계선 없이 가장자리가 번지며, 바깥쪽일수록 옅어집니다. 움직이지 않고 고정됩니다.
+   (CSS 가 전역으로 적용되므로 appdl- 접두어를 씁니다) */
+.appdl-ripple {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+}
+
+.appdl-ripple-outer {
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.04) 0%, rgb(255 255 255 / 0.08) 62%, rgb(255 255 255 / 0.2) 86%, rgb(255 255 255 / 0) 100%);
+}
+
+.appdl-ripple-middle {
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.08) 0%, rgb(255 255 255 / 0.14) 62%, rgb(255 255 255 / 0.3) 87%, rgb(255 255 255 / 0) 100%);
+}

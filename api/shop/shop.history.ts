@@ -20,7 +20,7 @@ const sample = (number: string, productId: number, option: string): Order => {
 // 목업: order-history.png 시안의 예시 주문 2건 (상품·금액은 실제 상품 데이터)
 export const SAMPLE_ORDERS: HistoryOrder[] = [
     { order: sample("N202611250001", 1, "크림 아이보리"), status: "shipping", note: "상품이 고객님께 가고 있어요." },
-    { order: sample("N202611180002", 12, "기본"), status: "delivered", note: "2026.11.20 도착" },
+    { order: sample("N202611180002", 12, "기본"), status: "delivered", note: "2026년 11월 20일 도착" },
 ];
 
 // 결제를 마친 주문의 상태 (배송 서버가 없어 결제 직후 상태에 머문다)

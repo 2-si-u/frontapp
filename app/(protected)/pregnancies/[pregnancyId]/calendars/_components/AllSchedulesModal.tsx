@@ -31,16 +31,16 @@ export default function AllSchedulesModal({ dateKey, gestation, totalCount, sche
             </div>
 
             <h3 className="mt-5 text-2xl font-extrabold">{formatDayTitle(dateKey)}</h3>
-            <p className="mt-1.5 text-small text-mute">
+            <p className="mt-1.5 text-[20px] text-mute">
                 {gestation ? `${gestation} · ` : ""}일정 {totalCount}개
             </p>
 
             <div className="mt-5 flex items-center justify-between">
-                <h4 className="flex items-center gap-2 text-base font-bold">
+                <h4 className="flex items-center gap-2 text-[20px] font-bold">
                     <span className={`size-2 rounded-pill ${kind.dot}`} aria-hidden="true" />
                     {kind.label}
                 </h4>
-                <span className="text-caption text-mute">{schedules.length}건</span>
+                <span className="text-[20px] text-mute">{schedules.length}건</span>
             </div>
 
             <ul className="mt-3 max-h-137 space-y-3 overflow-y-auto" tabIndex={schedules.length > VISIBLE_COUNT ? 0 : undefined} aria-label="일정 목록">
@@ -54,13 +54,13 @@ export default function AllSchedulesModal({ dateKey, gestation, totalCount, sche
                             <span className="min-w-0 flex-1">
                                 <span className="flex items-center justify-between gap-3">
                                     <span className="flex min-w-0 items-center gap-2">
-                                        <span className={`shrink-0 rounded-feed-md px-2 py-0.5 text-caption font-bold ${kind.chip}`}>{kind.label}</span>
-                                        <span className="truncate text-base font-bold">{schedule.calender_schedule_title}</span>
+                                        <span className={`shrink-0 rounded-feed-md px-2 py-0.5 text-[20px] font-bold ${kind.chip}`}>{kind.label}</span>
+                                        <span className="truncate text-[20px] font-bold">{schedule.calender_schedule_title}</span>
                                     </span>
-                                    <span className="shrink-0 text-small font-bold">{formatTimeLabel(schedule.calender_schedule_time)}</span>
+                                    <span className="shrink-0 text-[20px] font-bold">{formatTimeLabel(schedule.calender_schedule_time)}</span>
                                 </span>
-                                {schedule.calender_place && <span className="mt-1.5 block truncate text-caption text-mute">{schedule.calender_place}</span>}
-                                {schedule.calender_schedule_memo && <span className="mt-1 block truncate text-caption">{schedule.calender_schedule_memo}</span>}
+                                {schedule.calender_place && <span className="mt-1.5 block truncate text-[20px] text-mute">{schedule.calender_place}</span>}
+                                {schedule.calender_schedule_memo && <span className="mt-1 block truncate text-[20px]">{schedule.calender_schedule_memo}</span>}
                             </span>
                             {!readOnly && <ChevronRight size={16} className="shrink-0 text-mute" aria-hidden="true" />}
                         </button>

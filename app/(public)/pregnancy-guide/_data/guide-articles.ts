@@ -195,7 +195,7 @@ export const guideArticles: GuideArticle[] = [
             "file": "임신출산_지원혜택_모음.xlsx",
             "sheet": "혜택목록",
             "rows": "5",
-            "collectedAt": "2026.11.16"
+            "collectedAt": "2026년 11월 16일"
         }
     },
     {

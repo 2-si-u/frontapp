@@ -18,7 +18,7 @@ export default function PostSearchInput({ value, onChange, placeholder }: PostSe
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
                 placeholder={placeholder}
-                className={`h-[51px] w-full rounded-feed-sm border border-line pr-4 pl-11 text-sm text-ink placeholder:text-mute-light ${FOCUS_RING}`}
+                className={`h-[51px] w-full rounded-feed-sm border border-line pr-4 pl-11 text-base text-ink placeholder:text-mute-light ${FOCUS_RING}`}
             />
         </div>
     );

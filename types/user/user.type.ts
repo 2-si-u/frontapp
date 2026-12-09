@@ -11,6 +11,8 @@ export interface UserResponseDTO {
   user_phone: string;
   user_status: boolean;
   user_created_at: string;
+  // /users/me 응답에만 담깁니다. 프로필 사진이 없으면 null 입니다.
+  user_profile_image_url?: string | null;
 }
 
 

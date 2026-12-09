@@ -56,18 +56,18 @@ export default function CartPage() {
                     {cart.length === 0 ? (
                         <div className="py-24 text-center">
                             <p className="text-xl font-bold text-[#284C45]">장바구니가 비어 있어요</p>
-                            <p className="mt-3 text-sm text-bs-sub">마음에 드는 상품을 담아 보세요.</p>
-                            <Link href="/shop" className="mt-8 inline-block rounded-full bg-bs-mint px-14 py-4 text-xs font-bold text-white">베이비샵 둘러보기</Link>
+                            <p className="mt-3 text-[20px] text-bs-sub">마음에 드는 상품을 담아 보세요.</p>
+                            <Link href="/shop" className="mt-8 inline-block rounded-full bg-bs-mint px-14 py-4 text-[20px] font-bold text-white">베이비샵 둘러보기</Link>
                         </div>
                     ) : (
                         <>
                             <div className="mt-8.5 flex items-center justify-between">
-                                <label className="flex items-center gap-3 text-sm font-bold">
+                                <label className="flex items-center gap-3 text-[20px] font-bold">
                                     <Checkbox checked={allChecked} onChange={() => setUnchecked(allChecked ? cart.map(cartKey) : [])} />
                                     전체 선택 <span className="font-normal text-bs-sub">({selected.length}/{cart.length})</span>
                                 </label>
                                 <button type="button" onClick={() => selected.length ? removeFromCart(selected.map(cartKey)) : showToast("삭제할 상품을 선택해 주세요.")}
-                                    className="rounded-full border border-black/10 px-3 py-1.5 text-[11px]">선택 삭제</button>
+                                    className="rounded-full border border-black/10 px-3 py-1.5 text-[20px]">선택 삭제</button>
                             </div>
                             <ul className="mt-3 divide-y divide-black/8">
                                 {cart.map((item) => {
@@ -79,13 +79,13 @@ export default function CartPage() {
                                             <Checkbox aria-label={`${p.name} 선택`} checked={!unchecked.includes(key)}
                                                 onChange={() => setUnchecked((u) => (u.includes(key) ? u.filter((k) => k !== key) : [...u, key]))} />
                                             <Link href={`/shop/${p.id}`} className="relative shrink-0 self-start">
-                                                {PICK_BADGES[p.id] === "TOP 1" && <span className="absolute left-2 top-2 rounded-full bg-bs-mint px-2 py-0.5 text-[9px] font-bold text-white">BEST 01</span>}
+                                                {PICK_BADGES[p.id] === "TOP 1" && <span className="absolute left-2 top-2 rounded-full bg-bs-mint px-2 py-0.5 text-[20px] font-bold text-white">BEST 01</span>}
                                                 <ProductThumb emoji={p.emoji} tint={p.tint} src={p.images[0]} alt={p.name} className="size-27 rounded-2xl" />
                                             </Link>
                                             <div className="min-w-0 flex-1">
-                                                <p className="text-[11px] font-semibold text-bs-mint">{p.brand} · {CATEGORIES.find((c) => c.key === p.category)?.label}</p>
-                                                <p className="mt-1.5 truncate text-base font-bold">{p.name}</p>
-                                                <div className="mt-1.5 flex items-center gap-2.5 text-[11px] text-bs-sub">
+                                                <p className="text-[20px] font-semibold text-bs-mint">{p.brand} · {CATEGORIES.find((c) => c.key === p.category)?.label}</p>
+                                                <p className="mt-1.5 truncate text-[20px] font-bold">{p.name}</p>
+                                                <div className="mt-1.5 flex items-center gap-2.5 text-[20px] text-bs-sub">
                                                     {editing === key ? (
                                                         <label className="flex items-center gap-2">
                                                             옵션:
@@ -98,24 +98,24 @@ export default function CartPage() {
                                                         <>
                                                             <span>옵션: {item.option}</span>
                                                             <button type="button" onClick={() => (p.options.length > 1 ? setEditing(key) : showToast("선택할 수 있는 다른 옵션이 없어요."))}
-                                                                className="rounded-full border border-black/10 px-2.5 py-0.5 text-[10px] text-bs-ink">옵션 변경</button>
+                                                                className="rounded-full border border-black/10 px-2.5 py-0.5 text-[20px] text-bs-ink">옵션 변경</button>
                                                         </>
                                                     )}
                                                 </div>
                                                 <div className="mt-4 flex items-center gap-3">
                                                     <div className="flex items-center gap-5 rounded-full border border-black/10 px-4 py-2">
                                                         <button type="button" aria-label="수량 감소" disabled={item.quantity <= 1} onClick={() => setQuantity(key, item.quantity - 1)} className="disabled:opacity-30"><Minus className="size-3.5" /></button>
-                                                        <span className="w-4 text-center text-xs font-bold" aria-live="polite">{item.quantity}</span>
+                                                        <span className="w-4 text-center text-[20px] font-bold" aria-live="polite">{item.quantity}</span>
                                                         <button type="button" aria-label="수량 증가" disabled={item.quantity >= MAX_QUANTITY} onClick={() => setQuantity(key, item.quantity + 1)} className="disabled:opacity-30"><Plus className="size-3.5" /></button>
                                                     </div>
-                                                    <span className="rounded-full bg-bs-mint-soft/60 px-3 py-1 text-[10px] font-bold text-bs-mint">무료배송</span>
+                                                    <span className="rounded-full bg-bs-mint-soft/60 px-3 py-1 text-[20px] font-bold text-bs-mint">무료배송</span>
                                                 </div>
                                             </div>
                                             <div className="flex flex-col items-end justify-between">
                                                 <button type="button" aria-label={`${p.name} 삭제`} onClick={() => removeFromCart([key])}><X className="size-4 text-bs-sub" /></button>
                                                 <div className="text-right">
-                                                    <p className="text-[11px] text-bs-sub line-through">{formatPrice(p.originalPrice * item.quantity)}</p>
-                                                    <p className="flex items-baseline gap-2"><b className="text-base text-bs-mint">{discountRate(p)}%</b><b className="text-lg">{formatPrice(p.price * item.quantity)}</b></p>
+                                                    <p className="text-[20px] text-bs-sub line-through">{formatPrice(p.originalPrice * item.quantity)}</p>
+                                                    <p className="flex items-baseline gap-2"><b className="text-[20px] text-bs-mint">{discountRate(p)}%</b><b className="text-[20px]">{formatPrice(p.price * item.quantity)}</b></p>
                                                 </div>
                                             </div>
                                         </li>
@@ -128,23 +128,23 @@ export default function CartPage() {
 
                 <aside className="w-80 shrink-0 space-y-5">
                     <div className="rounded-3xl border border-black/8 p-6 shadow-[0_10px_20px_-8px_rgba(0,196,154,0.12)]">
-                        <h2 className="text-base font-bold">주문 예상 금액</h2>
-                        <dl className="mt-4 space-y-3 text-[13px] leading-[18px]">
+                        <h2 className="text-[20px] font-bold">주문 예상 금액</h2>
+                        <dl className="mt-4 space-y-3 text-[20px] leading-7">
                             <div className="flex justify-between"><dt className="text-bs-sub">총 상품 금액</dt><dd>{formatPrice(sum.original)}</dd></div>
                             <div className="flex justify-between"><dt className="text-bs-sub">상품 할인</dt><dd className="text-bs-mint">-{formatPrice(sum.discount)}</dd></div>
                             <div className="flex justify-between"><dt className="text-bs-sub">쿠폰 할인</dt><dd>0원</dd></div>
                             <div className="flex justify-between"><dt className="text-bs-sub">배송비</dt><dd>무료</dd></div>
                         </dl>
                         <div className="mt-4 flex items-center justify-between border-t border-black/10 pt-4">
-                            <span className="text-xs font-bold">결제 예정 금액</span>
+                            <span className="text-[20px] font-bold">결제 예정 금액</span>
                             <span className="text-2xl font-bold text-bs-mint">{formatPrice(sum.total)}</span>
                         </div>
-                        <p className="mt-4 rounded-xl bg-bs-mint-soft/60 py-2 text-center text-[11px] text-bs-mint">총 {formatPrice(sum.discount)} 할인받았어요 · {sum.point.toLocaleString("ko-KR")}P 적립 예정</p>
-                        <button type="button" onClick={order} className="mt-4 h-12 w-full rounded-full bg-bs-mint text-[15px] font-bold text-white transition hover:brightness-95">주문하기 ({selected.length})</button>
-                        <Link href="/shop" className="mt-4 flex h-11 items-center justify-center rounded-full border border-bs-mint text-sm font-bold text-bs-mint">쇼핑 계속하기</Link>
+                        <p className="mt-4 rounded-xl bg-bs-mint-soft/60 py-2 text-center text-[20px] text-bs-mint">총 {formatPrice(sum.discount)} 할인받았어요 · {sum.point.toLocaleString("ko-KR")}P 적립 예정</p>
+                        <button type="button" onClick={order} className="mt-4 h-12 w-full rounded-full bg-bs-mint text-[20px] font-bold text-white transition hover:brightness-95">주문하기 ({selected.length})</button>
+                        <Link href="/shop" className="mt-4 flex h-11 items-center justify-center rounded-full border border-bs-mint text-[20px] font-bold text-bs-mint">쇼핑 계속하기</Link>
                     </div>
-                    <div className="rounded-2xl bg-bs-cream px-5 py-4.5 text-[11px] text-bs-sub">
-                        <p className="flex items-center gap-2 text-xs font-bold text-bs-ink"><Truck className="size-5 text-bs-mint" /> 배송 안내</p>
+                    <div className="rounded-2xl bg-bs-cream px-5 py-4.5 text-[20px] text-bs-sub">
+                        <p className="flex items-center gap-2 text-[20px] font-bold text-bs-ink"><Truck className="size-5 text-bs-mint" /> 배송 안내</p>
                         <p className="mt-2">· 오후 2시 이전 결제 시 당일 출고돼요</p>
                         <p className="mt-1.5">· 제주 및 도서산간은 추가 배송비가 발생할 수 있어요</p>
                     </div>
@@ -154,8 +154,8 @@ export default function CartPage() {
             <YellowBanner className="mt-20 flex h-23.5 items-center gap-23 pl-25.75">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white"><Heart className="size-4 text-[#C9A91F]" /></span>
                 <div>
-                    <p className="text-[13px] font-bold text-[#5A4A00]">엄마의 쉼도, 소중한 준비니까.</p>
-                    <p className="mt-1 text-xs text-[#8A7D3A]">장바구니 상품은 30일 동안 보관돼요. 품절되거나 가격이 내려가면 알려드릴게요.</p>
+                    <p className="text-[20px] font-bold text-[#5A4A00]">엄마의 쉼도, 소중한 준비니까.</p>
+                    <p className="mt-1 text-[20px] text-[#8A7D3A]">장바구니 상품은 30일 동안 보관돼요. 품절되거나 가격이 내려가면 알려드릴게요.</p>
                 </div>
             </YellowBanner>
 
@@ -163,15 +163,15 @@ export default function CartPage() {
                 {SERVICES.map(({ icon: Icon, title, desc }) => (
                     <div key={title} className="flex items-center gap-6">
                         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/20"><Icon className="size-5" /></span>
-                        <div><p className="text-sm font-bold">{title}</p><p className="mt-1 text-[11px] opacity-80">{desc}</p></div>
+                        <div><p className="text-[20px] font-bold">{title}</p><p className="mt-1 text-[20px] opacity-80">{desc}</p></div>
                     </div>
                 ))}
             </MintBanner>
 
             <section className="mt-19">
-                <span className="inline-block rounded-full bg-bs-mint px-3 py-0.5 text-[10px] font-bold text-white">TOGETHER PICK</span>
+                <span className="inline-block rounded-full bg-bs-mint px-3 py-0.5 text-[20px] font-bold text-white">TOGETHER PICK</span>
                 <h2 className="mt-2 text-[23px] font-bold text-[#222222]">함께 담으면 좋은 상품</h2>
-                <p className="mt-2 text-xs text-bs-sub">장바구니 상품과 함께 많이 구매했어요</p>
+                <p className="mt-2 text-[20px] text-bs-sub">장바구니 상품과 함께 많이 구매했어요</p>
                 {/* 시안처럼 다섯 번째 카드는 오른쪽에 걸쳐 보이고, 옆으로 밀어 본다 */}
                 <div className="mt-21 flex gap-[30px] overflow-x-auto [scrollbar-width:none]">
                     {picks.map((p) => <RecommendCard key={p.id} product={p} badge={PICK_BADGES[p.id]} />)}

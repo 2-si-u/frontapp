@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import MobilePromoSlide from "./MobilePromoSlide";
+import RecordPromoSlide from "./RecordPromoSlide";
 
 const SLIDE_COUNT = 3; // 슬라이드 수. 페이지 표시는 막대 1개 + 점 2개입니다.
 const SWIPE_THRESHOLD = 80; // 이 거리(px) 이상 끌면 다음·이전 화면으로 넘깁니다.
@@ -11,39 +13,55 @@ const SLIDE_MS = 500; // 넘어가는 시간 (아래 duration-500 과 같아야 
 // 무한 반복용 배열: 양 끝에 복제 장을 하나씩 둡니다. [마지막 복제, 1 ~ 마지막 장, 첫 장 복제]
 const TRACK = Array.from({ length: SLIDE_COUNT + 2 }, (_, position) => position);
 
-const headingClass = "absolute top-[418px] left-0 z-10 font-nanum-square-round text-[53px] leading-[75px] font-bold tracking-[-0.065em] whitespace-nowrap text-ink";
+const headingClass = "absolute top-[418px] left-0 z-10 text-[56px] leading-[75px] font-bold tracking-[-0.065em] whitespace-nowrap text-ink";
 
-interface HeroSlideProps {
+interface IntroSlideProps {
     isFirst: boolean;
+}
+
+interface HeroSlideProps extends IntroSlideProps {
+    slide: number; // 0: 서비스 소개, 1: 모바일 홍보, 2: 기록 홍보
     isActive: boolean;
 }
 
-// 슬라이드 한 장. 지금은 모든 장이 같은 내용입니다. (장마다 다른 내용이 정해지면 여기서 나눕니다)
-function HeroSlide({ isFirst, isActive }: HeroSlideProps) {
+// 장마다의 배경색. 홍보 화면(2·3번)은 흰색이며, 휴대폰 그림자는 PhoneFrame 에서 함께 적용합니다.
+const SLIDE_BACKGROUNDS = ["", "bg-white", "bg-white"];
+
+// 첫 번째 슬라이드: 서비스 소개
+function IntroSlide({ isFirst }: IntroSlideProps) {
     // 문서의 대표 제목(h1)은 첫 장에만 둡니다.
     const Heading = isFirst ? "h1" : "p";
 
     return (
-        <div className="relative h-full w-full shrink-0" inert={!isActive}>
-            <div className="relative mx-auto h-full w-330">
-                <p className="absolute top-[339px] left-0 flex h-[45px] w-65 items-center justify-center rounded-pill bg-primary text-title font-bold text-white">
-                    <span aria-hidden="true" className="mr-2 size-1 rounded-full bg-white" />
-                    PARENTS &amp; BABY CARE
-                </p>
-                <Heading id={isFirst ? "hero-heading" : undefined} className={headingClass}>
-                    엄마, 아빠와 아기의 건강한 여정,<br />
-                    매일의 기록으로 <span className="text-primary">더 안심하게</span>
-                </Heading>
-                <p className="absolute top-[602px] left-0 w-[600px] text-[20px] leading-[33px] tracking-[-0.02em] break-keep text-mute">
-                    NESTEP은 산모, 보호자, 의료진이 임신 기록, 초음파 앨범, 병원 기록,<br />
-                    증상, 일정까지 하나로 연결해 더 안전하고 든든한 임신 관리를 도와드립니다.
-                </p>
-                {/* 일러스트 안의 말풍선은 장식 이미지이며 실제 회원 활동이 아닙니다. */}
-                {/* 원본 이미지를 재압축 없이(unoptimized) 원래 크기로 보여 줍니다. 이미지 아래쪽에 그려진 점은 잘라내고 실제 버튼으로 대신합니다. */}
-                <div className="absolute top-[186px] left-[585px] h-[640px] w-[697px] overflow-hidden">
-                    <Image src="/assets/images/main/hero-family.png" alt="" width={697} height={668} preload={isFirst} unoptimized draggable={false} />
-                </div>
+        <div className="relative mx-auto h-full w-330">
+            <p className="absolute top-[339px] left-0 flex h-[45px] w-65 items-center justify-center rounded-pill bg-primary text-title font-bold text-white">
+                <span aria-hidden="true" className="mr-2 size-1 rounded-full bg-white" />
+                PARENTS &amp; BABY CARE
+            </p>
+            <Heading id={isFirst ? "hero-heading" : undefined} className={headingClass}>
+                엄마, 아빠와 아기의 건강한 여정,<br />
+                매일의 기록으로 <span className="text-primary">더 안심하게</span>
+            </Heading>
+            <p className="absolute top-[602px] left-0 w-[600px] text-[20px] leading-[33px] tracking-[-0.02em] break-keep text-mute">
+                NESTEP은 산모, 보호자, 의료진이 임신 기록, 초음파 앨범, 병원 기록,<br />
+                증상, 일정까지 하나로 연결해 더 안전하고 든든한 임신 관리를 도와드립니다.
+            </p>
+            {/* 일러스트 안의 말풍선은 장식 이미지이며 실제 회원 활동이 아닙니다. */}
+            {/* 원본 이미지를 재압축 없이(unoptimized) 원래 크기로 보여 줍니다. 이미지 아래쪽에 그려진 점은 잘라내고 실제 버튼으로 대신합니다. */}
+            <div className="absolute top-[186px] left-[585px] h-[640px] w-[697px] overflow-hidden">
+                <Image src="/assets/images/main/hero-family.png" alt="" width={697} height={668} preload={isFirst} unoptimized draggable={false} />
             </div>
+        </div>
+    );
+}
+
+// 슬라이드 한 장: 순서에 맞는 화면을 고르고, 보이지 않는 장은 조작할 수 없게 합니다.
+function HeroSlide({ slide, isFirst, isActive }: HeroSlideProps) {
+    return (
+        <div className={`relative h-full w-full shrink-0 ${SLIDE_BACKGROUNDS[slide]}`} inert={!isActive}>
+            {slide === 0 && <IntroSlide isFirst={isFirst} />}
+            {slide === 1 && <MobilePromoSlide />}
+            {slide === 2 && <RecordPromoSlide />}
         </div>
     );
 }
@@ -86,6 +104,8 @@ export default function HeroSection() {
 
     const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
         if (event.button !== 0 || isOnClone) return;
+        // 슬라이드 안의 버튼을 누를 때는 끌기를 시작하지 않아야 클릭이 전달됩니다.
+        if ((event.target as HTMLElement).closest("button")) return;
         event.currentTarget.setPointerCapture(event.pointerId);
         startXRef.current = event.clientX;
         setDragX(0);
@@ -121,7 +141,7 @@ export default function HeroSection() {
                     className={`flex h-full ${isAnimated && !isDragging ? "transition-transform duration-500 ease-out motion-reduce:transition-none" : ""}`}
                     style={{ transform: `translateX(calc(${-position * 100}% + ${dragX ?? 0}px))` }}>
                     {TRACK.map((slot) => (
-                        <HeroSlide key={slot} isFirst={slot === 1} isActive={slot === position} />
+                        <HeroSlide key={slot} slide={(slot - 1 + SLIDE_COUNT) % SLIDE_COUNT} isFirst={slot === 1} isActive={slot === position} />
                     ))}
                 </div>
             </div>

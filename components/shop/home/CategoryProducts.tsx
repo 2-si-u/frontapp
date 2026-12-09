@@ -37,7 +37,7 @@ export default function CategoryProducts({ category }: { category: MenuCategory 
             ) : (
                 <section>
                     <SectionHeader large eyebrow={EYEBROWS[category]} title={title} />
-                    <p className="rounded-3xl bg-bs-cream py-20 text-center text-sm text-bs-sub">아직 준비 중인 상품이에요.</p>
+                    <p className="rounded-3xl bg-bs-cream py-20 text-center text-[20px] text-bs-sub">아직 준비 중인 상품이에요.</p>
                 </section>
             )}
         </div>

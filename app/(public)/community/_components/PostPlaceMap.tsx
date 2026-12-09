@@ -62,7 +62,7 @@ export default function PostPlaceMap({ name, latitude, longitude }: PostPlaceMap
             {key && <Script id={KAKAO_MAP_SCRIPT_ID} src={getKakaoMapSrc(key)} strategy="afterInteractive" onReady={handleReady} onError={handleError} />}
             <div ref={container} className="h-full w-full" />
             {(!key || status !== "ready") && (
-                <p className="absolute inset-0 flex items-center justify-center text-sm text-mute">
+                <p className="absolute inset-0 flex items-center justify-center text-[20px] text-mute">
                     {!key || status === "failed" ? "지도를 불러오지 못했습니다." : "지도를 불러오고 있습니다."}
                 </p>
             )}

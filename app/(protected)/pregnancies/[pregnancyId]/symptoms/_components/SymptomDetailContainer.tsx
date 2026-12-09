@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SymptomApiError, deleteSymptomRecordApi, getSymptomDetailApi } from "@/api/symptoms/symptom.api";
 import { getPregnancyHomeApi } from "@/api/pregnancies/pregnancy-home.api";
 import { formatGestation, getTodayKey } from "@/lib/calender";
-import { formatDotDate } from "@/lib/symptom-view";
+import { formatShortDate } from "@/lib/symptom-view";
 import useGuardianView from "@/hooks/pregnancy/useGuardianView";
 import useAuthStore from "@/stores/useAuthStore";
 import SafetyNotice from "./SafetyNotice";
@@ -67,7 +67,7 @@ export default function SymptomDetailContainer({ pregnancyId, recordId }: { preg
                 </h1>
                 <Link
                     href={unauthorized ? `/login?redirect=${encodeURIComponent(`${listHref}/${recordId}`)}` : missingRecord ? listHref : "/my"}
-                    className="mt-6 inline-flex h-12 items-center rounded-pill bg-brand px-6 text-small font-bold text-white hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-text">
+                    className="mt-6 inline-flex h-12 items-center rounded-pill bg-brand px-6 text-[20px] font-bold text-white hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-text">
                     {unauthorized ? "로그인" : missingRecord ? "증상 기록 목록" : "마이페이지"}
                 </Link>
             </section>
@@ -78,11 +78,11 @@ export default function SymptomDetailContainer({ pregnancyId, recordId }: { preg
         return (
             <section role="alert" className="rounded-feed-lg border border-line p-12 text-center font-pretendard text-ink">
                 <h1 className="text-xl font-bold">증상 기록을 불러오지 못했어요</h1>
-                <p className="mt-2 text-small text-mute">{detailQuery.error.message}</p>
+                <p className="mt-2 text-[20px] text-mute">{detailQuery.error.message}</p>
                 <button
                     type="button"
                     onClick={() => detailQuery.refetch()}
-                    className="mt-6 inline-flex h-12 items-center rounded-pill bg-brand px-6 text-small font-bold text-white hover:bg-brand-hover">
+                    className="mt-6 inline-flex h-12 items-center rounded-pill bg-brand px-6 text-[20px] font-bold text-white hover:bg-brand-hover">
                     다시 시도
                 </button>
             </section>
@@ -98,13 +98,13 @@ export default function SymptomDetailContainer({ pregnancyId, recordId }: { preg
     const viewDetail = { ...detail, writable: detail.writable && canWrite };
 
     const handleDelete = () => {
-        if (!window.confirm(`${formatDotDate(detail.record_date)} 증상 기록을 삭제할까요? 삭제한 기록은 되돌릴 수 없어요.`)) return;
+        if (!window.confirm(`${formatShortDate(detail.record_date)} 증상 기록을 삭제할까요? 삭제한 기록은 되돌릴 수 없어요.`)) return;
         setDeleteError(null);
         deleteMutation.mutate();
     };
 
     return (
-        <div className="font-pretendard">
+        <div className="font-pretendard text-[20px]">
             <div className="grid grid-cols-[minmax(0,1fr)_422px] items-start gap-6">
                 <SymptomDetailMain
                     pregnancyId={pregnancyId}

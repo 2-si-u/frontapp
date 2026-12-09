@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { REGISTER_PREGNANCY_HREF } from "@/lib/pregnancy/default-mother";
 import type { MainJourneyDTO, MainStatus } from "@/types/main/main.type";
 
 // 타임라인의 눈금 주차와 가로 위치(px, 1320 본문 기준). 시안처럼 구간 폭이 모두 같습니다.
@@ -72,14 +73,14 @@ export default function JourneySection({ status, journey, onRetry }: JourneySect
                     <span aria-hidden="true" className="size-2 rounded-full bg-ink" />
                     MY PREGNANCY JOURNEY
                 </p>
-                <h2 id="journey-heading" className="absolute inset-x-0 top-[194px] text-center font-nanum-square-round text-[52px] leading-[70px] font-extrabold text-ink">우리의 40주 여정</h2>
+                <h2 id="journey-heading" className="absolute inset-x-0 top-[194px] text-center text-[56px] leading-[70px] font-bold text-ink">우리의 40주 여정</h2>
                 <p className="absolute inset-x-0 top-[273px] text-center text-[20px] leading-[30px] text-ink">하루하루 더 가까워지는 엄마와 아기의 특별한 여정을 함께해요.</p>
 
                 <div className="absolute top-[363px] left-[274px] flex h-[177px] w-[772px] items-center rounded-[20px] bg-white/50" aria-live="polite">
                     {status === "empty" ? (
                         <div className="flex w-full items-center justify-between gap-8 px-14">
                             <p className="text-[20px] font-bold break-keep text-ink">임신 정보를 등록하면 40주 여정이 시작돼요.</p>
-                            <Link href="/pregnancies/new" className={actionClass}>임신 정보 등록</Link>
+                            <Link href={REGISTER_PREGNANCY_HREF} className={actionClass}>임신 정보 등록</Link>
                         </div>
                     ) : status === "error" ? (
                         <div className="flex w-full items-center justify-between gap-8 px-14" role="alert">
@@ -112,7 +113,7 @@ export default function JourneySection({ status, journey, onRetry }: JourneySect
 
                 {journey && (
                     <div className="absolute top-[565px] w-[276px] -translate-x-1/2" style={{ left: babyX }}>
-                        <p className="flex h-[66px] items-center justify-center rounded-pill bg-surface font-nanum-square-round text-[32px] font-extrabold whitespace-nowrap text-mute" style={{ transform: `translateX(${bubbleShift}px)` }}>
+                        <p className="flex h-[66px] items-center justify-center rounded-pill bg-surface text-[32px] font-extrabold whitespace-nowrap text-mute" style={{ transform: `translateX(${bubbleShift}px)` }}>
                             지금, {weeks}
                         </p>
                         <span aria-hidden="true" className="absolute top-[66px] left-1/2 -translate-x-1/2 border-x-[11px] border-t-[18px] border-x-transparent border-t-surface" />

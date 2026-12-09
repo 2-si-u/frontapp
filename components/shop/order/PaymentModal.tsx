@@ -48,11 +48,11 @@ export default function PaymentModal({ method, title, amount, onClose, onPaid }:
         <dialog ref={ref} onCancel={(e) => { e.preventDefault(); if (!paying) onClose(); }} aria-labelledby="pay-title"
             className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-3xl p-8 backdrop:bg-black/40">
             <form onSubmit={submit}>
-                <h2 id="pay-title" className="text-lg font-bold text-[#284C45]">{title}</h2>
-                <p className="mt-1 text-[11px] text-bs-sub">테스트 결제창이에요. 실제로 결제되지 않아요.</p>
+                <h2 id="pay-title" className="text-[20px] font-bold text-[#284C45]">{title}</h2>
+                <p className="mt-1 text-[20px] text-bs-sub">테스트 결제창이에요. 실제로 결제되지 않아요.</p>
                 <p className="mt-5 text-right text-2xl font-bold text-bs-mint">{formatPrice(amount)}</p>
                 {FIELDS[method].map((f, i) => (
-                    <label key={f.label} className="mt-4 flex items-center justify-between text-xs">
+                    <label key={f.label} className="mt-4 flex items-center justify-between text-[20px]">
                         {f.label}
                         <select value={values[i]} disabled={paying} onChange={(e) => setValues((v) => v.map((x, j) => (j === i ? e.target.value : x)))}
                             className="w-52 rounded-xl border border-black/10 bg-white px-3 py-2.5">
@@ -61,8 +61,8 @@ export default function PaymentModal({ method, title, amount, onClose, onPaid }:
                     </label>
                 ))}
                 <div className="mt-7 flex gap-3">
-                    <button type="button" disabled={paying} onClick={onClose} className="flex-1 rounded-full border border-black/10 py-3 text-xs font-bold disabled:opacity-40">취소</button>
-                    <button type="submit" disabled={paying} className="flex-[1.6] rounded-full bg-bs-mint py-3 text-xs font-bold text-white disabled:opacity-60">
+                    <button type="button" disabled={paying} onClick={onClose} className="flex-1 rounded-full border border-black/10 py-3 text-[20px] font-bold disabled:opacity-40">취소</button>
+                    <button type="submit" disabled={paying} className="flex-[1.6] rounded-full bg-bs-mint py-3 text-[20px] font-bold text-white disabled:opacity-60">
                         {paying ? "처리 중..." : method === "deposit" ? "입금 신청하기" : "결제 승인"}
                     </button>
                 </div>

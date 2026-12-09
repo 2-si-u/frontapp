@@ -4,7 +4,7 @@ import SupportListContainer from "./_components/SupportListContainer";
 import SupportNotice from "./_components/SupportNotice";
 
 export const metadata: Metadata = {
-    title: "정부 지원 정책 | NESTEP",
+    title: "NESTEP",
     description: "임신·출산·육아 정부 지원 정책을 찾아보세요.",
 };
 

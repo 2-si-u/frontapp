@@ -9,7 +9,7 @@ import { saveProfileImage, type MyDashboardData } from "@/api/user/my-page.api";
 const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const acceptedFiles = [...allowedTypes, ".jpg", ".jpeg", ".png", ".webp"].join(",");
 const maxImageBytes = 5 * 1024 * 1024;
-const button = "rounded-full border border-slate-200 px-5 py-2 text-sm font-bold enabled:cursor-pointer disabled:cursor-default disabled:opacity-40";
+const button = "rounded-full border border-slate-200 px-5 py-2 text-[20px] font-bold enabled:cursor-pointer disabled:cursor-default disabled:opacity-40";
 
 export default function ProfilePhoto({ savedUrl }: { savedUrl: string | null }) {
     const fileInputId = useId();
@@ -92,7 +92,7 @@ export default function ProfilePhoto({ savedUrl }: { savedUrl: string | null }) 
                 onClick={() => { if (selection) upload.mutate(selection.file); }}>{upload.isPending ? "저장 중…" : "저장"}</button>
             <button type="button" className={button} disabled={!canChange} onClick={cancelPhoto}>취소</button>
         </div>
-        {(error || upload.error) && <p role="alert" className="mt-2 text-sm text-red-700">{error || upload.error?.message}</p>}
+        {(error || upload.error) && <p role="alert" className="mt-2 text-[20px] text-red-700">{error || upload.error?.message}</p>}
         {upload.isSuccess && <p role="status" className="sr-only">프로필 사진을 저장했어요.</p>}
     </div>;
 }

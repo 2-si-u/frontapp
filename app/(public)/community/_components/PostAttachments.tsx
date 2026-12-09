@@ -94,7 +94,7 @@ export default function PostAttachments({ attachments, postId }: PostAttachments
                     {place.latitude != null && place.longitude != null && (
                         <PostPlaceMap name={place.name} latitude={place.latitude} longitude={place.longitude} />
                     )}
-                    <div className="flex items-center gap-3 rounded-feed-lg bg-placeholder p-4 text-sm">
+                    <div className="flex items-center gap-3 rounded-feed-lg bg-placeholder p-4 text-[20px]">
                         <MapPin aria-hidden="true" className="size-5 shrink-0 text-primary" />
                         <div>
                             <p className="font-bold">{place.name}</p>
@@ -105,8 +105,8 @@ export default function PostAttachments({ attachments, postId }: PostAttachments
             )}
             {poll && (
                 <div className="rounded-feed-lg border border-line p-5">
-                    <p className="text-base font-bold">📊 {poll.question}</p>
-                    {allowMultiple && <p className="mt-1 text-xs text-mute">복수 선택 가능 · {voterCount}명 참여</p>}
+                    <p className="text-[20px] font-bold">📊 {poll.question}</p>
+                    {allowMultiple && <p className="mt-1 text-[20px] text-mute">복수 선택 가능 · {voterCount}명 참여</p>}
                     <ul className="mt-4 space-y-2">
                         {poll.options.map((option, index) => {
                             const percent = total ? Math.round((votes[index] / total) * 100) : 0;
@@ -117,7 +117,7 @@ export default function PostAttachments({ attachments, postId }: PostAttachments
                                         onClick={() => handleOptionClick(index)}
                                         disabled={hasVoted || isVoting}
                                         aria-pressed={voted.includes(index) || selected.includes(index)}
-                                        className={`relative h-11 w-full overflow-hidden rounded-lg border px-4 text-left text-sm ${voted.includes(index) || selected.includes(index) ? "border-primary font-bold" : "border-line"}`}
+                                        className={`relative h-11 w-full overflow-hidden rounded-lg border px-4 text-left text-[20px] ${voted.includes(index) || selected.includes(index) ? "border-primary font-bold" : "border-line"}`}
                                     >
                                         {hasVoted && <span aria-hidden="true" className="absolute inset-y-0 left-0 bg-primary/15" style={{ width: `${percent}%` }} />}
                                         <span className="relative flex justify-between"><span>{option}</span>{hasVoted && <span>{percent}% ({votes[index]})</span>}</span>
@@ -131,7 +131,7 @@ export default function PostAttachments({ attachments, postId }: PostAttachments
                             type="button"
                             onClick={() => submitVote([...selected].sort((a, b) => a - b))}
                             disabled={selected.length === 0 || isVoting}
-                            className="mt-4 h-11 w-full rounded-lg bg-primary text-sm font-bold text-white hover:bg-brand-hover disabled:opacity-40"
+                            className="mt-4 h-11 w-full rounded-lg bg-primary text-[20px] font-bold text-white hover:bg-brand-hover disabled:opacity-40"
                         >
                             투표하기
                         </button>

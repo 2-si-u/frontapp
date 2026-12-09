@@ -71,8 +71,8 @@ export default function PostReportButton({ postId }: PostReportButtonProps) {
                 <ReportDialog onClose={close}>
                     {done ? (
                         <div className="text-center">
-                            <p className="text-lg font-bold">신고가 접수되었어요</p>
-                            <p className="mt-2 text-sm leading-6 text-mute">
+                            <p className="text-[20px] font-bold">신고가 접수되었어요</p>
+                            <p className="mt-2 text-[20px] leading-6 text-mute">
                                 운영자가 내용을 확인한 뒤 처리할게요.
                                 <br />
                                 같은 글은 한 번만 신고할 수 있어요.
@@ -92,8 +92,8 @@ export default function PostReportButton({ postId }: PostReportButtonProps) {
                                 if (reason) report.mutate();
                             }}
                         >
-                            <h2 className="text-lg font-bold">게시글 신고</h2>
-                            <p className="mt-1 text-sm text-mute">신고 사유를 선택해 주세요. 신고자는 작성자에게 공개되지 않아요.</p>
+                            <h2 className="text-[20px] font-bold">게시글 신고</h2>
+                            <p className="mt-1 text-[20px] text-mute">신고 사유를 선택해 주세요. 신고자는 작성자에게 공개되지 않아요.</p>
                             <fieldset className="mt-5 space-y-2">
                                 <legend className="sr-only">신고 사유</legend>
                                 {REASONS.map((item) => (
@@ -110,13 +110,13 @@ export default function PostReportButton({ postId }: PostReportButtonProps) {
                                             className="mt-1 accent-brand"
                                         />
                                         <span>
-                                            <span className="block text-sm font-bold">{item.label}</span>
-                                            <span className="mt-0.5 block text-xs text-mute">{item.hint}</span>
+                                            <span className="block text-[20px] font-bold">{item.label}</span>
+                                            <span className="mt-0.5 block text-[20px] text-mute">{item.hint}</span>
                                         </span>
                                     </label>
                                 ))}
                             </fieldset>
-                            <label className="mt-4 block text-sm font-bold" htmlFor="report-note">
+                            <label className="mt-4 block text-[20px] font-bold" htmlFor="report-note">
                                 상세 내용 <span className="font-normal text-mute-light">(선택)</span>
                             </label>
                             <textarea
@@ -126,11 +126,11 @@ export default function PostReportButton({ postId }: PostReportButtonProps) {
                                 value={note}
                                 onChange={(event) => setNote(event.target.value)}
                                 placeholder="운영자가 판단하는 데 도움이 되는 내용을 적어 주세요."
-                                className="mt-2 w-full resize-none rounded-2xl border border-line px-4 py-3 text-sm outline-none focus:border-brand"
+                                className="mt-2 w-full resize-none rounded-2xl border border-line px-4 py-3 text-[20px] outline-none focus:border-brand"
                             />
                             <p
                                 id="report-warning"
-                                className="mt-4 flex gap-2 rounded-2xl bg-surface-alt px-4 py-3 text-xs leading-5 text-mute"
+                                className="mt-4 flex gap-2 rounded-2xl bg-surface-alt px-4 py-3 text-[20px] leading-7 text-mute"
                             >
                                 <TriangleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-warning" />
                                 <span>

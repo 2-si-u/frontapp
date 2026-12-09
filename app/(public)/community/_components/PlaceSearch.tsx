@@ -70,8 +70,8 @@ export default function PlaceSearch({ value, onChange, onRemove }: PlaceSearchPr
         <div>
             {key && <Script id={KAKAO_MAP_SCRIPT_ID} src={getKakaoMapSrc(key)} strategy="afterInteractive" onReady={handleReady} onError={handleError} />}
             <div className="flex items-center justify-between gap-4">
-                <p className="text-sm font-bold">📍 장소</p>
-                <button type="button" aria-label="장소 삭제" onClick={onRemove} className="shrink-0 text-sm font-bold text-primary hover:underline">삭제</button>
+                <p className="text-[20px] font-bold">📍 장소</p>
+                <button type="button" aria-label="장소 삭제" onClick={onRemove} className="shrink-0 text-[20px] font-bold text-primary hover:underline">삭제</button>
             </div>
             <div className="mt-3 flex gap-2">
                 <input
@@ -80,18 +80,18 @@ export default function PlaceSearch({ value, onChange, onRemove }: PlaceSearchPr
                     onKeyDown={handleKeyDown}
                     placeholder="장소 이름이나 주소로 검색 (예: 강남 산부인과)"
                     aria-label="장소 검색어"
-                    className="h-12 w-full rounded-xl border border-[#E1E9E4] px-4 text-base outline-none placeholder:text-[#98A89F] focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+                    className="h-12 w-full rounded-xl border border-[#E1E9E4] px-4 text-[20px] outline-none placeholder:text-[#98A89F] focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                 />
                 <button
                     type="button"
                     onClick={search}
                     disabled={status !== "ready" || !keyword.trim()}
-                    className="shrink-0 rounded-xl bg-primary px-6 text-sm font-bold text-white hover:opacity-90 disabled:opacity-40"
+                    className="shrink-0 rounded-xl bg-primary px-6 text-[20px] font-bold text-white hover:opacity-90 disabled:opacity-40"
                 >
                     검색
                 </button>
             </div>
-            <p role="status" className="mt-2 text-sm text-[#8A9A90] empty:hidden">
+            <p role="status" className="mt-2 text-[20px] text-[#8A9A90] empty:hidden">
                 {unavailable ? "지도를 불러오지 못해 장소를 검색할 수 없어요." : message}
             </p>
 
@@ -100,8 +100,8 @@ export default function PlaceSearch({ value, onChange, onRemove }: PlaceSearchPr
                     {results.map((result) => (
                         <li key={result.id}>
                             <button type="button" onClick={() => select(result)} className="w-full px-4 py-3 text-left hover:bg-[#F4F7F5]">
-                                <span className="block text-sm font-bold">{result.place_name}</span>
-                                <span className="mt-0.5 block text-xs text-[#8A9A90]">{result.road_address_name || result.address_name}</span>
+                                <span className="block text-[20px] font-bold">{result.place_name}</span>
+                                <span className="mt-0.5 block text-[20px] text-[#8A9A90]">{result.road_address_name || result.address_name}</span>
                             </button>
                         </li>
                     ))}
@@ -112,10 +112,10 @@ export default function PlaceSearch({ value, onChange, onRemove }: PlaceSearchPr
                 <div className="mt-4 space-y-3">
                     <div className="flex items-start justify-between gap-4">
                         <div>
-                            <p className="text-sm font-bold">{value.name}</p>
-                            {value.address && <p className="mt-0.5 text-xs text-[#8A9A90]">{value.address}</p>}
+                            <p className="text-[20px] font-bold">{value.name}</p>
+                            {value.address && <p className="mt-0.5 text-[20px] text-[#8A9A90]">{value.address}</p>}
                         </div>
-                        <button type="button" onClick={() => onChange(null)} className="shrink-0 text-sm font-bold text-primary hover:underline">선택 해제</button>
+                        <button type="button" onClick={() => onChange(null)} className="shrink-0 text-[20px] font-bold text-primary hover:underline">선택 해제</button>
                     </div>
                     {value.latitude != null && value.longitude != null && (
                         <PostPlaceMap name={value.name} latitude={value.latitude} longitude={value.longitude} />

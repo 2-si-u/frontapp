@@ -194,7 +194,8 @@ icon 22×22, icon padding 10
 
 | 항목 | 값 |
 |---|---|
-| 카드 크기 | 682 × 111 |
+| 카드 크기 | 가로 682, 세로 최소 111 (내용에 맞춰 늘어남) |
+| 내부 배치 | 말머리 · 시간 → 제목 → 작성자 옆에 조회수·좋아요·댓글 순 |
 | 카드 간격 | 25 |
 | radius | 14, border 1px `--border` |
 | 내부 좌측 패딩 | 23 |
@@ -289,7 +290,7 @@ icon 22×22, icon padding 10
 | [최신글] 클릭 | — | 작성일 내림차순 정렬, 페이지 1로 초기화, 카테고리·검색어 유지 |
 | 선택 표시 | — | 텍스트 `--text` Bold + 하단 2px `--brand-text` 바, 비선택은 `--muted-light` |
 
-최초 진입 시 "인기글" 선택 상태.
+최초 진입 시 "최신글" 선택 상태.
 
 ### 중앙 — 게시글 카드
 
@@ -376,6 +377,7 @@ type Post = {
   authorTag: AuthorTag
   title: string
   authorName: string
+  authorImageUrl: string | null // 작성자 프로필 사진. 없으면 이름 첫 글자를 표시
   thumbnailUrl: string | null
   likeCount: number
   commentCount: number
@@ -444,7 +446,7 @@ GET /api/posts?category=all&sort=popular&q=&page=1&size=10
 
 | 항목 | 규칙 |
 |---|---|
-| 작성 시각 | `createdAt` 기준 상대 시간 ("35분 전"). 24시간 초과 시 "N일 전", 7일 초과 시 `YYYY.MM.DD` |
+| 작성 시각 | `createdAt` 기준 상대 시간 ("35분 전"). 24시간 초과 시 "N일 전", 7일 초과 시 `YY년 M월 D일` (예: 26년 12월 5일) |
 | 가격 | 천 단위 콤마 + "원" |
 | 할인율 | `32%` 형식, 0이면 표시하지 않음 |
 | 좋아요·댓글 | 999 초과 시 `999+` |

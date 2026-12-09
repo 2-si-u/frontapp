@@ -5,6 +5,7 @@ export type CommunityCategory = "임신 이야기" | "육아 이야기" | "우�
 export interface CommunityAuthor {
     name: string;
     avatar: string;
+    imageUrl?: string | null;
 }
 
 // 화면에서 사용하는 게시글 형식입니다. 백엔드 DTO가 정해지면 응답을 이 형식에 맞춥니다.
@@ -42,6 +43,7 @@ export interface PostLikeState {
 export interface ServerComment {
     id: number;
     authorName: string;
+    authorImageUrl: string | null;
     content: string;
     isSecret: boolean;
     isMine: boolean;
@@ -129,6 +131,7 @@ export interface ServerPostDetail {
     title: string;
     content: string;
     authorName: string;
+    authorImageUrl: string | null;
     likeCount: number;
     commentCount: number;
     viewCount: number;

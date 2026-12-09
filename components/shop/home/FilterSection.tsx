@@ -56,7 +56,7 @@ export default function FilterSection() {
                             type="button"
                             onClick={() => { setCategory(c.key); setMore({ category: c.key, count: PAGE }); }}
                             className={cn(
-                                "rounded-full border px-5 py-2 text-xs font-semibold transition",
+                                "rounded-full border px-5 py-2 text-[20px] font-semibold transition",
                                 category === c.key ? "border-bs-mint bg-bs-mint text-white" : "border-bs-mint/40 bg-white text-bs-mint hover:bg-bs-mint-soft"
                             )}
                         >
@@ -66,7 +66,7 @@ export default function FilterSection() {
                 </div>
                 <div className="relative">
                     <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={open}
-                        className="flex items-center gap-2 rounded-full border border-black/10 px-4 py-2 text-xs text-bs-sub">
+                        className="flex items-center gap-2 rounded-full border border-black/10 px-4 py-2 text-[20px] text-bs-sub">
                         {SORTS.find((s) => s.key === sort)?.label} <ChevronDown className="size-3.5" />
                     </button>
                     {open && (
@@ -75,7 +75,7 @@ export default function FilterSection() {
                                 <li key={s.key}>
                                     <button type="button" role="option" aria-selected={sort === s.key}
                                         onClick={() => { setSort(s.key); setOpen(false); }}
-                                        className={cn("w-full px-4 py-2 text-left text-xs hover:bg-bs-mint-soft", sort === s.key && "font-bold text-bs-mint")}>
+                                        className={cn("w-full px-4 py-2 text-left text-[20px] hover:bg-bs-mint-soft", sort === s.key && "font-bold text-bs-mint")}>
                                         {s.label}
                                     </button>
                                 </li>
@@ -84,9 +84,9 @@ export default function FilterSection() {
                     )}
                 </div>
             </div>
-            <p className="mb-4 text-xs text-bs-sub">전체 <b className="text-bs-mint">{list.length}</b>개의 상품</p>
+            <p className="mb-4 text-[20px] text-bs-sub">전체 <b className="text-bs-mint">{list.length}</b>개의 상품</p>
             {list.length === 0 ? (
-                <p className="rounded-3xl bg-bs-cream py-20 text-center text-sm text-bs-sub">조건에 맞는 상품이 없어요.</p>
+                <p className="rounded-3xl bg-bs-cream py-20 text-center text-[20px] text-bs-sub">조건에 맞는 상품이 없어요.</p>
             ) : (
                 <div className="grid grid-cols-2 gap-6 md:grid-cols-4 md:gap-8">
                     {list.slice(0, count).map((p) => <ProductCard key={p.id} product={p} square />)}

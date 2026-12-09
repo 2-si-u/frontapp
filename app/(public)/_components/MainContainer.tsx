@@ -6,11 +6,12 @@ import useAuthStore from "@/stores/useAuthStore";
 import useLoginPromptStore from "@/stores/useLoginPromptStore";
 import type { MainStatus } from "@/types/main/main.type";
 import { PREVIEW_JOURNEY, PREVIEW_MONTH_SCHEDULE, PREVIEW_POSTS } from "../_data/guest-preview";
-import AppDownloadSection from "./AppDownloadSection";
+import AppDownloadScene from "./AppDownloadScene";
 import FloatingStartButton from "./FloatingStartButton";
-import HeroSection from "./HeroSection";
-import JourneySection from "./JourneySection";
-import PopularPostSection from "./PopularPostSection";
+import JourneyScene from "./JourneyScene";
+import MainIntroSection from "./MainIntroSection";
+import PopularPostScene from "./PopularPostScene";
+import PromoStackSection from "./PromoStackSection";
 import ScheduleSection from "./ScheduleSection";
 import ShopSection from "./ShopSection";
 
@@ -42,13 +43,17 @@ export default function MainContainer() {
     return (
         // data-full-bleed: UserPageLayout 이 이 화면만 본문 폭을 화면 전체로 넓힙니다.
         <div data-full-bleed className="bg-surface">
-            <HeroSection />
-            <JourneySection status={status} journey={isGuest ? PREVIEW_JOURNEY : journey} onRetry={handleRetry} />
+            <MainIntroSection />
+            <JourneyScene status={status} journey={isGuest ? PREVIEW_JOURNEY : journey} onRetry={handleRetry} />
             <ScheduleSection status={status} journey={journey} monthSchedule={isGuest ? PREVIEW_MONTH_SCHEDULE : data?.month_schedule ?? null} onRequireLogin={handleRequireLogin} />
-            <PopularPostSection posts={isPreviewPosts ? PREVIEW_POSTS : data?.popular_posts} isPreview={isPreviewPosts} isError={!data && status === "error"} onRetry={handleRetry} />
+            <PromoStackSection />
+            {/* 커뮤니티 영역의 배경색은 영역 파일을 건드리지 않고 이 래퍼에서 지정합니다. */}
+            <div className="bg-[#F6F7FA]">
+                <PopularPostScene posts={isPreviewPosts ? PREVIEW_POSTS : data?.popular_posts} isPreview={isPreviewPosts} isError={!data && status === "error"} onRetry={handleRetry} />
+            </div>
             <ShopSection />
-            <AppDownloadSection />
-            <FloatingStartButton href={journey ? `/pregnancies/${journey.pregnancy_id}` : "/pregnancies/new"} />
+            <AppDownloadScene />
+            <FloatingStartButton href={journey ? `/pregnancies/${journey.pregnancy_id}` : "/pregnancies/new"} isLoggedIn={isAuthenticated} />
         </div>
     );
 }

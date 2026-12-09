@@ -4,8 +4,8 @@ import YellowBanner from "../YellowBanner";
 export function GuideNotice({ title, lines }: { title: string; lines: string[] }) {
     return (
         <YellowBanner className="px-7 py-6 md:px-14">
-            <h3 className="text-lg font-bold leading-6 text-bs-ink">{title}</h3>
-            <ul className="mt-2.5 text-sm leading-6.5 text-bs-ink">
+            <h3 className="text-[20px] font-bold leading-6 text-bs-ink">{title}</h3>
+            <ul className="mt-2.5 text-[20px] leading-6.5 text-bs-ink">
                 {lines.map((l) => <li key={l} className="break-keep">{l}</li>)}
             </ul>
         </YellowBanner>
@@ -22,9 +22,9 @@ export function GuideSteps({ steps, tone = "cream" }: { steps: [title: string, d
         <ol className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {steps.map(([title, desc], i) => (
                 <li key={title} className={`rounded-3xl p-6 ${STEP_TONE[tone]}`}>
-                    <span className="flex size-9 items-center justify-center rounded-full bg-white text-xs font-bold text-bs-mint">{String(i + 1).padStart(2, "0")}</span>
-                    <h4 className="mt-5 text-base font-bold text-bs-mint">{title}</h4>
-                    <p className="mt-2 break-keep text-[13px] leading-6 text-bs-sub">{desc}</p>
+                    <span className="flex size-9 items-center justify-center rounded-full bg-white text-[20px] font-bold text-bs-mint">{String(i + 1).padStart(2, "0")}</span>
+                    <h4 className="mt-5 text-[20px] font-bold text-bs-mint">{title}</h4>
+                    <p className="mt-2 break-keep text-[20px] leading-6 text-bs-sub">{desc}</p>
                 </li>
             ))}
         </ol>
@@ -36,7 +36,7 @@ export function GuideTable({ title, rows }: { title: string; rows: [label: strin
         <div>
             <h3 className="mb-5 text-xl font-bold tracking-tight text-bs-ink">{title}</h3>
             <div className="overflow-hidden rounded-2xl border border-black/10 bg-white">
-                <table className="w-full text-[13px] leading-7 text-bs-ink">
+                <table className="w-full text-[20px] leading-7 text-bs-ink">
                     <tbody>
                         {rows.map(([label, value]) => (
                             <tr key={label} className="border-b border-black/5 last:border-b-0">

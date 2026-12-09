@@ -47,8 +47,8 @@ export default function CategoryPage() {
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={`/assets/images/shop/icon/${icon}.png`} alt="" className="size-16.5 shrink-0" />
                         <span className="flex-1">
-                            <span className="block text-sm font-bold text-[#284C45]">{title}</span>
-                            <span className="mt-1 block text-[11px] text-bs-sub">{desc}</span>
+                            <span className="block text-[20px] font-bold text-[#284C45]">{title}</span>
+                            <span className="mt-1 block text-[20px] text-bs-sub">{desc}</span>
                         </span>
                         <ChevronRight className="size-4 text-bs-sub" />
                     </Link>
@@ -58,13 +58,13 @@ export default function CategoryPage() {
             <form role="search" onSubmit={search} className="mt-9 flex items-center gap-5 rounded-2xl bg-[#F5F7F7] py-2.5 pl-6 pr-5">
                 <Search className="size-5 text-bs-sub" />
                 <input value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="어떤 상품을 찾으세요?" aria-label="상품 검색"
-                    className="h-11 flex-1 bg-transparent text-sm outline-none placeholder:text-bs-sub" />
-                <button type="submit" className="rounded-full bg-bs-mint w-37 py-3.5 text-xs font-bold text-white transition hover:brightness-95">검색</button>
+                    className="h-11 flex-1 bg-transparent text-[20px] outline-none placeholder:text-bs-sub" />
+                <button type="submit" className="rounded-full bg-bs-mint w-37 py-3.5 text-[20px] font-bold text-white transition hover:brightness-95">검색</button>
             </form>
 
             <div className="mt-12 flex items-end justify-between">
                 <h2 className="text-xl font-bold text-[#284C45]">필요한 준비를 찾아보세요</h2>
-                <span className="text-[11px] text-bs-sub">전체 {CATEGORIES.length}개 카테고리</span>
+                <span className="text-[20px] text-bs-sub">전체 {CATEGORIES.length}개 카테고리</span>
             </div>
             <ul className="mt-8 grid grid-cols-1 gap-x-11.5 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
                 {CATEGORIES.map((c, i) => (
@@ -73,7 +73,7 @@ export default function CategoryPage() {
                             className="flex w-full items-center gap-7 rounded-3xl border border-black/5 bg-white px-6 py-6.25 text-left transition hover:shadow-md">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={`/assets/images/shop/icon/menu-${i + 1}.png`} alt="" className="size-21 shrink-0" />
-                            <span className={cn("flex-1 text-lg font-bold", i === 0 ? "text-bs-mint" : "text-[#284C45]")}>{c.label}</span>
+                            <span className={cn("flex-1 text-[20px] font-bold", i === 0 ? "text-bs-mint" : "text-[#284C45]")}>{c.label}</span>
                             <ChevronRight className="size-4 text-bs-sub" />
                         </button>
                     </li>
@@ -83,10 +83,10 @@ export default function CategoryPage() {
             <div className="mt-20 flex items-center gap-6 rounded-2xl bg-[#F3F7F6] px-7 py-6">
                 <Headphones className="size-9 shrink-0 text-bs-mint" strokeWidth={1.8} />
                 <div className="flex-1">
-                    <p className="text-base font-bold text-[#284C45]">궁금하신점이 있으신가요?</p>
-                    <p className="mt-1 text-[11px] text-bs-sub">고객센터에 문의해 주세요. 필요한 준비를 함께 찾아드릴게요.</p>
+                    <p className="text-[20px] font-bold text-[#284C45]">궁금하신점이 있으신가요?</p>
+                    <p className="mt-1 text-[20px] text-bs-sub">고객센터에 문의해 주세요. 필요한 준비를 함께 찾아드릴게요.</p>
                 </div>
-                <Link href="/shop/customer-service" className="rounded-full border border-black/5 bg-white px-8 py-3 text-xs font-bold text-[#284C45] transition hover:bg-bs-mint hover:text-white">고객센터 바로가기</Link>
+                <Link href="/shop/customer-service" className="rounded-full border border-black/5 bg-white px-8 py-3 text-[20px] font-bold text-[#284C45] transition hover:bg-bs-mint hover:text-white">고객센터 바로가기</Link>
             </div>
         </SubPageShell>
     );

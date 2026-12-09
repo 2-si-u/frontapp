@@ -41,10 +41,10 @@ const WEEKDAY_FULL = ["일요일", "월요일", "화요일", "수요일", "목�
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-// "2026-11-24" -> "11.24"
-export const formatDotDate = (dateKey: string): string => {
+// "2026-11-24" -> "11월 24일"
+export const formatShortDate = (dateKey: string): string => {
     const { month, day } = parseDateKey(dateKey);
-    return `${pad(month)}.${pad(day)}`;
+    return `${pad(month)}월 ${pad(day)}일`;
 };
 
 // "2026-11-24" -> "화요일"

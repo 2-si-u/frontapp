@@ -240,7 +240,7 @@ export default function KakaoHospitalMap({
           type="button"
           onClick={onLocate}
           disabled={isLocating}
-          className="absolute bottom-6 right-4 z-20 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#DCE8E2] bg-white px-4 text-sm font-medium text-[#486257] shadow-md hover:bg-[#F5F9F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-50"
+          className="absolute bottom-6 right-4 z-20 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#DCE8E2] bg-white px-4 text-[20px] font-medium text-[#486257] shadow-md hover:bg-[#F5F9F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-50"
         >
           <LocateFixed size={17} aria-hidden="true" />내 위치
         </button>
@@ -257,7 +257,7 @@ export default function KakaoHospitalMap({
                 ? "지도를 불러오고 있습니다"
                 : "지도 연결을 준비하고 있습니다"}
           </p>
-          <p className="text-sm text-[#687C76]">
+          <p className="text-[20px] text-[#687C76]">
             {failed
               ? "네트워크 연결을 확인한 후 다시 시도해 주세요."
               : key
@@ -267,7 +267,7 @@ export default function KakaoHospitalMap({
           {failed && (
             <button
               type="button"
-              className="rounded-xl border border-[#D8E5E0] bg-white px-5 py-2 text-sm"
+              className="rounded-xl border border-[#D8E5E0] bg-white px-5 py-2 text-[20px]"
               onClick={() => window.location.reload()}
             >
               다시 시도
