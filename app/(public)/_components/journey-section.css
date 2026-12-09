@@ -1,0 +1,133 @@
+/* "우리의 40주 여정" 마이크로 인터랙션.
+   위치·크기·좌우 반전(Tailwind 의 translate/scale 속성)과 섞이지 않게 transform 만 움직입니다.
+   동작 줄이기를 켠 사용자에게는 아무것도 움직이지 않습니다. */
+@media (prefers-reduced-motion: no-preference) {
+    /* 엄마와 아기는 같은 7초 주기를 앞뒤로 나눠 써서 동시에 움직이지 않습니다. */
+    .journey-mom-breath {
+        transform-origin: bottom center;
+        animation: journey-mom-breath 7s ease-in-out infinite;
+    }
+
+    .journey-baby-breath {
+        transform-origin: bottom center;
+        animation: journey-baby-breath 7s ease-in-out infinite;
+    }
+}
+
+@keyframes journey-mom-breath {
+    0%, 50%, 100% { transform: scale(1); }
+    25% { transform: scale(1.005, 1.01); }
+}
+
+@keyframes journey-baby-breath {
+    0%, 50%, 100% { transform: scale(1); }
+    75% { transform: scale(1.008, 1.015); }
+}
+
+@keyframes journey-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(var(--journey-float-distance)); }
+}
+
+/* ── 꾸미기 ──
+   컴포넌트 코드는 두고 스타일만 얹습니다. [data-full-bleed] 로 메인 페이지에만 적용됩니다.
+   (임신 홈에도 journey-heading 이라는 id 가 있어 범위를 꼭 좁혀야 합니다) */
+[data-full-bleed] section[aria-labelledby="journey-heading"] {
+    background-image:
+        radial-gradient(ellipse 760px 420px at 50% 30%, rgb(255 255 255 / 0.55), transparent 70%),
+        radial-gradient(circle 360px at 8% 8%, rgb(255 255 255 / 0.35), transparent 70%),
+        radial-gradient(circle 420px at 94% 34%, rgb(255 255 255 / 0.3), transparent 70%);
+}
+
+/* 분홍 하트와 보라 장식은 화면에서 숨깁니다. */
+[data-full-bleed] section[aria-labelledby="journey-heading"] :is(.journey-heart-float, .journey-squiggle-sway) {
+    display: none;
+}
+
+/* 배경의 작은 빛 방울 */
+[data-full-bleed] section[aria-labelledby="journey-heading"]::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 360px;
+    pointer-events: none;
+    background:
+        radial-gradient(circle 7px at 12% 24%, #fff 60%, transparent),
+        radial-gradient(circle 4px at 22% 68%, #fff 60%, transparent),
+        radial-gradient(circle 5px at 31% 14%, #fff 60%, transparent),
+        radial-gradient(circle 4px at 69% 20%, #fff 60%, transparent),
+        radial-gradient(circle 8px at 84% 56%, #fff 60%, transparent),
+        radial-gradient(circle 5px at 91% 78%, #fff 60%, transparent);
+}
+
+/* 정보 카드: 경계선 없이 가장자리가 배경으로 흐릿하게 번집니다. */
+[data-full-bleed] section[aria-labelledby="journey-heading"] [aria-live="polite"] {
+    border-radius: 36px;
+    background-color: rgb(255 255 255 / 0.55);
+    box-shadow: 0 0 28px 16px rgb(255 255 255 / 0.55);
+}
+
+/* 게이지 대신 아기 발자국. 지난 주차까지만 민트색 발자국이 찍힙니다.
+   눈금 사이 구간(238px)마다 발자국 세 개가 들어갑니다. */
+[data-full-bleed] section[aria-labelledby="journey-heading"] [role="progressbar"] > div > span.w-5 {
+    display: none;
+}
+
+[data-full-bleed] section[aria-labelledby="journey-heading"] [role="progressbar"] span.overflow-hidden {
+    top: -26px;
+    height: 73px;
+    border-radius: 0;
+    background-color: transparent; /* 아직 가지 않은 구간은 비워 둡니다. */
+    -webkit-mask: url("/assets/images/main/journey-footprints.png") left center / 159px 73px repeat-x;
+    mask: url("/assets/images/main/journey-footprints.png") left center / 159px 73px repeat-x;
+}
+
+/* 오래전에 찍힌 왼쪽 발자국 두 개는 흐릿하게 시작해 점점 진해집니다. */
+[data-full-bleed] section[aria-labelledby="journey-heading"] [role="progressbar"] > div:first-child span.overflow-hidden > span {
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-primary) 18%, transparent) 50px,
+        color-mix(in srgb, var(--color-primary) 45%, transparent) 90px 120px,
+        var(--color-primary) 160px
+    );
+}
+
+/* 구간 경계에서도 왼발·오른발이 번갈아 나오게 짝수 구간은 반 칸 밀어 둡니다. */
+[data-full-bleed] section[aria-labelledby="journey-heading"] [role="progressbar"] > div:nth-child(even) span.overflow-hidden {
+    -webkit-mask-position: -79.5px center;
+    mask-position: -79.5px center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-full-bleed] section[aria-labelledby="journey-heading"]::before {
+        animation: journey-twinkle 6s ease-in-out infinite;
+    }
+
+    /* 카드의 나뭇잎·달력 아이콘이 번갈아 가볍게 움직입니다. */
+    [data-full-bleed] section[aria-labelledby="journey-heading"] dl img {
+        --journey-float-distance: -4px;
+        animation: journey-float 5s ease-in-out infinite;
+    }
+
+    [data-full-bleed] section[aria-labelledby="journey-heading"] dl > div:last-child img {
+        animation-delay: -2.5s;
+    }
+
+    /* 스크롤해 들어올 때 제목과 카드가 차례로 올라옵니다. (지원하지 않는 브라우저는 그대로 보입니다) */
+    @supports (animation-timeline: view()) {
+        [data-full-bleed] section[aria-labelledby="journey-heading"] :is(h2, h2 ~ p, [aria-live="polite"]) {
+            animation: journey-rise linear both;
+            animation-timeline: view();
+            animation-range: entry 10% entry 75%;
+        }
+    }
+}
+
+@keyframes journey-twinkle {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 0.95; }
+}
+
+@keyframes journey-rise {
+    from { opacity: 0; translate: 0 24px; }
+    to { opacity: 1; translate: 0 0; }
+}

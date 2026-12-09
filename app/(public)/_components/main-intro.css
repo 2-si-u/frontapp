@@ -1,0 +1,22 @@
+/* 메인 첫 화면: 스크롤에 맞춰 프레임이 움직이는 배너 영상.
+   (CSS 가 전역으로 적용되므로 intro- 접두어를 씁니다) */
+
+/* 영상 가장자리를 흰 배경으로 자연스럽게 풀어 줍니다. */
+.intro-video {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 78%, transparent 100%), linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 78%, transparent 100%), linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+
+/* 동작 줄이기를 켠 사용자에게는 고정하지 않고, 영상도 첫 장면 그대로 둡니다. */
+@media (prefers-reduced-motion: reduce) {
+    .intro-track {
+        height: auto !important;
+    }
+
+    .intro-stage {
+        position: relative !important;
+        top: 0 !important;
+    }
+}
