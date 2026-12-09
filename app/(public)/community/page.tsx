@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import CommunityLayout from "./_components/CommunityLayout";
 
 export const metadata: Metadata = {
-    title: "커뮤니티 | NESTEP",
+    title: "NESTEP",
     description: "임신과 육아의 순간을 나누고, 서로의 하루를 응원하는 커뮤니티입니다.",
 };
 

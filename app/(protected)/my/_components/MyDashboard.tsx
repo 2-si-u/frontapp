@@ -248,8 +248,10 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
             }),
         onSuccess: reload,
     });
+    // 카드를 누른 산모가 기본 산모가 됩니다. 연달아 눌러도 마지막 선택이 남도록 순서대로 저장합니다.
     const defaultChoice = useMutation({
-        mutationFn: (linkId: number) =>
+        scope: { id: "default-mother" },
+        mutationFn:(linkId: number) =>
             myPageRequest(`/users/me/dashboard/linked/${linkId}/default`, {
                 method: "PUT",
             }),
@@ -652,35 +654,26 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                         {linked
                             .slice(0, shown("linked") ? undefined : 2)
                             .map((item) => (
-                                <div key={item.id} className="flex items-center gap-2">
-                                    <button
-                                        aria-pressed={activeLink?.id === item.id}
-                                        onClick={() => setSelectedLink(item.id)}
-                                        className="flex min-w-0 flex-1 justify-between gap-3 rounded-2xl border border-transparent bg-slate-50 p-4 text-left aria-pressed:border-primary aria-pressed:bg-teal-50">
-                                        <span className="min-w-0">
-                                            <strong>{item.name}</strong>
-                                            <span className="block text-[20px] text-slate-600">
-                                                {item.pregnancy.names.join(", ")}
-                                            </span>
+                                <button
+                                    key={item.id}
+                                    aria-pressed={activeLink?.id === item.id}
+                                    onClick={() => {
+                                        setSelectedLink(item.id);
+                                        defaultChoice.mutate(item.id);
+                                    }}
+                                    className="flex w-full justify-between rounded-2xl border border-transparent bg-slate-50 p-4 text-left aria-pressed:border-primary aria-pressed:bg-teal-50">
+                                    <span>
+                                        <strong>{item.name}</strong>
+                                        <span className="block text-[20px] text-slate-600">
+                                            {item.pregnancy.names.join(", ")}
                                         </span>
-                                        <span className="shrink-0 text-[20px] text-teal-800">
-                                            {activeLink?.id === item.id
-                                                ? "보는 중"
-                                                : "기록 보기"}
-                                        </span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className={secondary + " shrink-0 aria-pressed:border-primary aria-pressed:bg-teal-50 aria-pressed:text-teal-800"}
-                                        aria-pressed={defaultLink?.id === item.id}
-                                        aria-label={`${item.name}님을 기본 산모로 설정`}
-                                        disabled={defaultChoice.isPending}
-                                        onClick={() => defaultChoice.mutate(item.id)}>
-                                        {defaultLink?.id === item.id
-                                            ? "기본 산모"
-                                            : "기본으로 설정"}
-                                    </button>
-                                </div>
+                                    </span>
+                                    <span className="text-[20px] text-teal-800">
+                                        {activeLink?.id === item.id
+                                            ? "보는 중"
+                                            : "기록 보기"}
+                                    </span>
+                                </button>
                             ))}
                         {defaultChoice.error && (
                             <p role="alert" className="text-[20px] text-red-700">
