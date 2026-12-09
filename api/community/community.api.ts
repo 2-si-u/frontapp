@@ -44,7 +44,7 @@ export const fromServerPost = (post: ServerPostDetail): CommunityPostDetail => {
         title: post.title,
         body: post.content,
         tags: [`#${category}`, `#${post.prefix}`],
-        author: { name: post.authorName, avatar: post.authorName.slice(0, 1) },
+        author: { name: post.authorName, avatar: post.authorName.slice(0, 1), imageUrl: post.authorImageUrl },
         publishedAt: post.createdAt,
         postedAgo: "",
         likes: post.likeCount,

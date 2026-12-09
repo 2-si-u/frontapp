@@ -5,7 +5,7 @@ import { getCommunityPost } from "@/api/community/community.api";
 import PostDetailView from "../_components/PostDetailView";
 
 export const metadata: Metadata = {
-    title: "커뮤니티 | NESTEP",
+    title: "NESTEP",
 };
 
 export default function Page({ params }: { params: Promise<{ postId: string }> }) {

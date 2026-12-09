@@ -25,5 +25,6 @@ export default function useGuardianView() {
         canWrite: query.isSuccess && link === undefined,
         isPending: query.isPending,
         motherName: link?.name ?? null,
+        hasOwnPregnancy: query.data?.pregnancies.some((item) => item.active) ?? false,
     };
 }

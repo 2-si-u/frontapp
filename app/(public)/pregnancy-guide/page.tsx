@@ -5,7 +5,7 @@ import PregnancyFooter from "@/components/pregnancy/PregnancyFooter";
 import { guideArticles } from "./_data/guide-articles";
 
 export const metadata: Metadata = {
-    title: "임신·지원 정보 | NESTEP",
+    title: "NESTEP",
     description: "임신 준비와 임신 생활 정보, 출산·양육 지원 혜택을 확인하세요.",
 };
 

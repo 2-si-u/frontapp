@@ -194,7 +194,8 @@ icon 22×22, icon padding 10
 
 | 항목 | 값 |
 |---|---|
-| 카드 크기 | 682 × 111 |
+| 카드 크기 | 가로 682, 세로 최소 111 (내용에 맞춰 늘어남) |
+| 내부 배치 | 말머리 · 시간 → 제목 → 작성자 옆에 조회수·좋아요·댓글 순 |
 | 카드 간격 | 25 |
 | radius | 14, border 1px `--border` |
 | 내부 좌측 패딩 | 23 |
@@ -376,6 +377,7 @@ type Post = {
   authorTag: AuthorTag
   title: string
   authorName: string
+  authorImageUrl: string | null // 작성자 프로필 사진. 없으면 이름 첫 글자를 표시
   thumbnailUrl: string | null
   likeCount: number
   commentCount: number

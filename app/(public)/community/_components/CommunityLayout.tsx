@@ -123,19 +123,16 @@ export default function CommunityLayout() {
 
     return (
         <div className="relative mt-[30px] pb-16">
-            <div className="absolute -top-[26px] right-0">
+            <div className="absolute top-0 right-0">
                 <WritePostButton href={writeHref} />
             </div>
 
             <div className="grid grid-cols-[294px_682px_288px] items-start gap-7">
                 <aside
-                    aria-label="카테고리 및 검색"
-                    className="sticky top-26 flex max-h-[calc(100vh-8rem)] flex-col overflow-y-auto rounded-feed-lg border border-line bg-surface px-5 pt-9 pb-5"
+                    aria-label="카테고리"
+                    className="sticky top-26 mt-[70px] flex max-h-[calc(100vh-8rem)] flex-col overflow-y-auto rounded-feed-lg border border-line bg-surface px-5 pt-5 pb-5"
                 >
-                    <PostSearchInput value={searchInput} onChange={setSearchInput} placeholder="궁금한 이야기를 찾아보세요" />
-                    <div className="mt-[26px]">
-                        <CategoryList items={FEED_CATEGORIES} activeId={category} onSelect={handleCategorySelect} />
-                    </div>
+                    <CategoryList items={FEED_CATEGORIES} activeId={category} onSelect={handleCategorySelect} />
                     {/* 로그인 상태에서는 렌더하지 않습니다. 하이드레이션 전에는 로그인 여부를 몰라 렌더를 미룹니다. */}
                     {hydrated && !isAuthenticated && (
                         <div className="mt-20">
@@ -145,7 +142,12 @@ export default function CommunityLayout() {
                 </aside>
 
                 <section ref={centerRef} aria-label="게시글 목록" className="min-w-0 scroll-mt-26">
-                    <SortTabs value={sort} onChange={handleSortChange} />
+                    <div className="flex items-center gap-5.5">
+                        <SortTabs value={sort} onChange={handleSortChange} />
+                        <div className="min-w-0 flex-1">
+                            <PostSearchInput value={searchInput} onChange={setSearchInput} placeholder="궁금한 이야기를 찾아보세요" />
+                        </div>
+                    </div>
                     <p aria-live="polite" className="sr-only">
                         {!loading && !posts.isError && `${posts.data?.totalCount ?? 0}개의 이야기가 있어요`}
                     </p>
@@ -169,7 +171,7 @@ export default function CommunityLayout() {
                     )}
                 </section>
 
-                <aside aria-label="추천 정보" className="sticky top-26 mt-[61px] flex max-h-[calc(100vh-8rem)] flex-col gap-[17px] overflow-y-auto">
+                <aside aria-label="추천 정보" className="sticky top-26 mt-[70px] flex max-h-[calc(100vh-8rem)] flex-col gap-[17px] overflow-y-auto">
                     <DailyQuoteCard message={dailyQuote} />
                     <PopularProductCard
                         products={products.data ?? []}

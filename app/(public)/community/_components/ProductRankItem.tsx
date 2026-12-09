@@ -17,8 +17,8 @@ export default function ProductRankItem({ rank, name, discountRate, price, thumb
                 {thumbnailUrl && <Image src={thumbnailUrl} alt="" fill sizes="52px" className="object-cover" />}
             </div>
             <div className="ml-3 min-w-0">
-                <p className="truncate text-[20px] text-ink">{name}</p>
-                <p className="mt-1 flex items-center gap-2 text-[20px] font-bold">
+                <p className="truncate text-base text-ink">{name}</p>
+                <p className="mt-1 flex items-center gap-2 text-[14px] font-bold">
                     {discountRate > 0 && <span className="text-sale">{discountRate}%</span>}
                     <span className="text-ink">{formatPrice(price)}</span>
                 </p>
