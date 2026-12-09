@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, Search, Stethoscope } from "lucide-react";
 import { myPageRequest, type CareContext, type CareDoctor, type CareHospital, type PregnancySummary } from "@/api/user/my-page.api";
@@ -12,6 +12,7 @@ export const connectionAction = "h-12 shrink-0 rounded-full border border-transp
 
 export default function DoctorConnection({ pregnancies }: { pregnancies: PregnancySummary[] }) {
     const [search, setSearch] = useState("");
+    const [settledKeyword, setSettledKeyword] = useState("");
     const [hospital, setHospital] = useState<CareHospital>();
     const [doctor, setDoctor] = useState("");
     const [selectedPregnancy, setSelectedPregnancy] = useState<number>();
@@ -19,10 +20,18 @@ export default function DoctorConnection({ pregnancies }: { pregnancies: Pregnan
     const pregnancy = pregnancies.find((item) => item.id === selectedPregnancy) ?? pregnancies[0];
     const keyword = search.trim();
     const searchingHospitals = Boolean(keyword) && !hospital;
+    const canSearchHospitals = searchingHospitals && settledKeyword === keyword;
+
+    useEffect(() => {
+        if (!searchingHospitals) return;
+        const timer = setTimeout(() => setSettledKeyword(keyword), 250);
+        return () => clearTimeout(timer);
+    }, [keyword, searchingHospitals]);
+
     const hospitals = useQuery({
-        queryKey: ["care-hospitals", keyword],
+        queryKey: ["care-hospitals", canSearchHospitals ? keyword : ""],
         queryFn: ({ signal }) => myPageRequest<CareHospital[]>(`/pregnancies/care-hospitals?query=${encodeURIComponent(keyword)}`, { signal }),
-        enabled: searchingHospitals,
+        enabled: canSearchHospitals,
         staleTime: 300_000,
     });
     const doctors = useQuery({
