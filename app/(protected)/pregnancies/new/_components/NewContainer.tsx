@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import ExistingPregnancyRedirect from "@/components/pregnancy/ExistingPregnancyRedirect";
 import { createPregnancyApi } from "@/api/pregnancies/pregnancy.api";
 import NewInput, { changeHistoryValue, DEFAULT_GENDER, GENDER_VALUES, getLmpWeeks, MAX_BABIES, MAX_GESTATIONAL_WEEKS, type BabyForm } from "./NewInput";
+import type { PregnancyRegistrationBaselineDTO } from "@/types/pregnancy/pregnancy.type";
 import NewSummary from "./NewSummary";
 
 // 임신 등록 화면의 상태와 등록 요청을 맡고, 입력란(NewInput)과 등록 요약(NewSummary)을 합칩니다.
@@ -18,12 +19,18 @@ export default function NewContainer() {
     const [babies, setBabies] = useState<BabyForm[]>([{ id: 1, name: "", gender: DEFAULT_GENDER }]);
     const [nextId, setNextId] = useState(2);
     const [history, setHistory] = useState<number[]>([0, 0, 0]);
+    const [baseline, setBaseline] = useState({ height_cm: "", prepregnancy_weight_kg: "" });
 
     // ── 등록하기: 임신 정보와 태아 정보를 한 요청으로 서버에 저장
     const router = useRouter();
     const queryClient = useQueryClient();
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState("");
+
+    const baselineFields = [
+        { key: "height_cm", label: "키 (cm)", max: 300 },
+        { key: "prepregnancy_weight_kg", label: "임신 전 체중 (kg)", max: 500 },
+    ] as const;
 
     const handleSubmit = async () => {
         if (submitting) return;
@@ -46,10 +53,22 @@ export default function NewContainer() {
             return;
         }
 
+        const registrationBaseline: PregnancyRegistrationBaselineDTO = {};
+        for (const { key, label, max } of baselineFields) {
+            if (baseline[key] === "") continue;
+            const value = Number(baseline[key]);
+            if (!Number.isFinite(value) || value < 1 || value > max) {
+                setSubmitError(label + " 값을 확인해 주세요.");
+                return;
+            }
+            registrationBaseline[key] = value;
+        }
+
         setSubmitting(true);
         setSubmitError("");
         try {
             const result = await createPregnancyApi({
+                baseline: registrationBaseline,
                 // 총 임신 일수를 주(pregnancy_gestational_weeks)와 나머지 일(pregnancy_gestational_days)로 나눠 저장합니다.
                 pregnancy_gestational_weeks: weekCount,
                 pregnancy_gestational_days: dayCount,
@@ -124,7 +143,29 @@ export default function NewContainer() {
                     onAddBaby={addBaby}
                     onRemoveBaby={removeBaby}
                     onChangeHistory={changeHistory}
-                />
+                >
+                    <div className="my-10 h-px bg-line" />
+                    <h2 className="text-[21px] font-bold">산모 기본 정보</h2>
+                    <p className="mt-2 text-sm text-mute">선택 입력이며 저장한 값은 연결된 의료진의 검진에 사용됩니다.</p>
+                    <div className="mt-5 grid grid-cols-2 gap-4">
+                        {baselineFields.map(({ key, label, max }) => (
+                            <label key={key} className="grid gap-2 text-[15px] font-semibold">
+                                <span>{label}</span>
+                                <input
+                                    type="number"
+                                    min={1}
+                                    max={max}
+                                    step="any"
+                                    value={baseline[key]}
+                                    disabled={submitting}
+                                    onChange={(event) => setBaseline({ ...baseline, [key]: event.target.value })}
+                                    placeholder="미입력"
+                                    className="h-12 rounded-2xl border border-line bg-surface px-4 font-normal"
+                                />
+                            </label>
+                        ))}
+                    </div>
+                </NewInput>
                 <NewSummary
                     weeks={String(weekCount ?? "")}
                     days={String(dayCount ?? "")}
