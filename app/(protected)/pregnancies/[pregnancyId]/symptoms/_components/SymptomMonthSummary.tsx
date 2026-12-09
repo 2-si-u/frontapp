@@ -126,15 +126,16 @@ export default function SymptomMonthSummary({ pregnancyId, canWrite, month, summ
             </ul>
 
             {/* TIP */}
-            <div className="mt-[27px] rounded-[20px] border border-[#CFEFE7] bg-[#F1FBF8] px-[26px] pb-5 pt-6">
+            {/* mb-6: 아래 "오늘 증상 기록하기" 버튼과 최소 24px 간격 유지 */}
+            <div className="mb-6 mt-[27px] rounded-[20px] border border-[#CFEFE7] bg-[#F1FBF8] px-[26px] pb-5 pt-6">
                 <p className="flex items-center gap-2">
-                    <span className="inline-flex h-7 items-center rounded-md bg-[#00C9A7] px-2 text-[20px] font-bold text-white">TIP</span>
-                    <span className="text-[20px] font-bold text-[#1B2340]">{tip.title}</span>
+                    <span className="inline-flex h-[22px] shrink-0 items-center rounded-md bg-[#00C9A7] px-2 text-[13px] font-bold text-white">TIP</span>
+                    <span className="break-keep text-[16px] font-bold leading-6 text-[#1B2340]">{tip.title}</span>
                 </p>
-                <p className="mt-2.5 text-[20px] leading-[21px] text-[#6B7280]">{tip.body}</p>
+                <p className="mt-2.5 break-keep text-[15px] leading-[22px] text-[#6B7280]">{tip.body}</p>
                 <Link
                     href={HEALTH_GUIDE_HREF}
-                    className="mt-3 inline-flex items-center gap-1.5 text-[20px] font-bold text-[#00A98C] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A98C]">
+                    className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-boldtext-[#00A98C] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A98C]">
                     {tip.linkLabel}
                     <ArrowRight size={13} aria-hidden="true" />
                 </Link>

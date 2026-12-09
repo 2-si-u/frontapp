@@ -6,7 +6,13 @@ export interface FetusCreateRequestDTO {
     fetus_gender: FetusGender;
 }
 
+export interface PregnancyRegistrationBaselineDTO {
+    height_cm?: number;
+    prepregnancy_weight_kg?: number;
+}
+
 export interface PregnancyCreateRequestDTO {
+    baseline?: PregnancyRegistrationBaselineDTO;
     pregnancy_previous_birth: number;
     pregnancy_gestational_weeks: number | null;
     pregnancy_gestational_days: number | null;
@@ -25,7 +31,7 @@ export interface FetusUpdateRequestDTO extends FetusCreateRequestDTO {
 }
 
 // 백엔드 PregnancyUpdateDTO와 맞춘 타입입니다. 임신 상태(pregnancy_status)는 보내지 않습니다.
-export interface PregnancyUpdateRequestDTO extends Omit<PregnancyCreateRequestDTO, "fetuses"> {
+export interface PregnancyUpdateRequestDTO extends Omit<PregnancyCreateRequestDTO, "fetuses" | "baseline"> {
     fetuses: FetusUpdateRequestDTO[];
 }
 

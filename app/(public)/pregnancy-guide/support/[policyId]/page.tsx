@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import SupportDetail from "../_components/SupportDetail";
 
 export const metadata: Metadata = {
-    title: "지원 정책 상세 | NESTEP",
+    title: "NESTEP",
 };
 
 // 지원 정책 상세 페이지

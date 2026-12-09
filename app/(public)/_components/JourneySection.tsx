@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { REGISTER_PREGNANCY_HREF } from "@/lib/pregnancy/default-mother";
 import type { MainJourneyDTO, MainStatus } from "@/types/main/main.type";
 
 // 타임라인의 눈금 주차와 가로 위치(px, 1320 본문 기준). 시안처럼 구간 폭이 모두 같습니다.
@@ -79,7 +80,7 @@ export default function JourneySection({ status, journey, onRetry }: JourneySect
                     {status === "empty" ? (
                         <div className="flex w-full items-center justify-between gap-8 px-14">
                             <p className="text-[20px] font-bold break-keep text-ink">임신 정보를 등록하면 40주 여정이 시작돼요.</p>
-                            <Link href="/pregnancies/new" className={actionClass}>임신 정보 등록</Link>
+                            <Link href={REGISTER_PREGNANCY_HREF} className={actionClass}>임신 정보 등록</Link>
                         </div>
                     ) : status === "error" ? (
                         <div className="flex w-full items-center justify-between gap-8 px-14" role="alert">
