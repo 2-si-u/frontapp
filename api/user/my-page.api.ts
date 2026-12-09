@@ -24,6 +24,7 @@ export interface MyDashboardData {
 }
 
 export interface CareDoctor { id: number; doctor_name: string; doctor_hospital: string }
+export interface CareHospital { id: number; hospital_name: string; hospital_address: string }
 export interface CareContext {
     requests: (CareDoctor & {
         doctor_id: number;
