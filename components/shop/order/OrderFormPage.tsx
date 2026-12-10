@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronRight, ChevronUp, CreditCard, Smartphone } from "lucide-react";
 import { formatPrice } from "@/api/shop/shop.data";
-import { COUPON, summarize } from "@/api/shop/shop.order";
+import { COUPONS, CouponKey, FREE_COUPON, summarize, usableCoupons } from "@/api/shop/shop.order";
 import { ShippingInfo } from "@/types/shop/shop.type";
 import useBabyshopStore from "@/stores/shop/useBabyshopStore";
 import useShippingStore from "@/stores/shop/useShippingStore";
@@ -48,8 +48,10 @@ export default function OrderFormPage() {
     const router = useRouter();
     const hydrated = useBabyshopStore((s) => s.hydrated);
     const items = useBabyshopStore((s) => s.checkout);
-    const useCoupon = useBabyshopStore((s) => s.useCoupon);
-    const { setUseCoupon, completeOrder, showToast } = useBabyshopStore.getState();
+    const couponKey = useBabyshopStore((s) => s.couponKey);
+    const ownedCoupons = useBabyshopStore((s) => s.ownedCoupons);
+    const completeOrder = useBabyshopStore((s) => s.completeOrder);
+    const { setCouponKey, showToast } = useBabyshopStore.getState();
 
     // 지난 주문의 배송지가 있으면 채워서 잠가 두고, "배송지 변경"을 눌러야 고칠 수 있다.
     const saved = useShippingStore((s) => s.saved);
@@ -77,7 +79,8 @@ export default function OrderFormPage() {
         requestAnimationFrame(() => nameInput.current?.focus());
     };
 
-    const sum = summarize(items, useCoupon);
+    const sum = summarize(items, couponKey);
+    const saleTotal = sum.original - sum.discount; // 쿠폰 최소 주문 금액과 비교하는 상품 금액
     const allAgreed = agree.every(Boolean);
     const methodLabel = method === "easy" ? `간편결제 · ${easy}`
         : method === "card" && card ? `카드 · ${card} · ${installment}`
@@ -102,7 +105,7 @@ export default function OrderFormPage() {
         setEditing(false);
         completeOrder({ number: `${date}-${String(now.getTime()).slice(-6)}`, items, shipping, total: sum.total, point: sum.point, payment });
         router.replace("/shop/order-complete");
-    }, [methodLabel, method, items, shipping, sum.total, sum.point, completeOrder, saveShipping, router]);
+    }, [methodLabel, method, items, shipping, sum, completeOrder, saveShipping, router, setDone, setPaying, setAgree, setDraft, setEditing]);
 
     if (!hydrated || done) return <OrderShell step={2}><div className="min-h-96" /></OrderShell>;
 
@@ -148,13 +151,17 @@ export default function OrderFormPage() {
                         <div className={cn(box, "divide-y divide-black/8 px-6 text-[20px]")}>
                             <div className="flex flex-wrap items-center py-[18px]">
                                 <span className="w-32.5 font-bold">쿠폰 할인</span>
-                                <span className="flex h-12 flex-1 items-center rounded-xl bg-bs-mint-soft/40 px-5 text-[20px] font-bold text-bs-mint">{sum.coupon ? `${COUPON.name} -${formatPrice(sum.coupon)}` : "적용한 쿠폰이 없어요"}</span>
+                                <span className="flex h-12 flex-1 items-center rounded-xl bg-bs-mint-soft/40 px-5 text-[20px] font-bold text-bs-mint">{sum.coupon ? `${couponKey === "free" ? FREE_COUPON.name : COUPONS.find((c) => c.key === couponKey)?.name} -${formatPrice(sum.coupon)}` : "적용한 쿠폰이 없어요"}</span>
                                 <button type="button" aria-expanded={choosingCoupon} onClick={() => setChoosingCoupon((v) => !v)} className="ml-4 h-12 w-36 rounded-full border border-black/10 font-bold">쿠폰 변경</button>
                                 {choosingCoupon && (
                                     <div role="radiogroup" aria-label="쿠폰 선택" className="ml-32.5 mt-3 w-full space-y-2">
-                                        {[[true, `${COUPON.name} -${formatPrice(COUPON.amount)} (${formatPrice(COUPON.minPrice)} 이상)`], [false, "적용 안 함"]].map(([value, label]) => (
-                                            <label key={String(label)} className="flex cursor-pointer items-center gap-3 py-1">
-                                                <input type="radio" name="coupon" checked={useCoupon === value} onChange={() => { setUseCoupon(Boolean(value)); setChoosingCoupon(false); }} className="size-4 accent-[#00CBA8]" />
+                                        {([
+                                            ["free", `${FREE_COUPON.name} (전액 무료)`, false],
+                                            ...usableCoupons(ownedCoupons).map((c) => [c.key, `${c.name} -${formatPrice(c.amount)} (${formatPrice(c.minPrice)} 이상)`, saleTotal < c.minPrice]),
+                                            [null, "적용 안 함", false],
+                                        ] as [CouponKey | null, string, boolean][]).map(([value, label, short]) => (
+                                            <label key={label} className={cn("flex items-center gap-3 py-1", short ? "text-bs-sub" : "cursor-pointer")}>
+                                                <input type="radio" name="coupon" disabled={short} checked={couponKey === value} onChange={() => { setCouponKey(value); setChoosingCoupon(false); }} className="size-4 accent-[#00CBA8]" />
                                                 {label}
                                             </label>
                                         ))}

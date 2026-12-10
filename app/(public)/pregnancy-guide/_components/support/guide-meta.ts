@@ -2,7 +2,7 @@ import type { GuideCategory } from "@/types/pregnancy-guide/pregnancy-guide.type
 
 // 카테고리별 아이콘과 색(배경 / 글자)
 export const CATEGORY_STYLE: Record<GuideCategory, { icon: string; tone: string }> = {
-    "임신 준비": { icon: "🌱", tone: "bg-[#00CBA8]/10 text-[#00CBA8]" },
+    "임신 준비": { icon: "🌱", tone: "bg-[#EEEBFF] text-[#7359D9]" },
     "임신 생활": { icon: "🤰", tone: "bg-[#FFF0E6] text-[#E07A3C]" },
     "출산 준비": { icon: "👶", tone: "bg-[#E6F3FF] text-[#2F80D8]" },
     "지원 혜택": { icon: "🎁", tone: "bg-[#E3F8F1] text-[#0E9F7E]" },

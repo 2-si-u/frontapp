@@ -10,10 +10,11 @@ interface GuideCardProps {
     article: GuideArticle;
     open: boolean;
     onToggle: () => void;
+    boxed?: boolean;
 }
 
 // 안내 글 1건
-export default function GuideCard({ article, open, onToggle }: GuideCardProps) {
+export default function GuideCard({ article, open, onToggle, boxed }: GuideCardProps) {
     const official = article.category === "지원 혜택" || article.category === "출산 준비";
     const cells = article.sections.map((section) => {
         const phone = section.content.join(" ").match(PHONE_PATTERN);
@@ -30,7 +31,7 @@ export default function GuideCard({ article, open, onToggle }: GuideCardProps) {
 
     return (
         <ExpandableCard
-            id={article.id} open={open} onToggle={onToggle}
+            id={article.id} open={open} onToggle={onToggle} boxed={boxed}
             tag={{ label: article.category, tone: CATEGORY_STYLE[article.category].tone }}
             meta={<span>{article.source.name}</span>}
             title={article.title} summary={article.summary} cells={cells}

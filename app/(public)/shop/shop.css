@@ -8,7 +8,7 @@
 @theme static {
     --color-bs-mint: #00CBA8;
     --color-bs-mint-soft: #D9F5EC;
-    --color-bs-yellow: #FFF35C;
+    --color-bs-yellow: #FFEC6B;
     --color-bs-yellow-soft: #FFF7A8;
     --color-bs-purple: #6D4FD9;
     --color-bs-ink: #2B2B2B;
@@ -27,7 +27,7 @@
 .bs-detail {
     --color-bs-mint: #00CBA8;
     --color-bs-mint-soft: #E9F9F4;
-    --color-bs-yellow: #FFEC65;
+    --color-bs-yellow: #FFEC6B;
     --color-bs-yellow-soft: #FFF7C1;
     --color-bs-purple: #7359D9;
     --color-bs-ink: #2A4B43;

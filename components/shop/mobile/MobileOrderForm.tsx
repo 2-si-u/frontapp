@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, ChevronRight } from "lucide-react";
 import { formatPrice, getProduct } from "@/api/shop/shop.data";
-import { cartKey, COUPON, summarize } from "@/api/shop/shop.order";
+import { cartKey, CouponKey, FREE_COUPON, summarize, usableCoupons } from "@/api/shop/shop.order";
 import { ShippingInfo } from "@/types/shop/shop.type";
 import useBabyshopStore from "@/stores/shop/useBabyshopStore";
 import useShippingStore from "@/stores/shop/useShippingStore";
@@ -38,8 +38,10 @@ export default function MobileOrderForm() {
     const router = useRouter();
     const hydrated = useBabyshopStore((s) => s.hydrated);
     const items = useBabyshopStore((s) => s.checkout);
-    const useCoupon = useBabyshopStore((s) => s.useCoupon);
-    const { setUseCoupon, completeOrder, showToast } = useBabyshopStore.getState();
+    const couponKey = useBabyshopStore((s) => s.couponKey);
+    const ownedCoupons = useBabyshopStore((s) => s.ownedCoupons);
+    const completeOrder = useBabyshopStore((s) => s.completeOrder);
+    const { setCouponKey, showToast } = useBabyshopStore.getState();
 
     const saved = useShippingStore((s) => s.saved);
     const saveShipping = useShippingStore((s) => s.saveShipping);
@@ -57,7 +59,8 @@ export default function MobileOrderForm() {
     const [done, setDone] = useState(false);
     useEffect(() => () => setDone(false), []);
 
-    const sum = summarize(items, useCoupon);
+    const sum = summarize(items, couponKey);
+    const saleTotal = sum.original - sum.discount; // 쿠폰 최소 주문 금액과 비교하는 상품 금액
     const allAgreed = agree.every(Boolean);
     const methodLabel = method === "easy" ? `간편결제 · ${easy}`
         : method === "card" && card ? `카드 · ${card} · ${installment}`
@@ -89,7 +92,7 @@ export default function MobileOrderForm() {
         setEditing(false);
         completeOrder({ number: `${date}-${String(now.getTime()).slice(-6)}`, items, shipping, total: sum.total, point: sum.point, payment });
         router.replace("/shop/order-complete");
-    }, [methodLabel, method, items, shipping, sum.total, sum.point, completeOrder, saveShipping, router]);
+    }, [methodLabel, method, items, shipping, sum, completeOrder, saveShipping, router, setDone, setPaying, setAgree, setDraft, setEditing]);
 
     const head = (
         <div className="px-5 pt-6">
@@ -158,12 +161,17 @@ export default function MobileOrderForm() {
             <section className="mt-10 px-5">
                 <h2 className="px-1 text-[20px] font-bold">쿠폰 · 적립금</h2>
                 <div className={cn(box, "mt-4 px-4 py-4")}>
-                    <div className="flex items-center justify-between"><span className="text-[13px] font-bold">쿠폰 할인</span><span className="text-[11px] text-bs-mint">{useCoupon ? "1개 적용" : "적용 안 함"}</span></div>
-                    <button type="button" aria-pressed={useCoupon} onClick={() => setUseCoupon(!useCoupon)}
-                        className={cn("mt-3 flex h-12 w-full items-center gap-3 rounded-xl px-4 text-left text-[13px] font-bold", useCoupon ? "bg-[#E6F8F5] text-bs-mint" : "bg-[#F6F8F7] text-[#82958E]")}>
-                        {useCoupon ? <Check className="size-4" /> : null}
-                        {COUPON.name} -{formatPrice(COUPON.amount)}{!useCoupon && " (눌러서 적용)"}
-                    </button>
+                    <div className="flex items-center justify-between"><span className="text-[13px] font-bold">쿠폰 할인</span><span className="text-[11px] text-bs-mint">{couponKey ? "1개 적용" : "적용 안 함"}</span></div>
+                    {([
+                        ["free", `${FREE_COUPON.name} (전액 무료)`, 0],
+                        ...usableCoupons(ownedCoupons).map((c) => [c.key, `${c.name} -${formatPrice(c.amount)}`, c.minPrice]),
+                    ] as [CouponKey, string, number][]).map(([key, label, minPrice]) => (
+                        <button key={key} type="button" disabled={saleTotal < minPrice} aria-pressed={couponKey === key} onClick={() => setCouponKey(couponKey === key ? null : key)}
+                            className={cn("mt-3 flex h-12 w-full items-center gap-3 rounded-xl px-4 text-left text-[13px] font-bold", couponKey === key ? "bg-[#E6F8F5] text-bs-mint" : "bg-[#F6F8F7] text-[#82958E]")}>
+                            {couponKey === key ? <Check className="size-4" /> : null}
+                            {label}{saleTotal < minPrice ? ` (${formatPrice(minPrice)} 이상)` : couponKey !== key && " (눌러서 적용)"}
+                        </button>
+                    ))}
                     <div className="mt-4 flex items-center justify-between border-t border-[#E6E9E8] pt-4 text-[13px]"><span className="font-bold">적립금</span><span className="text-[11px] text-[#82958E]">보유 0P</span></div>
                     <p className="mt-1.5 text-[11px] text-[#82958E]">0P</p>
                 </div>
