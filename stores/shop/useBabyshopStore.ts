@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { combine, createJSONStorage, persist } from "zustand/middleware";
-import { CartItem, CategoryKey, Order } from "@/types/shop/shop.type";
-import { cartKey, MAX_QUANTITY } from "@/api/shop/shop.order";
+import { CartItem, CategoryKey, Order, ShippingInfo } from "@/types/shop/shop.type";
+import { cartKey, CouponKey, MAX_QUANTITY } from "@/api/shop/shop.order";
 
 const toToast = (message: string) => ({ id: Date.now(), message });
 
@@ -16,10 +16,14 @@ const useBabyshopStore = create(
                 // 메인 상단 메뉴에서 고른 분류. "all" 이면 기본 메인 화면
                 menu: "all" as CategoryKey,
                 toast: null as { id: number; message: string } | null,
-                useCoupon: false,
+                couponKey: null as CouponKey | null,
+                // 쿠폰 화면에서 받은 쿠폰 번호
+                ownedCoupons: [] as number[],
                 // 주문서에 올라간 상품
                 checkout: [] as CartItem[],
                 order: null as Order | null,
+                // 주문서에서 결제 페이지로 넘기는 값
+                pendingPayment: null as { method: string; deposit: boolean; shipping: ShippingInfo } | null,
                 // 결제를 마친 주문 (최신순)
                 orders: [] as Order[],
                 // 구매 확정한 주문번호
@@ -69,14 +73,17 @@ const useBabyshopStore = create(
                         };
                     }),
                 removeFromCart: (keys: string[]) => set((s) => ({ cart: s.cart.filter((c) => !keys.includes(cartKey(c))) })),
-                setUseCoupon: (useCoupon: boolean) => set({ useCoupon }),
+                setCouponKey: (couponKey: CouponKey | null) => set({ couponKey }),
+                addCoupons: (ids: number[]) => set((s) => ({ ownedCoupons: [...new Set([...s.ownedCoupons, ...ids])] })),
                 startCheckout: (checkout: CartItem[]) => set({ checkout }),
+                requestPayment: (pendingPayment: { method: string; deposit: boolean; shipping: ShippingInfo }) => set({ pendingPayment }),
                 completeOrder: (order: Order) =>
                     set((s) => ({
                         order,
                         orders: [order, ...s.orders],
                         checkout: [],
-                        useCoupon: false,
+                        pendingPayment: null,
+                        couponKey: null,
                         cart: s.cart.filter((c) => !order.items.some((i) => cartKey(i) === cartKey(c))),
                     })),
                 confirmPurchase: (number: string) => set((s) => ({ confirmed: [...s.confirmed, number], toast: toToast("구매를 확정했어요.") })),
@@ -87,7 +94,7 @@ const useBabyshopStore = create(
             storage: createJSONStorage(() => sessionStorage),
             // 서버 렌더와 어긋나지 않도록 StoreHydration 에서 직접 불러온다.
             skipHydration: true,
-            partialize: (s) => ({ cart: s.cart, wishlist: s.wishlist, useCoupon: s.useCoupon, checkout: s.checkout, order: s.order, orders: s.orders, confirmed: s.confirmed }),
+            partialize: (s) => ({ cart: s.cart, wishlist: s.wishlist, couponKey: s.couponKey, ownedCoupons: s.ownedCoupons, checkout: s.checkout, order: s.order, pendingPayment: s.pendingPayment, orders: s.orders, confirmed: s.confirmed }),
         },
     ),
 );

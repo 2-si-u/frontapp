@@ -1,11 +1,14 @@
-import { RotateCw, Search, X } from "lucide-react";
-import type { ReactNode } from "react";
-import Chip from "./Chip";
-import { cardBorder, focusRing, INTERESTS, KEYWORD_SCOPES, LIFE_STAGES, type Interest, type KeywordScope, type LifeStage } from "./guide-meta";
+import { ChevronDown, RotateCw, Search } from "lucide-react";
+import type { ReactNode, SelectHTMLAttributes } from "react";
+import { REGIONS } from "../../support/_components/support-format";
+import { cardBorder, focusRing, KEYWORD_SCOPES, type Interest, type KeywordScope, type LifeStage } from "./guide-meta";
+import { DISTRICTS } from "./regions";
 
 export interface SearchFilters {
     stage: LifeStage | null;
     interests: Interest[];
+    sido: string;
+    sigungu: string;
     scope: KeywordScope;
     query: string;
 }
@@ -18,57 +21,59 @@ interface SearchPanelProps {
     onSearch: () => void;
 }
 
-const fieldClass = "h-11 rounded-full border-[1.5px] border-[#E3E8E6] bg-white text-[15px] outline-none focus-visible:border-[#00CBA8] focus-visible:ring-2 focus-visible:ring-[#00CBA8]/20";
+const fieldClass = "h-13 w-full rounded-full border border-[#E3E8E6] bg-white text-[15px] outline-none focus-visible:border-[#00CBA8] focus-visible:ring-2 focus-visible:ring-[#00CBA8]/20 disabled:cursor-not-allowed";
 
 // 왼쪽에 128px 제목이 있는 한 줄
 function Row({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <div className="flex items-center min-h-20 border-b border-[#EEF2F0] py-3">
-            <p className="w-32 shrink-0 text-base font-bold">{title}</p>
-            <div className="flex min-w-0 flex-1 items-center gap-2">{children}</div>
+        <div className="flex min-h-22.5 items-center border-b border-[#EEF2F0] py-4">
+            <p className="w-32 shrink-0 pl-4 text-base font-bold">{title}</p>
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">{children}</div>
         </div>
     );
 }
 
-// 생애주기·관심분야·키워드를 고른 뒤 "검색하기"를 눌러 찾는 상세 검색 패널
+// 오른쪽에 화살표가 있는 알약 모양 선택 상자
+function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+    return (
+        <div className={`relative ${className}`}>
+            <select {...props} className={`${fieldClass} appearance-none pr-12 pl-8`}>{children}</select>
+            <ChevronDown aria-hidden="true" className="pointer-events-none absolute top-4 right-5 size-5 text-[#6B7684]" />
+        </div>
+    );
+}
+
+// 지역·검색어를 고른 뒤 "검색하기"를 눌러 찾는 상세 검색 패널
 export default function SearchPanel({ filters, resultCount, onChange, onReset, onSearch }: SearchPanelProps) {
-    const { stage, interests, scope, query } = filters;
-    // 적용된 조건과, 각 조건을 지우는 방법
-    const applied = [
-        ...(stage ? [{ label: stage, remove: () => onChange({ stage: null }) }] : []),
-        ...interests.map((item) => ({ label: item, remove: () => onChange({ interests: interests.filter((value) => value !== item) }) })),
-        ...(query.trim() ? [{ label: `키워드: ${query.trim()}`, remove: () => onChange({ query: "" }) }] : []),
-    ];
+    const { sido, sigungu, scope, query } = filters;
 
     return (
-        <div id="guide-search-panel" className={`mt-6 rounded-[28px] px-4 py-1 ${cardBorder}`}>
-            <Row title="생애주기">
-                {LIFE_STAGES.map((item) => <Chip key={item} showCheck selected={stage === item} onClick={() => onChange({ stage: stage === item ? null : item })}>{item}</Chip>)}
+        <div id="guide-search-panel" className={`mt-6 rounded-[28px] px-4 ${cardBorder}`}>
+            <Row title="지역">
+                <Select aria-label="시·도" value={sido} onChange={(event) => onChange({ sido: event.target.value, sigungu: event.target.value === "전체" ? "전체" : "" })} className="flex-1">
+                    <option value="">시·도</option>
+                    <option value="전체">전체</option>
+                    {REGIONS.map((item) => <option key={item} value={item}>{item}</option>)}
+                </Select>
+                <Select aria-label="시·군·구" value={sigungu} disabled={!sido} onChange={(event) => onChange({ sigungu: event.target.value })} className="flex-1">
+                    <option value="">시·군·구</option>
+                    {sido && <option value="전체">전체</option>}
+                    {DISTRICTS[sido]?.map((item) => <option key={item} value={item}>{item}</option>)}
+                </Select>
             </Row>
-            <Row title="관심분야">
-                {INTERESTS.map((item) => <Chip key={item} showCheck selected={interests.includes(item)} onClick={() => onChange({ interests: interests.includes(item) ? interests.filter((value) => value !== item) : [...interests, item] })}>{item}</Chip>)}
-                <span className="ml-2 text-[13px] text-[#98A2AE]">· 중복 선택 가능</span>
-            </Row>
-            <Row title="키워드">
-                <select aria-label="검색 범위" value={scope} onChange={(event) => onChange({ scope: event.target.value as KeywordScope })} className={`${fieldClass} w-50 px-5`}>
+            <Row title="검색">
+                <Select aria-label="검색 범위" value={scope} onChange={(event) => onChange({ scope: event.target.value as KeywordScope })} className="w-50 shrink-0">
                     {KEYWORD_SCOPES.map((item) => <option key={item} value={item}>{item}</option>)}
-                </select>
+                </Select>
                 <div className="relative flex-1">
-                    <Search aria-hidden="true" className="pointer-events-none absolute top-3 left-5 size-5 text-[#A3ACB7]" />
-                    <input aria-label="키워드" type="search" value={query} onChange={(event) => onChange({ query: event.target.value })} onKeyDown={(event) => { if (event.key === "Enter") onSearch(); }} placeholder="예) 바우처, 엽산, 육아휴직" className={`${fieldClass} w-full pr-5 pl-13 placeholder:text-[#A3ACB7]`} />
+                    <Search aria-hidden="true" className="pointer-events-none absolute top-4 left-6 size-5 text-[#A3ACB7]" />
+                    <input aria-label="키워드" type="search" value={query} onChange={(event) => onChange({ query: event.target.value })} onKeyDown={(event) => { if (event.key === "Enter") onSearch(); }} placeholder="예) 바우처, 엽산, 육아휴직" className={`${fieldClass} pr-5 pl-13 placeholder:text-[#A3ACB7]`} />
                 </div>
             </Row>
-            <div className="flex min-h-21 items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-2">
-                    <span className="w-32 shrink-0 text-[13px] font-bold text-[#6B7684]">적용된 조건</span>
-                    {applied.length === 0 && <span className="text-[13px] text-[#98A2AE]">없음</span>}
-                    {applied.map(({ label, remove }) => (
-                        <button key={label} type="button" onClick={remove} aria-label={`${label} 조건 지우기`} className={`inline-flex h-8 items-center gap-1.5 rounded-full bg-[#00CBA8] px-3 text-[13px] font-bold text-white ${focusRing}`}>{label}<X aria-hidden="true" className="size-3.5" /></button>
-                    ))}
-                </div>
+            <div className="flex min-h-22 items-center justify-end">
                 <div className="flex shrink-0 gap-2">
-                    <button type="button" onClick={onReset} className={`inline-flex h-11 items-center gap-2 rounded-full bg-[#F4F7F6] px-5 text-[15px] font-medium text-[#4E5968] ${focusRing}`}><RotateCw aria-hidden="true" className="size-4" />초기화</button>
-                    <button type="button" onClick={onSearch} className={`inline-flex h-11 items-center gap-2 rounded-full bg-[#14C9A0] px-6 text-[15px] font-bold text-white ${focusRing}`}><Search aria-hidden="true" className="size-4" />검색하기<span className="rounded-full bg-white/25 px-2.5 py-0.5 text-[13px]">{resultCount.toLocaleString("ko-KR")}건</span></button>
+                    <button type="button" onClick={onReset} className={`inline-flex h-11.5 items-center gap-2 rounded-full bg-[#F4F7F6] px-5 text-[15px] font-bold text-[#4E5968] ${focusRing}`}><RotateCw aria-hidden="true" className="size-4" />초기화</button>
+                    <button type="button" onClick={onSearch} className={`inline-flex h-11.5 items-center gap-2 rounded-full bg-[#14C9A0] px-6 text-[15px] font-bold text-white ${focusRing}`}><Search aria-hidden="true" className="size-4" />검색하기<span className="rounded-full bg-white/25 px-2.5 py-0.5 text-[13px]">{resultCount.toLocaleString("ko-KR")}건</span></button>
                 </div>
             </div>
         </div>

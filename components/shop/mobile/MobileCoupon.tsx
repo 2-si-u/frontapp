@@ -22,18 +22,19 @@ const PAGE = 2;
 export default function MobileCoupon() {
     const showToast = useBabyshopStore((s) => s.showToast);
     const [tab, setTab] = useState<"get" | "mine">("get");
-    const [owned, setOwned] = useState<number[]>([]);
+    const owned = useBabyshopStore((s) => s.ownedCoupons);
+    const addCoupons = useBabyshopStore((s) => s.addCoupons);
     const [count, setCount] = useState(PAGE);
 
     const download = (c: Coupon) => {
         if (owned.includes(c.id)) return;
-        setOwned((o) => [...o, c.id]);
+        addCoupons([c.id]);
         showToast(`${c.title}을 받았어요.`);
     };
     const downloadAll = () => {
         const rest = COUPONS.filter((c) => !owned.includes(c.id));
         if (rest.length === 0) { showToast("이미 모든 쿠폰을 받았어요."); return; }
-        setOwned(COUPONS.map((c) => c.id));
+        addCoupons(rest.map((c) => c.id));
         showToast(`쿠폰 ${rest.length}장을 모두 받았어요.`);
     };
 

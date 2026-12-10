@@ -8,7 +8,7 @@ import useBabyshopStore from "@/stores/shop/useBabyshopStore";
 import { getProduct } from "@/api/shop/shop.data";
 
 // 본문에 자체 제목이 있는 하위 페이지
-const SUB_PAGES = ["category", "like", "order-history", "coupon", "customer-service", "cart", "order-form", "order-complete"];
+const SUB_PAGES = ["category", "like", "order-history", "coupon", "customer-service", "cart", "order-form", "payment", "order-complete"];
 
 export default function BabyshopHeader() {
     const router = useRouter();

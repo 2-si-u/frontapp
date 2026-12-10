@@ -114,7 +114,7 @@ export default function MobileHome() {
                 <article className="flex min-h-42 items-center justify-between gap-3 rounded-[20px] bg-[#FFEC6B] py-6 pl-7 pr-5 text-[#284C45]">
                     <div>
                         <p className="text-[10px]">HELLO, LITTLE ONE</p>
-                        <h3 className="mt-3 text-[19px] font-bold leading-[1.45]">처음이라 더 설레는<br />출산 준비 리스트</h3>
+                        <h3 className="mt-3 text-[19px] font-bold leading-[1.45]">후회 없이 고른<br />출산 준비 필수템</h3>
                         <button type="button" onClick={() => showToast("출산 준비 리스트는 준비 중이에요.")} className="mt-3 flex items-center gap-2 text-[11px] font-bold">차근차근 준비하기 <ArrowRight className="size-3.5" /></button>
                     </div>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
