@@ -10,7 +10,7 @@ export default function MoreButton({ label = "더보기", onClick }: Props) {
             <button
                 type="button"
                 onClick={onClick}
-                className="h-11.25 w-41.5 rounded-2xl bg-[#9BE9DC] text-[20px] font-bold text-[#5F6F6B] transition hover:bg-bs-mint hover:text-white"
+                className="h-11.25 w-41.5 rounded-full border border-bs-mint bg-white text-[15px] font-bold text-bs-mint transition hover:bg-bs-mint hover:text-white"
             >
                 {label}
             </button>

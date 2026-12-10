@@ -35,6 +35,12 @@ export function isNewPolicy(createdAt: string | null): boolean {
     return createdAt !== null && Date.now() - Date.parse(createdAt) <= NEW_DAYS * 86_400_000;
 }
 
+// 신청 시작일이 아직 오지 않았으면 예정 사업입니다.
+export function isUpcoming(startDate: string | null): boolean {
+    if (!startDate) return false;
+    return startDate > new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+}
+
 // 신청 기간은 원문을 우선 보여줍니다.
 export function periodText(policy: SupportPolicyItem): string {
     if (policy.applyPeriodText) return policy.applyPeriodText;
