@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { MainJourneyDTO, MainStatus } from "@/types/main/main.type";
 import JourneyBaby from "./JourneyBaby";
+import JourneyScenery from "./JourneyScenery";
 import "./journey-section.css";
 
 // 타임라인의 눈금 주차와 가로 위치(px, 1320 본문 기준). 시안처럼 구간 폭이 모두 같습니다.
@@ -54,12 +55,6 @@ const HILL_BEND = -10; // 곡선 조절점. 정상의 높이는 (HILL_EDGE + HIL
 const HILL_PATH = `M0 ${HILL_EDGE} Q960 ${HILL_BEND} 1920 ${HILL_EDGE} V292 H0 Z`;
 const crestY = (x: number) => HILL_EDGE - 2 * (x / 1920) * (1 - x / 1920) * (HILL_EDGE - HILL_BEND);
 
-// 동산 위의 덤불: [왼쪽(%), 바닥에서의 높이(px), 너비(px)]. 위 화면의 점토 느낌에 맞춰 둥글게 그립니다.
-// 늘어나는 배경 SVG 와 따로 두어 화면이 넓어도 찌그러지지 않습니다.
-const BUSHES = [
-    [-2, 104, 150], [6.5, 150, 76], [13, 168, 46], [84, 164, 54], [90.5, 138, 104], [97, 100, 140],
-] as const;
-
 // 작은 꽃: [왼쪽(%), 바닥에서의 높이(px), 크기(px)]. 발자국이 지나는 길은 비웁니다.
 const FLOWERS = [
     [3, 66, 22], [8, 112, 16], [11, 48, 18], [17, 128, 13], [21, 40, 20], [34, 46, 15], [47, 62, 18],
@@ -108,7 +103,7 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
 
     return (
         <section className="relative h-[962px] overflow-hidden bg-sub-1" aria-labelledby="journey-heading">
-            {/* 아래쪽의 완만한 동산: 햇빛 번짐 → 뒤쪽 능선 → 앞쪽 동산 → 아래는 다음 화면의 흰색으로 풀어 줍니다. */}
+            {/* 아래쪽의 완만한 동산: 뒤쪽 능선 → 앞쪽 동산 → 아래는 다음 화면의 흰색으로 풀어 줍니다. */}
             <svg aria-hidden="true" viewBox="0 0 1920 292" preserveAspectRatio="none" className="absolute bottom-0 left-0 h-[292px] w-full overflow-visible">
                 <defs>
                     <linearGradient id="journey-hill-back" x1="0" y1="0" x2="0" y2="1">
@@ -122,20 +117,13 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
                         <stop offset="0.86" stopColor="#c6e2a8" />
                         <stop offset="1" stopColor="#fff" />
                     </linearGradient>
-                    <radialGradient id="journey-clay" cx="0.38" cy="0.28" r="0.8">
-                        <stop offset="0" stopColor="#d8f09a" />
-                        <stop offset="0.55" stopColor="#9fd06a" />
-                        <stop offset="1" stopColor="#74ad4c" />
-                    </radialGradient>
                     <filter id="journey-soft" x="-20%" y="-60%" width="140%" height="220%">
                         <feGaussianBlur stdDeviation="14" />
                     </filter>
                 </defs>
-                <path d={HILL_PATH} fill="#fffbd0" filter="url(#journey-soft)" transform="translate(0 -14)" />
                 <path d="M0 126 C300 60 640 92 960 100 S1580 40 1920 108 V292 H0 Z" fill="url(#journey-hill-back)" />
                 <path d={HILL_PATH} fill="url(#journey-hill)" />
-                {/* 능선에 닿는 햇빛과 언덕의 볼륨 */}
-                <path d={`M0 ${HILL_EDGE + 3} Q960 ${HILL_BEND + 3} 1920 ${HILL_EDGE + 3}`} fill="none" stroke="#f6ffc9" strokeWidth="14" opacity="0.8" filter="url(#journey-soft)" />
+                {/* 언덕의 볼륨 */}
                 <g filter="url(#journey-soft)">
                     <ellipse cx="520" cy="150" rx="420" ry="34" fill="#e4f6a4" opacity="0.7" />
                     <ellipse cx="1460" cy="168" rx="380" ry="30" fill="#e4f6a4" opacity="0.55" />
@@ -143,15 +131,8 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
                 </g>
             </svg>
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-                {BUSHES.map(([left, bottom, width]) => (
-                    <svg key={left} viewBox="0 0 120 70" className="absolute drop-shadow-[0_8px_8px_rgb(60_100_30/0.22)]" style={{ left: `${left}%`, bottom, width }}>
-                        <g fill="url(#journey-clay)">
-                            <circle cx="28" cy="46" r="23" />
-                            <circle cx="92" cy="48" r="21" />
-                            <circle cx="60" cy="34" r="33" />
-                        </g>
-                    </svg>
-                ))}
+                {/* 양옆의 장식: 점토 집과 튤립 */}
+                <JourneyScenery />
                 {FLOWERS.map(([left, bottom, size]) => (
                     <svg key={left} viewBox="0 0 24 24" className="absolute drop-shadow-[0_3px_3px_rgb(60_100_30/0.25)]" style={{ left: `${left}%`, bottom, width: size, height: size * 0.8 }} preserveAspectRatio="none">
                         <g fill="#fff">
@@ -172,12 +153,13 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
                 ))}
             </div>
             <div className="relative mx-auto h-full w-330">
-                <p className="absolute inset-x-0 top-[149px] flex items-center justify-center gap-2 text-title font-extrabold text-ink">
-                    <span aria-hidden="true" className="size-2 rounded-full bg-ink" />
+                {/* 40주 여정 영역의 작은 머리글. 아래 제목과 같은 가운데 축에 맞춰 정렬합니다. */}
+                <p className="absolute inset-x-0 top-[149px] text-center text-title font-extrabold text-ink">
                     MY PREGNANCY JOURNEY
                 </p>
                 <h2 id="journey-heading" className="absolute inset-x-0 top-[194px] text-center text-[56px] leading-[70px] font-bold text-ink">우리의 40주 여정</h2>
-                <p className="absolute inset-x-0 top-[273px] text-center text-[20px] leading-[30px] text-ink">하루하루 더 가까워지는 엄마와 아기의 특별한 여정을 함께해요.</p>
+                {/* 40주 여정 설명 문단. 메인 배너 설명 문단과 같은 글씨(21px·500)를 씁니다. */}
+                <p className="absolute inset-x-0 top-[273px] text-center text-[21px] leading-[33px] font-medium tracking-[-0.02em] text-ink">하루하루 더 가까워지는 엄마와 아기의 특별한 여정을 함께해요.</p>
 
                 <div className="absolute top-[363px] left-[274px] flex h-[177px] w-[772px] items-center rounded-[20px] bg-white/50" aria-live="polite">
                     {status === "empty" ? (
@@ -193,14 +175,16 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
                     ) : (
                         <dl className="grid w-full grid-cols-[330px_1fr] pl-[78px]">
                             <div className="flex items-center gap-[27px]">
-                                <Image src="/assets/images/main/journey-leaf.png" alt="" width={70} height={72} />
+                                {/* 주수 아이콘(잎). 약 3배 해상도 원본을 재압축 없이(unoptimized) 보여 줍니다. */}
+                                <Image src="/assets/images/main/journey-leaf.png" alt="" width={70} height={72} unoptimized />
                                 <div>
                                     <dt className="text-[17px] font-bold text-mute">지금 우리 아기는</dt>
                                     <dd className="mt-2 text-[24px] font-extrabold whitespace-nowrap text-ink">{journey ? `${weeks} 이에요` : "확인 중…"}</dd>
                                 </div>
                             </div>
                             <div className="flex items-center gap-[17px]">
-                                <Image src="/assets/images/main/journey-calendar.png" alt="" width={72} height={74} />
+                                {/* 예정일 아이콘(달력). 잎 아이콘과 같은 방식으로 선명하게 보여 줍니다. */}
+                                <Image src="/assets/images/main/journey-calendar.png" alt="" width={72} height={74} unoptimized />
                                 <div>
                                     <dt className="text-[17px] font-bold text-mute">예정일</dt>
                                     <dd className="mt-2 text-[24px] font-extrabold whitespace-nowrap text-ink">{journey ? formatDueDate(journey.due_date) : "확인 중…"}</dd>

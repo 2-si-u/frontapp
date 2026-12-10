@@ -80,17 +80,18 @@ export default function RecordPromoSlide() {
                 className={`absolute top-[186px] left-[881px] h-[640px] ${rightClass}`}
             />
 
-            <div className="absolute top-[322px] left-[150px]">
-                <p className="text-[56px] leading-[75px] font-bold tracking-[-0.065em] whitespace-nowrap text-ink">
+            <div className="absolute top-[290px] left-[40px]">
+                {/* 커뮤니티 영역과 같은 글씨. 홍보 영역은 0.8배로 축소되므로 화면에서 제목 56px, 설명 22px 로 보이도록 1.25배 값을 씁니다. */}
+                <p className="text-[70px] leading-[92.5px] font-bold tracking-[-0.03em] whitespace-nowrap text-ink">
                     아기와 엄마 건강을<br />
                     기록하고 관리
                 </p>
-                <p className="mt-9 text-[20px] leading-[33px] tracking-[-0.02em] text-mute">
+                <p className="mt-8 text-[27.5px] leading-[41px] text-mute">
                     오늘 컨디션을 남기고 싶다면?<br />
                     증상 일지에서 컨디션, 증상, 강도, 메모를<br />
                     기록해 보세요.<br />
                     지난 기록을 다시 확인하고,<br />
-                    다음 진료 때 의료진에게 보여 줄 수 있어요.
+                    다음 진료 때 의료진에게 보여 줄 수 있어요!
                 </p>
             </div>
         </div>
