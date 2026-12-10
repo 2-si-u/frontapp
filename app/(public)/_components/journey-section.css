@@ -66,35 +66,34 @@
     box-shadow: 0 0 28px 16px rgb(255 255 255 / 0.55);
 }
 
-/* 게이지 대신 아기 발자국. 지난 주차까지만 민트색 발자국이 찍힙니다.
-   눈금 사이 구간(238px)마다 발자국 세 개가 들어갑니다. */
-[data-full-bleed] section[aria-labelledby="journey-heading"] [role="progressbar"] > div > span.w-5 {
-    display: none;
+/* 아기가 밟고 지나온 발자국. 아기 발 크기(너비 약 32px)에 맞추고 발바닥 높이에 찍습니다.
+   journey-footprints.png(357x165) 안의 두 발을 0.31배로 줄여 하나씩 잘라 씁니다. */
+.journey-footprint {
+    position: absolute;
+    translate: -50% 0;
+    background-color: var(--color-primary);
+    -webkit-mask: url("/assets/images/main/journey-footprints.png") no-repeat;
+    mask: url("/assets/images/main/journey-footprints.png") no-repeat;
+    -webkit-mask-size: 111px 51px;
+    mask-size: 111px 51px;
 }
 
-[data-full-bleed] section[aria-labelledby="journey-heading"] [role="progressbar"] span.overflow-hidden {
-    top: -26px;
-    height: 73px;
-    border-radius: 0;
-    background-color: transparent; /* 아직 가지 않은 구간은 비워 둡니다. */
-    -webkit-mask: url("/assets/images/main/journey-footprints.png") left center / 159px 73px repeat-x;
-    mask: url("/assets/images/main/journey-footprints.png") left center / 159px 73px repeat-x;
+/* 왼발: 걷는 방향의 위쪽 줄 */
+.journey-footprint-left {
+    top: -32px;
+    width: 32px;
+    height: 16px;
+    -webkit-mask-position: -68px -7px;
+    mask-position: -68px -7px;
 }
 
-/* 오래전에 찍힌 왼쪽 발자국 두 개는 흐릿하게 시작해 점점 진해집니다. */
-[data-full-bleed] section[aria-labelledby="journey-heading"] [role="progressbar"] > div:first-child span.overflow-hidden > span {
-    background: linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--color-primary) 18%, transparent) 50px,
-        color-mix(in srgb, var(--color-primary) 45%, transparent) 90px 120px,
-        var(--color-primary) 160px
-    );
-}
-
-/* 구간 경계에서도 왼발·오른발이 번갈아 나오게 짝수 구간은 반 칸 밀어 둡니다. */
-[data-full-bleed] section[aria-labelledby="journey-heading"] [role="progressbar"] > div:nth-child(even) span.overflow-hidden {
-    -webkit-mask-position: -79.5px center;
-    mask-position: -79.5px center;
+/* 오른발: 걷는 방향의 아래쪽 줄 */
+.journey-footprint-right {
+    top: -21px;
+    width: 34px;
+    height: 18px;
+    -webkit-mask-position: -11px -30px;
+    mask-position: -11px -30px;
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -5,7 +5,7 @@ import JourneyBaby from "./JourneyBaby";
 import "./journey-section.css";
 
 // 타임라인의 눈금 주차와 가로 위치(px, 1320 본문 기준). 시안처럼 구간 폭이 모두 같습니다.
-// 바는 1123 에서 끝나고, 그 오른쪽(본문 안)에 엄마가 섭니다. 좁은 화면에서도 엄마가 잘리지 않습니다.
+// 타임라인은 1123 에서 끝나고, 그 오른쪽(본문 안)에 엄마가 섭니다. 좁은 화면에서도 엄마가 잘리지 않습니다.
 const MILESTONES = [
     { week: 1, x: 11 },
     { week: 10, x: 289 },
@@ -17,11 +17,15 @@ const MILESTONES = [
 const TOTAL_WEEKS = 40;
 const BAR_START_X = MILESTONES[0].x;
 
-// 엄마는 게이지 바 끝의 오른쪽에 서고, 바를 다 채우면 아기가 바 끝에서 엄마를 만납니다.
+// 엄마는 타임라인 끝의 오른쪽에 서고, 40주가 되면 아기가 타임라인 끝에서 엄마를 만납니다.
 // 아기가 산모 일러스트와 겹치지 않는 가장 오른쪽 위치
 const BABY_MAX_X = 1043;
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+// 아기가 걸어온 발자국의 배치 값(px)
+const FOOTPRINT_STEP = 52; // 발자국 사이의 가로 보폭
+const FOOTPRINT_GAP = 68; // 아기 중심에서 마지막 발자국 중심까지의 거리. 뒷발 바로 뒤에 찍힙니다.
+const FOOTPRINT_HALF = 16; // 발자국 너비(32px)의 절반
+const FOOTPRINT_FADE = [0.18, 0.45]; // 가장 오래된 두 발자국의 투명도
 
 // 주차 눈금 값(소수 포함)을 타임라인 위의 가로 위치로 바꿉니다.
 const weekToX = (week: number) => {
@@ -54,11 +58,14 @@ interface JourneySectionProps {
 // "우리의 40주 여정": 현재 주수·예정일 카드와 주차 타임라인
 export default function JourneyScene({ status, journey, onRetry }: JourneySectionProps) {
     const weeks = journey ? `${journey.gestational_weeks}주 ${journey.gestational_days}일` : "";
-    // 게이지는 왼쪽에서 오른쪽으로 찹니다. 아기는 지난 주차 위치에 있고, 주차가 늘수록 오른쪽의 엄마에게 다가갑니다.
+    // 발자국은 왼쪽에서 오른쪽으로 이어집니다. 아기는 지난 주차 위치에 있고, 주차가 늘수록 오른쪽의 엄마에게 다가갑니다.
     const elapsed = journey ? Math.min(TOTAL_WEEKS, journey.gestational_weeks + journey.gestational_days / 7) : 0;
-    // 초록색(지난 주차)은 왼쪽 끝부터 fillX 까지, 회색(남은 주차)은 그 오른쪽입니다.
+    // fillX 는 현재 주차의 화면 위치입니다.
     const fillX = elapsed > 0 ? toDisplayX(weekToX(elapsed)) : BAR_START_X;
     const babyX = Math.min(BABY_MAX_X, fillX);
+    // 아기 뒷발 바로 뒤에서부터 출발점까지 거꾸로 세어 발자국 개수를 정합니다.
+    const lastFootprintX = babyX - FOOTPRINT_GAP;
+    const footprintCount = elapsed > 0 ? Math.max(0, Math.floor((lastFootprintX - BAR_START_X - FOOTPRINT_HALF) / FOOTPRINT_STEP) + 1) : 0;
     const remainingDays = journey ? Math.max(0, TOTAL_WEEKS * 7 - (journey.gestational_weeks * 7 + journey.gestational_days)) : TOTAL_WEEKS * 7;
     const progressText = journey
         ? `임신 ${weeks}, 40주까지 ${Math.floor(remainingDays / 7)}주 ${remainingDays % 7}일 남음`
@@ -120,21 +127,15 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
                 )}
 
                 <div role="progressbar" aria-label="40주 임신 여정" aria-valuemin={0} aria-valuemax={TOTAL_WEEKS} aria-valuenow={elapsed} aria-valuetext={progressText} className="absolute inset-x-0 top-[892px] h-[62px]">
-                    {MILESTONES.map(({ week, x }, index) => {
-                        const barLeft = x + 20;
-                        const barWidth = index < MILESTONES.length - 1 ? MILESTONES[index + 1].x - x - 40 : 0;
-                        const filledWidth = elapsed > 0 ? clamp(fillX - barLeft, 0, barWidth) : 0;
-                        return (
-                            <div key={week} aria-hidden="true">
-                                <span className={`absolute top-0 h-[22px] w-5 -translate-x-1/2 rounded-full ${elapsed > 0 && x <= fillX ? "bg-primary" : "bg-track"}`} style={{ left: x }} />
-                                {barWidth > 0 && (
-                                    <span className="absolute top-px h-5 overflow-hidden rounded-pill bg-track" style={{ left: barLeft, width: barWidth }}>
-                                        <span className="absolute inset-y-0 left-0 bg-primary" style={{ width: filledWidth }} />
-                                    </span>
-                                )}
-                            </div>
-                        );
-                    })}
+                    {/* index 0 이 아기에게 가장 가까운 발자국입니다. 두 발이 번갈아 찍히고 오래된 것일수록 흐립니다. */}
+                    {Array.from({ length: footprintCount }, (_, index) => (
+                        <span
+                            key={index}
+                            aria-hidden="true"
+                            className={`journey-footprint ${index % 2 === 0 ? "journey-footprint-right" : "journey-footprint-left"}`}
+                            style={{ left: lastFootprintX - index * FOOTPRINT_STEP, opacity: FOOTPRINT_FADE[footprintCount - 1 - index] ?? 1 }}
+                        />
+                    ))}
                 </div>
             </div>
         </section>

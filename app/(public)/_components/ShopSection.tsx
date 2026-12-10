@@ -13,7 +13,8 @@ export default function ShopSection() {
     return (
         <section className="h-[1040px]" aria-labelledby="shop-heading">
             <Link href="/shop" className="mx-auto block w-330 pt-[102px] text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
-                <p className="text-[24px] leading-9 font-extrabold text-mute">NESTEP이 미리 다 고민하고 준비했어요</p>
+                {/* 작은 안내 문구: 커뮤니티 영역의 부제목처럼 보통 굵기로 표시합니다. */}
+                <p className="text-[24px] leading-9 font-normal text-mute">NESTEP이 미리 다 고민하고 준비했어요</p>
                 <h2 id="shop-heading" className="mt-4 text-[56px] leading-[72px] font-bold text-ink">
                     하나하나 비교하고<br />고민하지 않아도 돼요
                 </h2>
