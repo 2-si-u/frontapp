@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { combine, createJSONStorage, persist } from "zustand/middleware";
-import { CartItem, CategoryKey, Order } from "@/types/shop/shop.type";
+import { CartItem, CategoryKey, Order, ShippingInfo } from "@/types/shop/shop.type";
 import { cartKey, CouponKey, MAX_QUANTITY } from "@/api/shop/shop.order";
 
 const toToast = (message: string) => ({ id: Date.now(), message });
@@ -22,6 +22,8 @@ const useBabyshopStore = create(
                 // 주문서에 올라간 상품
                 checkout: [] as CartItem[],
                 order: null as Order | null,
+                // 주문서에서 결제 페이지로 넘기는 값
+                pendingPayment: null as { method: string; deposit: boolean; shipping: ShippingInfo } | null,
                 // 결제를 마친 주문 (최신순)
                 orders: [] as Order[],
                 // 구매 확정한 주문번호
@@ -74,11 +76,13 @@ const useBabyshopStore = create(
                 setCouponKey: (couponKey: CouponKey | null) => set({ couponKey }),
                 addCoupons: (ids: number[]) => set((s) => ({ ownedCoupons: [...new Set([...s.ownedCoupons, ...ids])] })),
                 startCheckout: (checkout: CartItem[]) => set({ checkout }),
+                requestPayment: (pendingPayment: { method: string; deposit: boolean; shipping: ShippingInfo }) => set({ pendingPayment }),
                 completeOrder: (order: Order) =>
                     set((s) => ({
                         order,
                         orders: [order, ...s.orders],
                         checkout: [],
+                        pendingPayment: null,
                         couponKey: null,
                         cart: s.cart.filter((c) => !order.items.some((i) => cartKey(i) === cartKey(c))),
                     })),
@@ -90,7 +94,7 @@ const useBabyshopStore = create(
             storage: createJSONStorage(() => sessionStorage),
             // 서버 렌더와 어긋나지 않도록 StoreHydration 에서 직접 불러온다.
             skipHydration: true,
-            partialize: (s) => ({ cart: s.cart, wishlist: s.wishlist, couponKey: s.couponKey, ownedCoupons: s.ownedCoupons, checkout: s.checkout, order: s.order, orders: s.orders, confirmed: s.confirmed }),
+            partialize: (s) => ({ cart: s.cart, wishlist: s.wishlist, couponKey: s.couponKey, ownedCoupons: s.ownedCoupons, checkout: s.checkout, order: s.order, pendingPayment: s.pendingPayment, orders: s.orders, confirmed: s.confirmed }),
         },
     ),
 );

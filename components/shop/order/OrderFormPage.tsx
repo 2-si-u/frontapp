@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ChevronRight, ChevronUp, CreditCard, Smartphone } from "lucide-react";
+import { ChevronRight, CreditCard, Smartphone } from "lucide-react";
 import { formatPrice } from "@/api/shop/shop.data";
 import { COUPONS, CouponKey, FREE_COUPON, summarize, usableCoupons } from "@/api/shop/shop.order";
 import { ShippingInfo } from "@/types/shop/shop.type";
@@ -11,8 +11,7 @@ import useBabyshopStore from "@/stores/shop/useBabyshopStore";
 import useShippingStore from "@/stores/shop/useShippingStore";
 import OrderShell, { BrandBanner } from "./OrderShell";
 import OrderItems from "./OrderItems";
-import CardOptions from "./CardOptions";
-import PaymentModal, { PayMethod } from "./PaymentModal";
+import { PayMethod } from "./PaymentModal";
 import { cn } from "@/lib/utils";
 
 const WON = <span className="flex size-8.5 items-center justify-center rounded-full border border-current text-[20px] font-bold">₩</span>;
@@ -23,13 +22,6 @@ const METHODS: { key: PayMethod; label: string; icon: React.ReactNode }[] = [
     { key: "easy", label: "간편결제", icon: <span className="flex h-7.5 w-10 items-center justify-center rounded-lg border border-current text-[20px] font-bold">Pay</span> },
     { key: "deposit", label: "무통장입금", icon: WON },
     { key: "phone", label: "핸드폰", icon: <Smartphone className="size-8.5" strokeWidth={1.1} /> },
-];
-
-const EASY_PAYS = [
-    { name: "토스페이", color: "text-[#0064FF]" },
-    { name: "네이버페이", color: "text-[#03A94D]" },
-    { name: "페이코", color: "text-[#E22B2B]" },
-    { name: "카카오페이", color: "text-[#3A2A10]" },
 ];
 
 const EMPTY_SHIPPING: ShippingInfo = { name: "", phone: "", address: "", request: "" };
@@ -50,27 +42,27 @@ export default function OrderFormPage() {
     const items = useBabyshopStore((s) => s.checkout);
     const couponKey = useBabyshopStore((s) => s.couponKey);
     const ownedCoupons = useBabyshopStore((s) => s.ownedCoupons);
-    const completeOrder = useBabyshopStore((s) => s.completeOrder);
-    const { setCouponKey, showToast } = useBabyshopStore.getState();
+    const { setCouponKey, requestPayment, showToast } = useBabyshopStore.getState();
 
     // 지난 주문의 배송지가 있으면 채워서 잠가 두고, "배송지 변경"을 눌러야 고칠 수 있다.
     const saved = useShippingStore((s) => s.saved);
-    const saveShipping = useShippingStore((s) => s.saveShipping);
     const [draft, setDraft] = useState<ShippingInfo | null>(null);
     const [editing, setEditing] = useState(false);
     const nameInput = useRef<HTMLInputElement>(null);
     const shipping = draft ?? saved ?? EMPTY_SHIPPING;
     const locked = saved !== null && !editing;
     const [method, setMethod] = useState<PayMethod>("easy");
-    const [easy, setEasy] = useState(EASY_PAYS[0].name);
-    const [card, setCard] = useState("");
-    const [installment, setInstallment] = useState("일시불");
     const [agree, setAgree] = useState([false, false]);
-    const [paying, setPaying] = useState(false);
     const [choosingCoupon, setChoosingCoupon] = useState(false);
-    const [done, setDone] = useState(false);
-    // 화면을 벗어난 뒤에도 상태가 보존되므로, 다음 주문 때 빈 화면이 나오지 않게 되돌린다.
-    useEffect(() => () => setDone(false), []);
+    // 화면을 벗어나도 입력이 남으므로, 주문을 마친 뒤에는 동의와 배송지 수정 상태를 되돌린다.
+    const orderNumber = useBabyshopStore((s) => s.order?.number);
+    const [seenOrder, setSeenOrder] = useState(orderNumber);
+    if (seenOrder !== orderNumber) {
+        setSeenOrder(orderNumber);
+        setAgree([false, false]);
+        setDraft(null);
+        setEditing(false);
+    }
 
     const toggleEditing = () => {
         if (editing) { setDraft(null); setEditing(false); return; }
@@ -82,32 +74,14 @@ export default function OrderFormPage() {
     const sum = summarize(items, couponKey);
     const saleTotal = sum.original - sum.discount; // 쿠폰 최소 주문 금액과 비교하는 상품 금액
     const allAgreed = agree.every(Boolean);
-    const methodLabel = method === "easy" ? `간편결제 · ${easy}`
-        : method === "card" && card ? `카드 · ${card} · ${installment}`
-        : METHODS.find((m) => m.key === method)!.label;
-
     const pay = () => {
         if (!shipping.name.trim() || !shipping.phone.trim() || !shipping.address.trim()) { showToast("배송지 정보를 모두 입력해 주세요."); return; }
-        if (method === "card" && !card) { showToast("카드를 선택해 주세요."); return; }
         if (!allAgreed) { showToast("필수 항목에 동의해 주세요."); return; }
-        setPaying(true);
+        requestPayment({ method: METHODS.find((m) => m.key === method)!.label, deposit: method === "deposit", shipping });
+        router.push("/shop/payment");
     };
 
-    const paid = useCallback((detail: string) => {
-        const now = new Date();
-        const date = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
-        const payment = [methodLabel, detail].filter(Boolean).join(" / ") + (method === "deposit" ? " (입금 대기)" : "");
-        setDone(true);
-        setPaying(false);
-        setAgree([false, false]);
-        saveShipping(shipping);
-        setDraft(null);
-        setEditing(false);
-        completeOrder({ number: `${date}-${String(now.getTime()).slice(-6)}`, items, shipping, total: sum.total, point: sum.point, payment });
-        router.replace("/shop/order-complete");
-    }, [methodLabel, method, items, shipping, sum, completeOrder, saveShipping, router, setDone, setPaying, setAgree, setDraft, setEditing]);
-
-    if (!hydrated || done) return <OrderShell step={2}><div className="min-h-96" /></OrderShell>;
+    if (!hydrated) return <OrderShell step={2}><div className="min-h-96" /></OrderShell>;
 
     if (items.length === 0) {
         return (
@@ -176,27 +150,11 @@ export default function OrderFormPage() {
                         <h2 className={title}>결제 방법</h2>
                         <div role="radiogroup" aria-label="결제 방법" className={cn(box, "mt-8 divide-y divide-black/8 px-6 py-1")}>
                             {METHODS.map((m) => (
-                                <div key={m.key} className={cn(method === m.key && m.key === "easy" && "-mx-2 rounded-2xl bg-[#F4FAF8] px-2", method === m.key && m.key === "card" && "-mx-2 my-1 rounded-2xl !border border-bs-mint bg-[#F1FBFB] px-[7px]")}>
-                                    <label className={cn("flex cursor-pointer items-center pl-1.5 text-[19px] text-[#284C45]", m.key === method && m.key === "easy" ? "h-19" : m.key === method && m.key === "card" ? "h-17" : "h-[89px]")}>
-                                        <input type="radio" name="pay" checked={method === m.key} onChange={() => setMethod(m.key)} className="size-5.5 shrink-0 cursor-pointer appearance-none rounded-full border border-black/15 bg-white checked:border-bs-mint checked:bg-bs-mint checked:shadow-[inset_0_0_0_4px_white]" />
-                                        <span className="ml-5 flex w-11 justify-center" aria-hidden="true">{m.icon}</span>
-                                        <span className="ml-5">{m.label}</span>
-                                        {m.key === "easy" && <ChevronDown className={cn("ml-7 size-5 transition", method !== "easy" && "-rotate-90")} aria-hidden="true" />}
-                                        {m.key === "card" && method === "card" && <ChevronUp className="ml-auto mr-8 size-5" aria-hidden="true" />}
-                                    </label>
-                                    {m.key === "card" && method === "card" && <CardOptions card={card} installment={installment} onCard={setCard} onInstallment={setInstallment} />}
-                                    {m.key === "easy" && method === "easy" && (
-                                        <div className="pb-4.5 pl-[53px]">
-                                            <div className="grid max-w-[750px] grid-cols-4 gap-3.5">
-                                                {EASY_PAYS.map((p) => (
-                                                    <button key={p.name} type="button" aria-pressed={easy === p.name} onClick={() => setEasy(p.name)}
-                                                        className={cn("h-16 rounded-xl border bg-white text-[20px] font-bold", p.color, easy === p.name ? "border-bs-mint" : "border-black/5")}>{p.name}</button>
-                                                ))}
-                                            </div>
-                                            <p className="mt-3 text-[20px] text-bs-sub">이용하실 간편결제를 선택해 주세요.</p>
-                                        </div>
-                                    )}
-                                </div>
+                                <label key={m.key} className="flex h-[89px] cursor-pointer items-center pl-1.5 text-[19px] text-[#284C45]">
+                                    <input type="radio" name="pay" checked={method === m.key} onChange={() => setMethod(m.key)} className="size-5.5 shrink-0 cursor-pointer appearance-none rounded-full border border-black/15 bg-white checked:border-bs-mint checked:bg-bs-mint checked:shadow-[inset_0_0_0_4px_white]" />
+                                    <span className="ml-5 flex w-11 justify-center" aria-hidden="true">{m.icon}</span>
+                                    <span className="ml-5">{m.label}</span>
+                                </label>
                             ))}
                         </div>
                     </section>
@@ -244,7 +202,6 @@ export default function OrderFormPage() {
                 </aside>
             </div>
             <BrandBanner large />
-            {paying && <PaymentModal method={method} title={methodLabel} amount={sum.total} onClose={() => setPaying(false)} onPaid={paid} />}
         </OrderShell>
     );
 }
