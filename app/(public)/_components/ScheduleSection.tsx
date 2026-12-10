@@ -42,9 +42,11 @@ export default function ScheduleSection({ status, journey, monthSchedule, onRequ
     return (
         <section className="relative h-[1040px] overflow-hidden" aria-labelledby="schedule-heading">
             <div className="relative mx-auto h-full w-330">
-                <Image src="/assets/images/main/schedule-trophy.png" alt="" width={64} height={66} className="absolute top-[212px] -left-3" />
-                <Image src="/assets/images/main/schedule-party.png" alt="" width={74} height={77} className="absolute top-[135px] left-[628px]" />
-                <Image src="/assets/images/main/schedule-rainbow.png" alt="" width={82} height={49} className="absolute top-[489px] left-[596px]" />
+                {/* 장식 3개만 둥둥 떠다닙니다. 주기와 시작 시점을 다르게 하고, 동작 줄이기를 켜면 멈춥니다. */}
+                <style>{"@keyframes schedule-float { 50% { transform: translateY(var(--float-y)); } }"}</style>
+                <Image src="/assets/images/main/schedule-trophy.png" alt="" width={64} height={66} className="absolute top-[212px] -left-3 [--float-y:-8px] motion-safe:animate-[schedule-float_4.6s_ease-in-out_infinite]" />
+                <Image src="/assets/images/main/schedule-party.png" alt="" width={74} height={77} className="absolute top-[135px] left-[628px] [--float-y:-10px] motion-safe:animate-[schedule-float_5.4s_ease-in-out_-1.8s_infinite]" />
+                <Image src="/assets/images/main/schedule-rainbow.png" alt="" width={82} height={49} className="absolute top-[489px] left-[596px] [--float-y:-7px] motion-safe:animate-[schedule-float_5s_ease-in-out_-3.2s_infinite]" />
 
                 <h2 id="schedule-heading" className="absolute top-[274px] left-[113px] text-[56px] leading-[84px] font-bold tracking-[-0.04em] whitespace-nowrap text-ink">
                     {hasSchedule && count > 0 ? (
