@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, LogOut, UserRound } from "lucide-react";
@@ -17,6 +18,7 @@ export default function UserAccountMenu() {
     const [isOpen, setIsOpen] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [error, setError] = useState("");
+    const [failedImageUrl, setFailedImageUrl] = useState<string>();
     const containerRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const menuId = useId();
@@ -78,6 +80,7 @@ export default function UserAccountMenu() {
 
     // 로그인했지만 이름이 아직 없을 때만 임시 이름을 표시합니다.
     const userName = user?.user_name?.trim() || user?.user_nickname?.trim() || "ooo";
+    const imageUrl = user?.user_profile_image_url;
 
     return (
         <div
@@ -102,8 +105,11 @@ export default function UserAccountMenu() {
                         setIsOpen((open) => !open);
                     }}
                     className="flex min-h-11 w-full items-center gap-2 rounded-2xl px-3 py-2 text-sm font-semibold text-slate-800 outline-offset-2 transition-colors hover:bg-brand-subtle focus-visible:outline-2 focus-visible:outline-primary">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-primary">
-                        <UserRound className="size-4" aria-hidden="true" />
+                    <span aria-hidden="true" className="relative flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-subtle text-primary">
+                        {imageUrl && imageUrl !== failedImageUrl
+                            ? <Image key={imageUrl} src={imageUrl} alt="" fill sizes="28px" unoptimized
+                                className="object-cover" onError={() => setFailedImageUrl(imageUrl)} />
+                            : <UserRound className="size-4" />}
                     </span>
                     <span className="min-w-0 flex-1 truncate text-left" title={`${userName}님`}>{userName}님</span>
                     <ChevronDown className={`size-4 shrink-0 transition-transform motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`} aria-hidden="true" />
