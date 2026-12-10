@@ -6,19 +6,23 @@ import { FOCUS_RING } from "@/constants/community/feed";
 import { PHOTO_ALIGN_CLASSES, PHOTO_ALIGN_OPTIONS, PHOTO_SIZE_OPTIONS, PHOTO_WIDTH_CLASSES } from "@/constants/community/write";
 import { moveMedia, styleMedia } from "@/lib/community/editorContent";
 import type { EditorContent, EditorCursor } from "@/types/community/editorContent.type";
+import type { CommunityPostPlace } from "@/types/community/community.type";
+import PostPlaceCard from "./PostPlaceCard";
 
 interface PostContentEditorProps {
     id: string;
     content: EditorContent;
     // 첨부 key 별 미리보기 주소입니다.
     previews: Map<string, string>;
+    // 장소 key 별 장소 정보입니다.
+    places: Map<string, CommunityPostPlace>;
     cursorRef: RefObject<EditorCursor>;
     onChange: (next: EditorContent) => void;
     onRemove: (key: string) => void;
 }
 
-// 글과 글에 끼워 넣은 사진·동영상을 순서대로 보여 주는 본문 입력란입니다.
-export default function PostContentEditor({ id, content, previews, cursorRef, onChange, onRemove }: PostContentEditorProps) {
+// 글과 글에 끼워 넣은 사진·동영상·장소를 순서대로 보여 주는 본문 입력란입니다.
+export default function PostContentEditor({ id, content, previews, places, cursorRef, onChange, onRemove }: PostContentEditorProps) {
     const lastIndex = content.texts.length - 1;
     const buttonClass = `flex size-8 items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-surface-alt disabled:opacity-40 ${FOCUS_RING}`;
 
@@ -40,7 +44,8 @@ export default function PostContentEditor({ id, content, previews, cursorRef, on
             {content.texts.map((text, index) => {
                 const item = content.media[index];
                 const preview = item ? previews.get(item.key) : undefined;
-                const label = item?.kind === "video" ? "동영상" : "사진";
+                const place = item?.kind === "place" ? places.get(item.key) : undefined;
+                const label = item?.kind === "video" ? "동영상" : item?.kind === "place" ? "장소" : "사진";
                 const number = item ? content.media.slice(0, index + 1).filter((other) => other.kind === item.kind).length : 0;
 
                 return (
@@ -64,15 +69,18 @@ export default function PostContentEditor({ id, content, previews, cursorRef, on
                             />
                         </div>
 
-                        {item && preview && (
-                            <figure className={`relative max-w-full ${PHOTO_ALIGN_CLASSES[item.align ?? "center"]} ${item.size ? PHOTO_WIDTH_CLASSES[item.size] : "w-fit"}`}>
-                                {item.kind === "photo" ? (
+                        {item && (preview || place) && (
+                            <figure className={`relative max-w-full ${place ? "w-full" : `${PHOTO_ALIGN_CLASSES[item.align ?? "center"]} ${item.size ? PHOTO_WIDTH_CLASSES[item.size] : "w-fit"}`}`}>
+                                {place ? (
+                                    <PostPlaceCard place={place} />
+                                ) : item.kind === "photo" ? (
                                     // eslint-disable-next-line @next/next/no-img-element
                                     <img src={preview} alt={`첨부 사진 ${number}`} className={`rounded-feed-lg ${item.size ? "w-full" : "max-w-full"}`} />
                                 ) : (
                                     <video src={preview} controls className="max-w-full rounded-feed-lg bg-black" />
                                 )}
-                                <div className="absolute top-3 right-3 flex gap-2">
+                                {/* 지도 위에 버튼이 보이도록 z-10 을 줍니다. */}
+                                <div className="absolute top-3 right-3 z-10 flex gap-2">
                                     <button type="button" aria-label={`${label} ${number} 위로 옮기기`} title="위로 옮기기" disabled={index === 0 && !text} onClick={() => handleMove(index, -1)} className={buttonClass}>
                                         <ArrowUp aria-hidden="true" className="size-4" />
                                     </button>

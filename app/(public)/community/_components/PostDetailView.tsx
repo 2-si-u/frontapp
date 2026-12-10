@@ -9,6 +9,7 @@ import PostAttachments from "./PostAttachments";
 import PostCommentCount from "./PostCommentCount";
 import { PostPhoto, PostVideo } from "./PostMedia";
 import PostOwnerActions from "./PostOwnerActions";
+import PostPlaceCard from "./PostPlaceCard";
 import PostReportButton from "./PostReportButton";
 import PostViewCount from "./PostViewCount";
 import RelativeTime from "./RelativeTime";
@@ -22,7 +23,8 @@ interface PostDetailViewProps {
 export default function PostDetailView({ post }: PostDetailViewProps) {
     const photos = post.attachments?.photos ?? [];
     const videos = post.attachments?.videos ?? [];
-    const blocks = parsePostContent(post.contents.join("\n"), { photo: photos.length, video: videos.length });
+    const places = post.attachments?.places ?? [];
+    const blocks = parsePostContent(post.contents.join("\n"), { photo: photos.length, video: videos.length, place: places.length });
     // 본문에 자리가 없는 첨부(위치를 지정하기 전에 쓴 글)는 본문 위에 보여 줍니다.
     const isPlaced = (kind: PostMediaKind, index: number) =>
         blocks.some((block) => block.type === "media" && block.kind === kind && block.index === index);
@@ -62,6 +64,7 @@ export default function PostDetailView({ post }: PostDetailViewProps) {
                                 ...post.attachments,
                                 photos: photos.filter((_, index) => !isPlaced("photo", index)),
                                 videos: videos.filter((_, index) => !isPlaced("video", index)),
+                                places: places.filter((_, index) => !isPlaced("place", index)),
                             }}
                             postId={post.id}
                         />
@@ -74,6 +77,7 @@ export default function PostDetailView({ post }: PostDetailViewProps) {
                             if (block.type === "text") {
                                 return block.text.split("\n").map((paragraph, line) => <p key={`${index}-${line}`}>{paragraph}</p>);
                             }
+                            if (block.kind === "place") return <PostPlaceCard key={index} place={places[block.index]} />;
                             return block.kind === "photo" ? (
                                 <PostPhoto key={index} src={photos[block.index]} alt={`첨부 사진 ${block.index + 1}`} size={block.size} align={block.align} />
                             ) : (

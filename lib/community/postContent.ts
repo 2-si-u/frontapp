@@ -1,6 +1,7 @@
-// 게시글 본문 안의 사진·동영상 위치를 다룹니다.
+// 게시글 본문 안의 사진·동영상·장소 위치를 다룹니다.
 // 서버에는 본문 문자열 한 개만 저장하므로, 첨부가 들어갈 자리를 [[photo:1]] 같은 한 줄로 남깁니다.
-// 번호는 서버가 돌려주는 사진(또는 동영상) 목록의 순번이며 1부터 셉니다.
+// 번호는 서버가 돌려주는 사진(또는 동영상, 장소) 목록의 순번이며 1부터 셉니다. 장소는 [[place:1]] 입니다.
+// 모바일 앱(mobileapp/src/lib/protected/community/contentMarkers.ts)도 같은 규칙을 씁니다.
 // 크기를 고른 사진은 [[photo:1:50]] 처럼 본문 폭에 대한 비율(%)을 덧붙이고,
 // 왼쪽·오른쪽 정렬은 [[photo:1:50:left]] 처럼 뒤에 덧붙입니다.
 
@@ -8,7 +9,7 @@ import type { PostContentBlock, PostMediaKind, PostPhotoAlign, PostPhotoSize } f
 
 export const PHOTO_SIZES = [25, 50, 75, 100] as const;
 
-const MARKER = /^\[\[(photo|video):(\d+)(?::(\d+))?(?::(left|right))?\]\]$/;
+const MARKER = /^\[\[(photo|video|place):(\d+)(?::(\d+))?(?::(left|right))?\]\]$/;
 
 export const toMediaMarker = (kind: PostMediaKind, index: number, size?: PostPhotoSize, align?: PostPhotoAlign): string =>
     `[[${[kind, index + 1, size, align].filter(Boolean).join(":")}]]`;

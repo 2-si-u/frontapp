@@ -14,6 +14,7 @@ export const BOARD_PREFIXES: Record<CommunityCategory, CommunityPrefix[]> = {
 
 export const MAX_TITLE_LENGTH = 200;
 export const MAX_PHOTOS = 10;
+export const MAX_PLACES = 5;
 export const MAX_VIDEOS = 3;
 export const MAX_VIDEO_SECONDS = 60;
 export const MIN_POLL_OPTIONS = 2;
