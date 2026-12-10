@@ -14,7 +14,7 @@ const VIDEO_SRC = "/assets/videos/main-banner.mp4";
 // 화면 높이가 작아도 내용 띠(BAND)가 헤더 아래 가운데에 오도록 고정 위치를 정합니다.
 const STICKY_TOP = `min(${HEADER_HEIGHT}px, calc(${HEADER_HEIGHT}px + (100vh - ${HEADER_HEIGHT}px - ${BAND_HEIGHT}px) / 2 - ${BAND_TOP}px))`;
 
-const headingClass = "absolute top-[358px] left-0 z-10 text-[56px] leading-[75px] font-bold tracking-[-0.065em] whitespace-nowrap text-ink";
+const headingClass = "absolute top-[328px] left-0 z-10 text-[56px] leading-[75px] font-bold tracking-[-0.065em] whitespace-nowrap text-ink";
 
 // 메인 첫 화면: 서비스 소개 문구와 배너 영상. 화면이 고정된 채 스크롤에 따라 영상 프레임이 앞뒤로 움직입니다.
 export default function MainIntroSection() {
@@ -87,17 +87,14 @@ export default function MainIntroSection() {
                     className="intro-video pointer-events-none absolute top-[546px] left-1/2 h-auto w-full max-w-[2100px] -translate-x-1/2 -translate-y-1/2"
                 />
                 <div className="relative mx-auto h-full w-330">
-                    <p className="absolute top-[279px] left-0 flex h-[45px] w-65 items-center justify-center rounded-pill bg-primary text-title font-bold text-white">
-                        <span aria-hidden="true" className="mr-2 size-1 rounded-full bg-white" />
-                        PARENTS &amp; BABY CARE
-                    </p>
                     <h1 id="hero-heading" className={headingClass}>
                         엄마, 아빠와 아기의 건강한 여정,<br />
                         매일의 기록으로 <span className="text-primary">더 안심하게</span>
                     </h1>
-                    <p className="absolute top-[542px] left-0 text-[22px] leading-[36px] font-bold tracking-[-0.02em] whitespace-nowrap text-black">
-                        NESTEP은 산모, 보호자, 의료진이 임신 기록, 초음파 앨범, 병원 기록,<br />
-                        증상, 일정까지 하나로 연결해 더 안전하고 든든한 임신 관리를 도와드립니다.
+                    {/* 서비스 설명 문단. 40주 여정 설명 문단과 같은 글씨(21px·500)를 쓰고, 읽기 편한 진회색으로 표시합니다. */}
+                    <p className="absolute top-[512px] left-0 text-[21px] leading-[33px] font-medium tracking-[-0.02em] whitespace-nowrap text-[#5F6B73]">
+                        NESTEP은 산모, 보호자, 의료진이 임신 기록, 병원 기록, 증상, 일정까지<br />
+                        하나로 연결해 더 안전하고 든든한 임신 관리를 도와드립니다.
                     </p>
                 </div>
             </div>

@@ -44,18 +44,20 @@ export default function ScheduleSection({ status, journey, monthSchedule, onRequ
             <div className="relative mx-auto h-full w-330">
                 {/* 장식 3개만 둥둥 떠다닙니다. 주기와 시작 시점을 다르게 하고, 동작 줄이기를 켜면 멈춥니다. */}
                 <style>{"@keyframes schedule-float { 50% { transform: translateY(var(--float-y)); } }"}</style>
-                <Image src="/assets/images/main/schedule-trophy.png" alt="" width={64} height={66} className="absolute top-[212px] -left-3 [--float-y:-8px] motion-safe:animate-[schedule-float_4.6s_ease-in-out_infinite]" />
-                <Image src="/assets/images/main/schedule-party.png" alt="" width={74} height={77} className="absolute top-[135px] left-[628px] [--float-y:-10px] motion-safe:animate-[schedule-float_5.4s_ease-in-out_-1.8s_infinite]" />
-                <Image src="/assets/images/main/schedule-rainbow.png" alt="" width={82} height={49} className="absolute top-[489px] left-[596px] [--float-y:-7px] motion-safe:animate-[schedule-float_5s_ease-in-out_-3.2s_infinite]" />
+                {/* 장식 이미지는 표시 크기의 약 3배 해상도 원본을 쓰고, unoptimized 로 재압축 없이 선명하게 보여 줍니다. */}
+                <Image src="/assets/images/main/schedule-trophy.png" alt="" width={64} height={66} unoptimized className="absolute top-[212px] -left-3 [--float-y:-8px] motion-safe:animate-[schedule-float_4.6s_ease-in-out_infinite]" />
+                <Image src="/assets/images/main/schedule-party.png" alt="" width={74} height={77} unoptimized className="absolute top-[135px] left-[628px] [--float-y:-10px] motion-safe:animate-[schedule-float_5.4s_ease-in-out_-1.8s_infinite]" />
+                <Image src="/assets/images/main/schedule-rainbow.png" alt="" width={82} height={49} unoptimized className="absolute top-[489px] left-[596px] [--float-y:-7px] motion-safe:animate-[schedule-float_5s_ease-in-out_-3.2s_infinite]" />
 
-                <h2 id="schedule-heading" className="absolute top-[274px] left-[113px] text-[56px] leading-[84px] font-bold tracking-[-0.04em] whitespace-nowrap text-ink">
+                {/* 제목과 설명은 커뮤니티 영역("이런 글이 인기있어요")과 같은 글씨를 씁니다. */}
+                <h2 id="schedule-heading" className="absolute top-[279px] left-[113px] text-[56px] leading-[74px] font-bold tracking-[-0.03em] whitespace-nowrap text-ink">
                     {hasSchedule && count > 0 ? (
                         <>이 달의 일정 <span className="bg-linear-to-t from-primary from-0% via-primary via-22% to-transparent to-22%">{count}건</span>이 있어요</>
                     ) : hasSchedule ? "이 달의 일정이 없어요" : "이 달의 일정"}
                 </h2>
-                <p className="absolute top-[386px] left-[119px] w-[500px] text-base leading-[21px] break-keep text-ink">
+                <p className="absolute top-[361px] left-[121px] w-[580px] text-[22px] leading-[33px] break-keep text-mute">
                     캘린더에 등록한 일정과 병원 예약을 모아 보여 드려요.<br />
-                    일정을 누르면 캘린더에서 자세히 확인할 수 있어요.
+                    일정을 누르면 캘린더에서 자세히 확인할 수 있어요!
                 </p>
 
                 <div className="absolute top-[173px] left-[780px] w-[424px]" aria-live="polite">
@@ -90,7 +92,8 @@ export default function ScheduleSection({ status, journey, monthSchedule, onRequ
                 <div className="absolute top-[627px] left-[112px] grid w-[1096px] grid-cols-2 gap-[26px]">
                     {cards.map(({ title, lines, href, icon, width, height }) => (
                         <MemberLink key={title} href={href} onRequireLogin={onRequireLogin} className={cardClass}>
-                            <Image src={`/assets/images/main/${icon}.png`} alt="" width={width} height={height} />
+                            {/* 바로가기 카드 아이콘. 약 3배 해상도 원본을 재압축 없이(unoptimized) 선명하게 보여 줍니다. */}
+                            <Image src={`/assets/images/main/${icon}.png`} alt="" width={width} height={height} unoptimized />
                             <span>
                                 <span className="block text-[28px] leading-[42px] font-extrabold text-ink">{title}</span>
                                 <span className="mt-3 block text-[20px] leading-[33px] text-mute">{lines[0]}<br />{lines[1]}</span>
