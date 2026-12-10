@@ -71,7 +71,7 @@
 .journey-footprint {
     position: absolute;
     translate: -50% 0;
-    background-color: var(--color-primary);
+    background-color: #fff; /* 초록 동산 위에서 잘 보이는 흰색 */
     -webkit-mask: url("/assets/images/main/journey-footprints.png") no-repeat;
     mask: url("/assets/images/main/journey-footprints.png") no-repeat;
     -webkit-mask-size: 111px 51px;
@@ -119,6 +119,42 @@
             animation-range: entry 10% entry 75%;
         }
     }
+}
+
+/* ── 흩날리는 꽃잎 ── 동작 줄이기를 켠 사용자에게는 보이지 않습니다. */
+.journey-petal {
+    display: none;
+    position: absolute;
+    top: -24px;
+    border-radius: 100% 0 100% 40%;
+    /* 흰 꽃잎이 노란 배경에 묻히지 않도록 따뜻한 호박색 그림자를 옅게 깝니다. */
+    background: linear-gradient(135deg, #fff 55%, #fffaf0);
+    box-shadow: 0 2px 8px rgb(176 122 0 / 0.28);
+    opacity: 0;
+}
+
+/* 떨어지기(translate)와 팔랑거리기(rotate·scale)를 따로 돌립니다. */
+@media (prefers-reduced-motion: no-preference) {
+    .journey-petal {
+        display: block;
+        animation-name: journey-petal-fall, journey-petal-flutter;
+        animation-timing-function: linear, ease-in-out;
+        animation-iteration-count: infinite, infinite;
+    }
+}
+
+@keyframes journey-petal-fall {
+    0% { translate: 0 0; opacity: 0; }
+    10% { opacity: 0.95; }
+    35% { translate: calc(var(--drift) * 0.35 + 16px) 325px; }
+    65% { translate: calc(var(--drift) * 0.65 - 16px) 605px; }
+    85% { opacity: 0.85; }
+    100% { translate: var(--drift) 930px; opacity: 0; }
+}
+
+@keyframes journey-petal-flutter {
+    0%, 100% { rotate: -25deg; scale: 1 1; }
+    50% { rotate: 55deg; scale: 0.8 0.55; }
 }
 
 @keyframes journey-twinkle {
