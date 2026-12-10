@@ -6,7 +6,7 @@ const SCREEN_SRC = "/assets/images/main/promo-mobile-home-v6.jpg";
 const CAPTURE_HEIGHT = 749; // 캡처 폭 360 기준 높이
 
 // 휴대폰 주변에 떠 있는 장식 아기들: 오른쪽 위, 오른쪽 아래, 왼쪽 아래 순서입니다.
-// 크기와 위치는 레퍼런스의 휴대폰 대비 비율을 따릅니다. 휴대폰(가로 150~466px) 테두리에 걸치고, 문구(710px)는 가리지 않습니다.
+// 크기와 위치는 레퍼런스의 휴대폰 대비 비율을 따릅니다. 휴대폰(가로 150~466px) 테두리에 걸치고, 문구(750px)는 가리지 않습니다.
 const BABIES = [
     { src: "/assets/images/main/promo-baby-3.png", width: 222, height: 222, position: "top-[108px] left-[354px]" },
     { src: "/assets/images/main/promo-baby-2.png", width: 311, height: 290, position: "top-[424px] left-[407px]" },
@@ -32,7 +32,8 @@ export default function MobilePromoSlide() {
                 <Image key={src} src={src} alt="" width={width} height={height} className={`pointer-events-none absolute ${position}`} />
             ))}
 
-            <div className="absolute top-[369px] left-[710px]">
+            {/* 소개 문구 묶음(제목·설명·설치 버튼). left 값을 키우면 오른쪽으로 이동합니다. */}
+            <div className="absolute top-[369px] left-[750px]">
                 {/* 제목: 글자가 붙어 보이지 않도록 자간을 -0.02em 으로 둡니다. */}
                 <p className="text-[56px] leading-[75px] font-bold tracking-[-0.02em] whitespace-nowrap text-ink">
                     편안한 임신 육아도<br />

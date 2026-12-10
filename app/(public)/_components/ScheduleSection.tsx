@@ -44,9 +44,10 @@ export default function ScheduleSection({ status, journey, monthSchedule, onRequ
             <div className="relative mx-auto h-full w-330">
                 {/* 장식 3개만 둥둥 떠다닙니다. 주기와 시작 시점을 다르게 하고, 동작 줄이기를 켜면 멈춥니다. */}
                 <style>{"@keyframes schedule-float { 50% { transform: translateY(var(--float-y)); } }"}</style>
-                <Image src="/assets/images/main/schedule-trophy.png" alt="" width={64} height={66} className="absolute top-[212px] -left-3 [--float-y:-8px] motion-safe:animate-[schedule-float_4.6s_ease-in-out_infinite]" />
-                <Image src="/assets/images/main/schedule-party.png" alt="" width={74} height={77} className="absolute top-[135px] left-[628px] [--float-y:-10px] motion-safe:animate-[schedule-float_5.4s_ease-in-out_-1.8s_infinite]" />
-                <Image src="/assets/images/main/schedule-rainbow.png" alt="" width={82} height={49} className="absolute top-[489px] left-[596px] [--float-y:-7px] motion-safe:animate-[schedule-float_5s_ease-in-out_-3.2s_infinite]" />
+                {/* 장식 이미지는 표시 크기의 약 3배 해상도 원본을 쓰고, unoptimized 로 재압축 없이 선명하게 보여 줍니다. */}
+                <Image src="/assets/images/main/schedule-trophy.png" alt="" width={64} height={66} unoptimized className="absolute top-[212px] -left-3 [--float-y:-8px] motion-safe:animate-[schedule-float_4.6s_ease-in-out_infinite]" />
+                <Image src="/assets/images/main/schedule-party.png" alt="" width={74} height={77} unoptimized className="absolute top-[135px] left-[628px] [--float-y:-10px] motion-safe:animate-[schedule-float_5.4s_ease-in-out_-1.8s_infinite]" />
+                <Image src="/assets/images/main/schedule-rainbow.png" alt="" width={82} height={49} unoptimized className="absolute top-[489px] left-[596px] [--float-y:-7px] motion-safe:animate-[schedule-float_5s_ease-in-out_-3.2s_infinite]" />
 
                 <h2 id="schedule-heading" className="absolute top-[274px] left-[113px] text-[56px] leading-[84px] font-bold tracking-[-0.04em] whitespace-nowrap text-ink">
                     {hasSchedule && count > 0 ? (
@@ -90,7 +91,8 @@ export default function ScheduleSection({ status, journey, monthSchedule, onRequ
                 <div className="absolute top-[627px] left-[112px] grid w-[1096px] grid-cols-2 gap-[26px]">
                     {cards.map(({ title, lines, href, icon, width, height }) => (
                         <MemberLink key={title} href={href} onRequireLogin={onRequireLogin} className={cardClass}>
-                            <Image src={`/assets/images/main/${icon}.png`} alt="" width={width} height={height} />
+                            {/* 바로가기 카드 아이콘. 약 3배 해상도 원본을 재압축 없이(unoptimized) 선명하게 보여 줍니다. */}
+                            <Image src={`/assets/images/main/${icon}.png`} alt="" width={width} height={height} unoptimized />
                             <span>
                                 <span className="block text-[28px] leading-[42px] font-extrabold text-ink">{title}</span>
                                 <span className="mt-3 block text-[20px] leading-[33px] text-mute">{lines[0]}<br />{lines[1]}</span>
