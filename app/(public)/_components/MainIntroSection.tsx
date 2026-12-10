@@ -87,8 +87,8 @@ export default function MainIntroSection() {
                     className="intro-video pointer-events-none absolute top-[546px] left-1/2 h-auto w-full max-w-[2100px] -translate-x-1/2 -translate-y-1/2"
                 />
                 <div className="relative mx-auto h-full w-330">
+                    {/* 서비스 대상을 알리는 알약 모양 배지. 글자를 배지의 가로·세로 가운데에 배치합니다. */}
                     <p className="absolute top-[279px] left-0 flex h-[45px] w-65 items-center justify-center rounded-pill bg-primary text-title font-bold text-white">
-                        <span aria-hidden="true" className="mr-2 size-1 rounded-full bg-white" />
                         PARENTS &amp; BABY CARE
                     </p>
                     <h1 id="hero-heading" className={headingClass}>

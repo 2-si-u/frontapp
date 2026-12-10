@@ -172,8 +172,8 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
                 ))}
             </div>
             <div className="relative mx-auto h-full w-330">
-                <p className="absolute inset-x-0 top-[149px] flex items-center justify-center gap-2 text-title font-extrabold text-ink">
-                    <span aria-hidden="true" className="size-2 rounded-full bg-ink" />
+                {/* 40주 여정 영역의 작은 머리글. 아래 제목과 같은 가운데 축에 맞춰 정렬합니다. */}
+                <p className="absolute inset-x-0 top-[149px] text-center text-title font-extrabold text-ink">
                     MY PREGNANCY JOURNEY
                 </p>
                 <h2 id="journey-heading" className="absolute inset-x-0 top-[194px] text-center text-[56px] leading-[70px] font-bold text-ink">우리의 40주 여정</h2>
