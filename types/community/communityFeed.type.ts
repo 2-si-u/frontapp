@@ -1,7 +1,5 @@
 export type FeedCategoryId = "all" | "pregnancy" | "parenting" | "neighborhood" | "health" | "living";
 
-export type FeedAuthorTag = "예비맘" | "육아맘";
-
 export type FeedSort = "popular" | "latest";
 
 // 카테고리 목록의 한 항목입니다. color 는 점 표시에 쓰는 Tailwind 클래스입니다.
@@ -15,7 +13,6 @@ export interface FeedCategory {
 export interface FeedPost {
     id: number;
     category: Exclude<FeedCategoryId, "all">;
-    authorTag: FeedAuthorTag;
     prefix?: string; // 말머리
     title: string;
     authorName: string;

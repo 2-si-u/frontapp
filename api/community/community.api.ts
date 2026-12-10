@@ -38,7 +38,6 @@ export const fromServerPost = (post: ServerPostDetail): CommunityPostDetail => {
     return {
         id: String(post.id),
         isMine: post.isMine,
-        badge: post.authorTag === "육아맘" ? "아이맘" : "예비맘",
         category,
         prefix: post.prefix,
         title: post.title,
@@ -55,7 +54,7 @@ export const fromServerPost = (post: ServerPostDetail): CommunityPostDetail => {
         attachments: {
             photos: post.photos,
             videos: post.videos,
-            place: post.place,
+            places: post.places,
             poll: post.poll
                 ? {
                     question: post.poll.question,
@@ -145,7 +144,7 @@ const buildPostBody = async (payload: CommunityPostPayload) => {
         isPublic: payload.isPublic,
         photos: photos.map((photo) => ({ key: photo.originalKey, url: photo.originalUrl, thumbUrl: photo.thumbUrl })),
         videos,
-        place: payload.place,
+        places: payload.places,
         poll: payload.poll,
     };
 };
