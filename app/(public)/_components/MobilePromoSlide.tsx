@@ -33,13 +33,13 @@ export default function MobilePromoSlide() {
             ))}
 
             {/* 소개 문구 묶음(제목·설명·설치 버튼). left 값을 키우면 오른쪽으로 이동합니다. */}
-            <div className="absolute top-[369px] left-[750px]">
-                {/* 제목: 글자가 붙어 보이지 않도록 자간을 -0.02em 으로 둡니다. */}
-                <p className="text-[56px] leading-[75px] font-bold tracking-[-0.02em] whitespace-nowrap text-ink">
+            <div className="absolute top-[330px] left-[750px]">
+                {/* 커뮤니티 영역과 같은 글씨. 홍보 영역은 0.8배로 축소되므로 화면에서 제목 56px, 설명 22px 로 보이도록 1.25배 값을 씁니다. */}
+                <p className="text-[70px] leading-[92.5px] font-bold tracking-[-0.03em] whitespace-nowrap text-ink">
                     편안한 임신 육아도<br />
                     <span className="text-primary">NESTEP</span>과 함께
                 </p>
-                <p className="mt-5 text-[20px] leading-[33px] tracking-[-0.02em] text-mute">당신을 위한 임신&amp;출산&amp;육아 어플</p>
+                <p className="mt-3 text-[27.5px] leading-[41px] text-mute">당신을 위한 임신&amp;출산&amp;육아 어플</p>
                 {/* 앱 설치 버튼: 홍보 영역이 0.8배로 축소되므로, 글씨 20px 이 화면에서는 "캘린더 보기"와 같은 16px 로 보입니다. */}
                 <button
                     type="button"

@@ -117,11 +117,6 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
                         <stop offset="0.86" stopColor="#c6e2a8" />
                         <stop offset="1" stopColor="#fff" />
                     </linearGradient>
-                    <radialGradient id="journey-clay" cx="0.38" cy="0.28" r="0.8">
-                        <stop offset="0" stopColor="#d8f09a" />
-                        <stop offset="0.55" stopColor="#9fd06a" />
-                        <stop offset="1" stopColor="#74ad4c" />
-                    </radialGradient>
                     <filter id="journey-soft" x="-20%" y="-60%" width="140%" height="220%">
                         <feGaussianBlur stdDeviation="14" />
                     </filter>
@@ -136,7 +131,7 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
                 </g>
             </svg>
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-                {/* 양옆의 장식: 둥지 집과 튤립 */}
+                {/* 양옆의 장식: 점토 집과 튤립 */}
                 <JourneyScenery />
                 {FLOWERS.map(([left, bottom, size]) => (
                     <svg key={left} viewBox="0 0 24 24" className="absolute drop-shadow-[0_3px_3px_rgb(60_100_30/0.25)]" style={{ left: `${left}%`, bottom, width: size, height: size * 0.8 }} preserveAspectRatio="none">
@@ -163,7 +158,8 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
                     MY PREGNANCY JOURNEY
                 </p>
                 <h2 id="journey-heading" className="absolute inset-x-0 top-[194px] text-center text-[56px] leading-[70px] font-bold text-ink">우리의 40주 여정</h2>
-                <p className="absolute inset-x-0 top-[273px] text-center text-[20px] leading-[30px] text-ink">하루하루 더 가까워지는 엄마와 아기의 특별한 여정을 함께해요.</p>
+                {/* 40주 여정 설명 문단. 메인 배너 설명 문단과 같은 글씨(21px·500)를 씁니다. */}
+                <p className="absolute inset-x-0 top-[273px] text-center text-[21px] leading-[33px] font-medium tracking-[-0.02em] text-ink">하루하루 더 가까워지는 엄마와 아기의 특별한 여정을 함께해요.</p>
 
                 <div className="absolute top-[363px] left-[274px] flex h-[177px] w-[772px] items-center rounded-[20px] bg-white/50" aria-live="polite">
                     {status === "empty" ? (

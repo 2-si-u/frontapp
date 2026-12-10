@@ -49,14 +49,15 @@ export default function ScheduleSection({ status, journey, monthSchedule, onRequ
                 <Image src="/assets/images/main/schedule-party.png" alt="" width={74} height={77} unoptimized className="absolute top-[135px] left-[628px] [--float-y:-10px] motion-safe:animate-[schedule-float_5.4s_ease-in-out_-1.8s_infinite]" />
                 <Image src="/assets/images/main/schedule-rainbow.png" alt="" width={82} height={49} unoptimized className="absolute top-[489px] left-[596px] [--float-y:-7px] motion-safe:animate-[schedule-float_5s_ease-in-out_-3.2s_infinite]" />
 
-                <h2 id="schedule-heading" className="absolute top-[274px] left-[113px] text-[56px] leading-[84px] font-bold tracking-[-0.04em] whitespace-nowrap text-ink">
+                {/* 제목과 설명은 커뮤니티 영역("이런 글이 인기있어요")과 같은 글씨를 씁니다. */}
+                <h2 id="schedule-heading" className="absolute top-[279px] left-[113px] text-[56px] leading-[74px] font-bold tracking-[-0.03em] whitespace-nowrap text-ink">
                     {hasSchedule && count > 0 ? (
                         <>이 달의 일정 <span className="bg-linear-to-t from-primary from-0% via-primary via-22% to-transparent to-22%">{count}건</span>이 있어요</>
                     ) : hasSchedule ? "이 달의 일정이 없어요" : "이 달의 일정"}
                 </h2>
-                <p className="absolute top-[386px] left-[119px] w-[500px] text-base leading-[21px] break-keep text-ink">
+                <p className="absolute top-[361px] left-[121px] w-[580px] text-[22px] leading-[33px] break-keep text-mute">
                     캘린더에 등록한 일정과 병원 예약을 모아 보여 드려요.<br />
-                    일정을 누르면 캘린더에서 자세히 확인할 수 있어요.
+                    일정을 누르면 캘린더에서 자세히 확인할 수 있어요!
                 </p>
 
                 <div className="absolute top-[173px] left-[780px] w-[424px]" aria-live="polite">
