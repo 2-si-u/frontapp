@@ -16,6 +16,7 @@ import {
     BOARDS,
     MAX_PHOTO_BYTES,
     MAX_PHOTOS,
+    MAX_PLACES,
     MAX_POLL_OPTIONS,
     MAX_POLL_QUESTION_LENGTH,
     MAX_TITLE_LENGTH,
@@ -40,6 +41,11 @@ interface CommunityWriteFormProps {
 interface PhotoItem {
     file: File;
     preview: string;
+}
+
+interface PlaceItem {
+    key: string;
+    place: CommunityPostPlace;
 }
 
 interface VideoItem {
@@ -81,8 +87,12 @@ export default function CommunityWriteForm({ formId, initialPost, defaultCategor
     const [savedVideos, setSavedVideos] = useState(initialPost?.videos ?? []);
     const [photos, setPhotos] = useState<PhotoItem[]>([]);
     const [videos, setVideos] = useState<VideoItem[]>([]);
-    const [placeOpen, setPlaceOpen] = useState(!!initialPost?.place);
-    const [place, setPlace] = useState<CommunityPostPlace | null>(initialPost?.place ?? null);
+    const [placeOpen, setPlaceOpen] = useState(false);
+    // 본문에 넣은 장소입니다. 위치는 content 가 key 로 기억합니다.
+    const [places, setPlaces] = useState<PlaceItem[]>(
+        () => initialPost?.places.map((place, index) => ({ key: toSavedKey("place", index), place })) ?? [],
+    );
+    const placeKeyRef = useRef(0);
     const [pollOpen, setPollOpen] = useState(!!initialPost?.poll);
     const [pollQuestion, setPollQuestion] = useState(initialPost?.poll?.question ?? "");
     const [pollOptions, setPollOptions] = useState<string[]>(initialPost?.poll?.options ?? ["", ""]);
@@ -102,7 +112,6 @@ export default function CommunityWriteForm({ formId, initialPost, defaultCategor
             setPrefix(toPrefix(defaultCategory, prefix));
         }
     }
-    const canSubmit = title.trim().length > 0 && content.texts.join("").trim().length > 0 && !isSubmitting;
 
     // 새로 고른 첨부를 커서 자리에 넣고, 다음 첨부가 그 뒤에 이어지도록 커서를 옮깁니다.
     const placeMedia = (added: EditorMedia[]) => {
@@ -175,13 +184,18 @@ export default function CommunityWriteForm({ formId, initialPost, defaultCategor
         setVideos((prev) => prev.filter((video) => video.url !== key));
         setSavedPhotos((prev) => prev.filter((photo) => toSavedKey("photo", photo.id) !== key));
         setSavedVideos((prev) => prev.filter((video) => toSavedKey("video", video.id) !== key));
+        setPlaces((prev) => prev.filter((item) => item.key !== key));
     };
 
-    // 장소·투표를 삭제하면 입력란을 닫고 값도 비웁니다.
-    const removePlace = () => {
-        setPlaceOpen(false);
-        setPlace(null);
+    // 고른 장소를 커서 자리에 넣습니다.
+    const addPlace = (place: CommunityPostPlace) => {
+        if (places.length >= MAX_PLACES) return;
+        const key = `new-place-${++placeKeyRef.current}`;
+        setPlaces((prev) => [...prev, { key, place }]);
+        placeMedia([{ kind: "place", key }]);
     };
+
+    // 투표를 삭제하면 입력란을 닫고 값도 비웁니다.
 
     const removePoll = () => {
         setPollOpen(false);
@@ -208,24 +222,31 @@ export default function CommunityWriteForm({ formId, initialPost, defaultCategor
         cursorRef.current = { index: Number.MAX_SAFE_INTEGER, position: Number.MAX_SAFE_INTEGER };
         setPhotos([]);
         setVideos([]);
-        removePlace();
+        setPlaces([]);
+        setPlaceOpen(false);
         removePoll();
         setIsSubmitting(false);
     };
 
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (!canSubmit) return;
+        if (isSubmitting) return;
 
         const filledOptions = pollOptions.map((option) => option.trim()).filter(Boolean);
-        if (pollOpen && (!pollQuestion.trim() || filledOptions.length < MIN_POLL_OPTIONS)) {
-            window.alert("투표는 제목과 항목을 2개 이상 입력해 주세요. 투표를 쓰지 않으려면 투표를 삭제해 주세요.");
+        // 등록 버튼은 폼 밖에 있어 비활성으로 보이지 않으므로, 설정하지 않은 항목을 한 번에 알려 줍니다.
+        const missing = [
+            !title.trim() && "제목: 제목을 입력해주세요",
+            !content.texts.join("").trim() && "내용: 사진, 장소 외에 글을 한 줄 이상 써주세요",
+            pollOpen && !pollQuestion.trim() && "투표 제목: 투표 제목을 입력해주세요",
+            pollOpen && filledOptions.length < MIN_POLL_OPTIONS && `투표 항목: 항목을 ${MIN_POLL_OPTIONS}개 이상 입력해주세요`,
+        ].filter(Boolean);
+        if (missing.length > 0) {
+            window.alert(missing.join("\n"));
             return;
         }
-        if (placeOpen && !place) {
-            window.alert("검색 결과에서 장소를 선택해 주세요. 장소를 쓰지 않으려면 장소를 삭제해 주세요.");
-            return;
-        }
+
+        // 장소는 본문에 놓인 순서로 보내고, 같은 순서로 번호를 매깁니다.
+        const placedPlaces = content.media.flatMap((item) => places.filter((other) => other.key === item.key));
 
         const payload: CommunityPostPayload = {
             isPublic,
@@ -236,10 +257,11 @@ export default function CommunityWriteForm({ formId, initialPost, defaultCategor
             content: serializeContent(content, {
                 photo: [...savedPhotos.map((photo) => toSavedKey("photo", photo.id)), ...photos.map((photo) => photo.preview)],
                 video: [...savedVideos.map((video) => toSavedKey("video", video.id)), ...videos.map((video) => video.url)],
+                place: placedPlaces.map((item) => item.key),
             }),
             photos: photos.map((photo) => photo.file),
             videos: videos.map(({ file, duration }) => ({ file, duration })),
-            place: placeOpen ? place : null,
+            places: placedPlaces.map((item) => item.place),
             poll: pollOpen ? { question: pollQuestion.trim(), options: filledOptions, allowMultiple: pollMultiple } : null,
         };
         const action = initialPost ? "수정" : "등록";
@@ -353,7 +375,7 @@ export default function CommunityWriteForm({ formId, initialPost, defaultCategor
                         <span aria-hidden="true" className="text-[20px]">🎥</span>
                         동영상
                     </button>
-                    <button type="button" onClick={() => setPlaceOpen((prev) => !prev)} aria-pressed={placeOpen} className={toolbarClass(placeOpen)}>
+                    <button type="button" onClick={() => setPlaceOpen((prev) => !prev)} aria-expanded={placeOpen} className={toolbarClass(placeOpen || places.length > 0)}>
                         <span aria-hidden="true" className="text-[20px]">📍</span>
                         장소
                     </button>
@@ -367,7 +389,7 @@ export default function CommunityWriteForm({ formId, initialPost, defaultCategor
 
                 {(placeOpen || pollOpen) && (
                     <div className="space-y-5 border border-b-0 border-[#E1E9E4] p-5">
-                        {placeOpen && <PlaceSearch value={place} onChange={setPlace} onRemove={removePlace} />}
+                        {placeOpen && <PlaceSearch count={places.length} onSelect={addPlace} onClose={() => setPlaceOpen(false)} />}
 
                         {pollOpen && (
                             <fieldset disabled={isPollLocked}>
@@ -412,11 +434,11 @@ export default function CommunityWriteForm({ formId, initialPost, defaultCategor
                     id={`${formId}-content`}
                     content={content}
                     previews={previews}
+                    places={new Map(places.map((item) => [item.key, item.place]))}
                     cursorRef={cursorRef}
                     onChange={setContent}
                     onRemove={handleRemoveMedia}
                 />
-                <p className="mt-2 text-[20px] text-mute">사진·동영상은 본문에서 커서가 있는 자리에 들어가요.</p>
             </div>
         </form>
     );
