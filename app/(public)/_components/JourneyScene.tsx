@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { MainJourneyDTO, MainStatus } from "@/types/main/main.type";
+import DueDateWheel from "./DueDateWheel";
 import JourneyBaby from "./JourneyBaby";
 import JourneyScenery from "./JourneyScenery";
 import "./journey-section.css";
@@ -43,11 +44,6 @@ const weekToX = (week: number) => {
 const BAR_END_X = MILESTONES[MILESTONES.length - 1].x;
 const POSITION_CURVE = 2.1; // 클수록 중간 주차가 왼쪽으로 갑니다.
 const toDisplayX = (x: number) => BAR_START_X + (BAR_END_X - BAR_START_X) * ((x - BAR_START_X) / (BAR_END_X - BAR_START_X)) ** POSITION_CURVE;
-
-const formatDueDate = (value: string) => {
-    const [year, month, day] = value.split("-");
-    return `${year}년 ${month}월 ${day}일`;
-};
 
 // ── 동산 ── viewBox 1920×292 기준. 가운데가 솟은 완만한 곡선입니다.
 const HILL_EDGE = 150; // 양 끝의 높이(y)
@@ -187,7 +183,7 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
                                 <Image src="/assets/images/main/journey-calendar.png" alt="" width={72} height={74} unoptimized />
                                 <div>
                                     <dt className="text-[17px] font-bold text-mute">예정일</dt>
-                                    <dd className="mt-2 text-[24px] font-extrabold whitespace-nowrap text-ink">{journey ? formatDueDate(journey.due_date) : "확인 중…"}</dd>
+                                    <dd className="mt-2 text-[24px] font-extrabold whitespace-nowrap text-ink">{/* 예정일 숫자는 휠처럼 돌다가 실제 예정일에서 멈춥니다. */}{journey ? <DueDateWheel value={journey.due_date} /> : "확인 중…"}</dd>
                                 </div>
                             </div>
                         </dl>
