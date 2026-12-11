@@ -2,7 +2,7 @@
 
 import Hero from "./Hero";
 import CategoryMenu from "./CategoryMenu";
-import WeekBanner from "./WeekBanner";
+import SearchBar from "../SearchBar";
 import ProductSection from "./ProductSection";
 import EventCards from "./EventCards";
 import FilterSection from "./FilterSection";
@@ -27,10 +27,8 @@ export default function BabyshopHome() {
             <Hero />
             <div className="pb-22.5">
                 <CategoryMenu />
-                <div className="mt-28.75">
-                    <WeekBanner />
-                </div>
-                {/* 메뉴 아이콘은 민트 배너 바로 아래의 상품 영역만 바꾸고, 그 아래 구성은 그대로 둔다. */}
+                <SearchBar className="mx-auto mt-20 h-18 w-full max-w-305 rounded-3xl px-8 [&_input]:text-[22px] [&_svg]:size-7" />
+                {/* 메뉴 아이콘은 검색창 아래의 상품 영역만 바꾸고, 그 아래 구성은 그대로 둔다. */}
                 {menu === "all" ? (
                     <>
                         <div id={filtering ? undefined : "products"} className="mt-22.5 scroll-mt-6">
@@ -66,7 +64,7 @@ export default function BabyshopHome() {
                         <FilterSection />
                     </div>
                 )}
-                <div className="mx-auto mt-22 max-w-280.5 [&>div]:py-10">
+                <div className="mt-22 [&>div]:py-10">
                     <BabyshopFooterBanner />
                 </div>
             </div>

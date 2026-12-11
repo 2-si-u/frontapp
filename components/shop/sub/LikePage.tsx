@@ -92,7 +92,7 @@ export default function LikePage() {
                 </div>
             )}
 
-            <YellowBanner className="mt-16 flex h-31.75 items-center gap-4 pl-13.5">
+            <YellowBanner className="mt-16 flex h-42 items-center gap-4 pl-13.5">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white"><Heart className="size-5 text-[#B8A23A]" /></span>
                 <div>
                     <p className="text-[19px] font-bold text-[#284C45]">마음에 드는 준비를 차곡차곡</p>

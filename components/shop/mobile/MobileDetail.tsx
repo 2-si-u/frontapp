@@ -109,10 +109,10 @@ export default function MobileDetail({ product }: { product: Product }) {
                     <ProductThumb emoji={product.emoji} tint={product.tint} size="lg" src={img(thumb)} alt={product.name} className="aspect-square w-full" />
                     {product.id === 1 && <span className="absolute left-3 top-3 rounded-full bg-bs-mint px-4 py-1.5 text-[11px] font-bold text-white">BEST 01</span>}
                 </div>
-                <div className="mt-3 grid grid-cols-4 gap-2">
-                    {product.images.slice(0, 4).map((src, i) => (
+                <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]">
+                    {product.images.map((src, i) => (
                         <button key={src} type="button" aria-label={`이미지 ${i + 1}`} aria-pressed={thumb === i} onClick={() => setThumb(i)}
-                            className={cn("overflow-hidden rounded-xl border-2", thumb === i ? "border-bs-mint" : "border-transparent")}>
+                            className={cn("w-[calc((100%-1.5rem)/4)] shrink-0 overflow-hidden rounded-xl border-2", thumb === i ? "border-bs-mint" : "border-transparent")}>
                             <ProductThumb emoji={product.emoji} tint={product.tint} src={src} alt={`${product.name} ${i + 1}`} size="sm" className="aspect-[4/3] w-full" />
                         </button>
                     ))}

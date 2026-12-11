@@ -11,6 +11,12 @@ import ProductThumb from "../ProductThumb";
 import Checkbox from "../order/Checkbox";
 import { MobileBar, MobileMain, StepBar } from "./MobileShell";
 
+const QUICK = [
+    { href: "/shop/like", icon: "quick-1", title: "좋아요" },
+    { href: "/shop/order-history", icon: "quick-2", title: "주문 내역" },
+    { href: "/shop/coupon", icon: "quick-3", title: "쿠폰" },
+];
+
 // PC 장바구니와 같은 추천 순서
 const PICK_ORDER = [1, 3, 6, 7, 4];
 
@@ -46,6 +52,16 @@ export default function MobileCart() {
                 <p className="mt-2 text-[12px] text-[#82958E]">엄마와 아기를 위한 작은 준비</p>
                 <div className="mt-5"><StepBar step={1} /></div>
             </div>
+
+            <nav aria-label="바로가기" className="grid grid-cols-3 gap-2 px-4 pt-6">
+                {QUICK.map(({ href, icon, title }) => (
+                    <Link key={href} href={href} className="flex flex-col items-center gap-2">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={`/assets/images/shop/icon/${icon}.png`} alt="" className="size-12" />
+                        <span className="text-[11px] text-[#4B5F59]">{title}</span>
+                    </Link>
+                ))}
+            </nav>
 
             {!hydrated ? <div className="min-h-64" /> : cart.length === 0 ? (
                 <div className="px-5 py-20 text-center">
@@ -119,7 +135,7 @@ export default function MobileCart() {
                                 <span className="text-[13px] font-bold">결제 예정 금액</span>
                                 <span className="text-[28px] font-bold text-bs-mint">{formatPrice(sum.total)}</span>
                             </div>
-                            <p className="mt-4 rounded-xl bg-[#E6F8F5] py-2.5 text-center text-[11px] font-bold text-bs-mint">{formatPrice(sum.discount)} 할인 · {sum.point.toLocaleString("ko-KR")}P 적립 예정</p>
+                            <p className="mt-4 rounded-xl bg-[#E6F8F5] py-2.5 text-center text-[11px] font-bold text-bs-mint">총 {formatPrice(sum.point)} 적립 예정</p>
                             <button type="button" onClick={order} className="mt-3 h-12 w-full rounded-full bg-bs-mint text-[15px] font-bold text-white">주문하기 ({selected.length})</button>
                             <Link href="/shop" className="mt-3 block py-2 text-center text-[13px] font-bold text-bs-mint">쇼핑 계속하기</Link>
                         </div>

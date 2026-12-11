@@ -1,37 +1,44 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+// 배너에 둥둥 떠 있는 아기용품: [그림, 위치·크기, 움직임 시작 시점(초)]
+const ITEMS = [
+    ["🍼", "right-[4%] top-[16%] text-[52px]", 0],
+    ["👕", "right-[620px] top-[14%] text-[46px] max-xl:hidden!", 1.5],
+    ["🧦", "right-[620px] bottom-[12%] text-[42px] max-xl:hidden!", 3],
+    ["💛", "right-[5%] bottom-[16%] text-[34px]", 4.5],
+    ["🤍", "left-[42%] top-[44%] text-[26px]", 2.2],
+] as const;
 
 export default function Hero() {
     return (
-        <section className="relative mb-21.25">
-            {/* 노란 배경: 가장자리가 거친 질감이 되도록 잡음 필터를 적용한다 (글자·이미지에는 적용하지 않음) */}
-            <svg aria-hidden="true" className="absolute size-0">
-                <filter id="bs-rough" x="-2%" y="-6%" width="104%" height="112%">
-                    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
-                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" />
-                </filter>
-            </svg>
-            <div aria-hidden="true" className="absolute inset-y-0 left-1/2 w-[calc(100vw-1.5rem)] -translate-x-1/2 bg-bs-yellow [filter:url(#bs-rough)]" />
-            <div className="relative flex items-center justify-between gap-8 py-16 md:min-h-138.75">
+        <section className="relative mb-13">
+            {/* 배경: 위로는 상단 메뉴 바로 아래까지, 양옆은 border-image 로 화면 끝까지 채웁니다. (가로 스크롤이 생기지 않습니다) */}
+            <div aria-hidden="true" className="absolute inset-x-0 -top-26 bottom-8 [border-image:radial-gradient(circle_at_calc(50%_+_290px)_60%,#FFFDF4_0px,#FFFBEA_160px,#FFF8D6_300px,#FFF5BF_440px,#FFF2A6_580px,#FFEF89_720px,#FFEC6B_900px)_fill_0//0_100vw]" />
+            <div className="relative flex items-center justify-between gap-8 px-6 py-8 md:min-h-145 md:px-16">
                 <div>
-                    <span className="inline-block rounded-full bg-white px-4 py-1 text-[20px] font-bold tracking-widest text-bs-mint">FOR MOM &amp; LITTLE ONE</span>
-                    <h1 className="mt-5 text-4xl font-bold leading-tight text-bs-ink md:text-[40px]">
+                    <h1 className="font-nanum-square-round text-[52px] font-extrabold leading-[1.25] tracking-tight text-bs-ink">
                         엄마의 오늘과<br />아기의 첫날을 위해
                     </h1>
-                    <p className="mt-4 text-[20px] leading-relaxed text-bs-ink/60">
+                    <p className="mt-5 text-[20px] leading-relaxed text-bs-ink/65">
                         설레는 첫 만남, 작은 준비부터 함께해요.<br />매일에 꼭 필요한 아이템을 한곳에 모았어요.
                     </p>
-                    <button
-                        type="button"
-                        onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}
-                        className="mt-7 flex items-center gap-3 rounded-full bg-bs-mint px-8 py-3.5 text-[20px] font-bold text-white transition hover:brightness-95"
-                    >
-                        우리 아기 준비하러 가기 <ArrowRight className="size-4" />
-                    </button>
                 </div>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/assets/images/shop/hero.png" alt="출산 준비물 바구니와 함께 앉아 있는 임산부" className="hidden h-100 w-auto md:block" />
+                <div className="relative mr-10 hidden shrink-0 items-center justify-center md:flex">
+                    {/* 그림 뒤의 은은한 흰 빛 (경계선이 보이지 않게 흐리게) */}
+                    <span aria-hidden="true" className="absolute size-110 rounded-full bg-[radial-gradient(closest-side,rgb(255_255_255/0.7),rgb(255_255_255/0.4)_55%,transparent)] scale-125" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/assets/images/shop/hero.png" alt="출산 준비물 바구니와 함께 앉아 있는 임산부" className="relative h-100 w-auto" />
+                </div>
+                {ITEMS.map(([icon, position, delay]) => (
+                    <span
+                        key={icon}
+                        aria-hidden="true"
+                        className={`bs-float pointer-events-none absolute hidden select-none leading-none drop-shadow-[0_6px_6px_rgb(150_120_0/0.18)] lg:block ${position}`}
+                        style={{ animationDelay: `-${delay}s` }}
+                    >
+                        {icon}
+                    </span>
+                ))}
             </div>
         </section>
     );

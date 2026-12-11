@@ -30,7 +30,7 @@ export default function RecommendCard({ product: p, badge }: { product: Product;
                 </div>
             </Link>
             {badge && (
-                <span className={cn("pointer-events-none absolute left-2.5 top-3.5 rounded-lg px-2.5 py-1 text-[20px] font-bold", badge === "TOP 1" ? "bg-bs-mint text-white" : "bg-white text-bs-mint")}>{badge}</span>
+                <span className={cn("pointer-events-none absolute left-0 top-0 rounded-br-[20px] rounded-tl-2xl px-4 py-2.5 text-[18px] font-bold leading-none", badge === "TOP 1" ? "bg-bs-mint text-white" : "bg-white text-bs-mint")}>{badge}</span>
             )}
             <button type="button" aria-label={wished ? "찜 해제" : "찜하기"} aria-pressed={wished} onClick={() => toggleWish(p.id)}
                 className={cn("absolute right-3 top-3.5 flex size-6 items-center justify-center rounded-full bg-white transition focus-visible:opacity-100 group-hover:opacity-100", badge === "TOP 1" || wished ? "opacity-100" : "opacity-0")}>

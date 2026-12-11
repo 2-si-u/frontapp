@@ -12,9 +12,9 @@ export default function BabyshopFooterBanner() {
     return (
         <MintBanner className="grid grid-cols-1 gap-6 py-6 md:grid-cols-3">
             {ITEMS.map(({ icon: Icon, title, desc }) => (
-                <div key={title} className="flex items-center gap-3">
+                <div key={title} className="flex items-center gap-6">
                     <Icon className="size-6 shrink-0 opacity-80" />
-                    <div>
+                    <div className="tracking-wider">
                         <p className="text-[20px] font-bold">{title}</p>
                         <p className="text-[20px] opacity-80">{desc}</p>
                     </div>

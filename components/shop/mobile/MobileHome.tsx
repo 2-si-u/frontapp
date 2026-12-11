@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
 import { ArrowRight, Box, Heart, Search, UserRound } from "lucide-react";
 import { CATEGORIES, getProduct, PRODUCTS } from "@/api/shop/shop.data";
 import useBabyshopStore from "@/stores/shop/useBabyshopStore";
@@ -43,20 +42,9 @@ export default function MobileHome() {
         <MobileShellHome>
             <MobileBar title="베이비샵" actions />
 
-            <form role="search" onSubmit={search} className="px-5 pt-4">
-                <label className="flex h-12 items-center gap-2 rounded-full bg-[#F4F7F5] pl-5 pr-4">
-                    <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="엄마와 아기를 위한 상품 찾기" aria-label="상품 검색"
-                        className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[#7B8A86]" />
-                    <button type="submit" aria-label="검색"><Search className="size-5.5 text-[#4B5563]" strokeWidth={1.5} /></button>
-                </label>
-            </form>
-
-            <section className="mt-4 bg-[#FFEC6B] px-6 pb-10 pt-9">
-                <span className="inline-block rounded-full bg-white px-3 py-1.5 text-[9px] font-bold leading-none tracking-wide text-bs-mint">FOR MOM &amp; LITTLE ONE</span>
-                <h2 className="mt-5 text-[25px] font-bold leading-[1.35] text-[#284C45]">엄마의 오늘과<br />아기의 첫날을 위해</h2>
+            <section className="bg-[#FFEC6B] px-6 pb-10 pt-9">
+                <h2 className="text-[25px] font-bold leading-[1.35] text-[#284C45]">엄마의 오늘과<br />아기의 첫날을 위해</h2>
                 <p className="mt-3 text-[13px] leading-[1.6] text-[#4B5F59]">설레는 첫 만남, 작은 준비부터 함께해요.<br />매일 꼭 필요한 아이템을 한곳에 모았어요.</p>
-                <button type="button" onClick={() => document.getElementById("m-top")?.scrollIntoView({ behavior: "smooth" })}
-                    className="mt-5 h-11 rounded-full bg-bs-mint px-6 text-[14px] font-bold text-white">우리 아기 준비하러 가기</button>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/assets/images/shop/hero.png" alt="출산 준비물 바구니와 함께 앉아 있는 임산부" className="mx-auto mt-4 h-auto w-[78%] max-w-85" />
             </section>
@@ -71,10 +59,13 @@ export default function MobileHome() {
                 ))}
             </nav>
 
-            <section className="mx-5 mt-14 rounded-[20px] bg-bs-mint px-5 pb-6 pt-8 text-white">
-                <p className="text-[19px] font-bold leading-snug">우리 아기를 만날 날을 생각하며,<br />필요한 준비물을 하나씩 살펴보세요.</p>
-                <Link href="/shop/cart" className="mt-5 flex h-11 items-center justify-center rounded-full bg-white text-[13px] font-bold text-[#284C45]">나의 준비 목록 보기</Link>
-            </section>
+            <form role="search" onSubmit={search} className="px-5 pt-8">
+                <label className="flex h-12 items-center gap-2 rounded-full bg-[#F4F7F5] pl-5 pr-4">
+                    <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="엄마와 아기를 위한 상품 찾기" aria-label="상품 검색"
+                        className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[#7B8A86]" />
+                    <button type="submit" aria-label="검색"><Search className="size-5.5 text-[#4B5563]" strokeWidth={1.5} /></button>
+                </label>
+            </form>
 
             {menu === "all" ? (
                 <section id="m-top" className="mt-14 scroll-mt-16 px-5">
