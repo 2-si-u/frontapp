@@ -4,15 +4,16 @@ interface PaginationProps {
     page: number;
     totalPages: number;
     onChange: (page: number) => void;
+    visiblePages?: number; // 한 번에 보이는 페이지 번호 수 (기본 5)
 }
 
-const VISIBLE_PAGES = 5;
+const DEFAULT_VISIBLE_PAGES = 5;
 
 const buttonClass = `flex size-10 items-center justify-center rounded-feed-md text-[20px] transition-colors ${FOCUS_RING}`;
 
-export default function Pagination({ page, totalPages, onChange }: PaginationProps) {
-    const start = Math.max(1, Math.min(page - Math.floor(VISIBLE_PAGES / 2), totalPages - VISIBLE_PAGES + 1));
-    const end = Math.min(totalPages, start + VISIBLE_PAGES - 1);
+export default function Pagination({ page, totalPages, onChange, visiblePages = DEFAULT_VISIBLE_PAGES }: PaginationProps) {
+    const start = Math.max(1, Math.min(page - Math.floor(visiblePages / 2), totalPages - visiblePages + 1));
+    const end = Math.min(totalPages, start + visiblePages - 1);
     const pages = Array.from({ length: end - start + 1 }, (_, index) => start + index);
 
     return (

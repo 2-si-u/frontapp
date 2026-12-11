@@ -21,8 +21,10 @@ export const recordQueryKey = (pregnancyId: string, recordId: number) =>
 
 const path = (pregnancyId: string) => `/prenatal-records/pregnancies/${encodeURIComponent(pregnancyId)}`;
 
+export const RECORD_PAGE_SIZE = 5;
+
 export const getPrenatalRecords = (pregnancyId: string, page: number, signal?: AbortSignal) =>
-    myPageRequest<{ items: PrenatalRecordSummary[]; has_more: boolean }>(`${path(pregnancyId)}?page=${page}&size=5`, { signal });
+    myPageRequest<{ items: PrenatalRecordSummary[]; has_more: boolean; total: number }>(`${path(pregnancyId)}?page=${page}&size=${RECORD_PAGE_SIZE}`, { signal });
 
 export const getPrenatalRecord = (pregnancyId: string, id: number, signal?: AbortSignal) =>
     myPageRequest<PrenatalRecordDetail>(`${path(pregnancyId)}/${id}`, { signal });

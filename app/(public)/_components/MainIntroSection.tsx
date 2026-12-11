@@ -9,6 +9,7 @@ const BAND_HEIGHT = 640;
 const HEADER_HEIGHT = 80; // 공통 헤더(sticky)의 높이
 const SCRUB_DISTANCE = 4200; // 영상 전체를 지나가는 데 필요한 스크롤 거리(px). 클수록 아기가 천천히 움직입니다.
 const FOLLOW_SPEED = 0.14; // 영상이 스크롤 위치를 따라가는 부드러움 (클수록 빠르게 따라갑니다)
+const END_MARGIN = 0.05; // 영상의 맨 끝으로 이동하면 일부 환경에서 앞 장면이 그려질 수 있어, 끝 직전(초)에서 멈춥니다.
 const VIDEO_SRC = "/assets/videos/main-banner.mp4";
 
 // 화면 높이가 작아도 내용 띠(BAND)가 헤더 아래 가운데에 오도록 고정 위치를 정합니다.
@@ -38,7 +39,7 @@ export default function MainIntroSection() {
         const readTarget = () => {
             const pinnedAt = parseFloat(getComputedStyle(stage).top) || 0;
             const progress = Math.min(1, Math.max(0, (pinnedAt - track.getBoundingClientRect().top) / SCRUB_DISTANCE));
-            target = progress * (Number.isFinite(video.duration) ? video.duration : 0);
+            target = progress * (Number.isFinite(video.duration) ? Math.max(0, video.duration - END_MARGIN) : 0);
         };
 
         const step = () => {
@@ -54,18 +55,25 @@ export default function MainIntroSection() {
             if (!video.seeking && Math.abs(video.currentTime - current) > 0.001) video.currentTime = current;
         };
 
+        // 장면을 찾는 중에 건너뛴 마지막 이동 요청이 있으면, 이동이 끝난 뒤 다시 맞춰 중간 장면에 멈추지 않게 합니다.
+        const onSeeked = () => {
+            if (Math.abs(video.currentTime - current) > END_MARGIN) video.currentTime = current;
+        };
+
         const onScroll = () => {
             readTarget();
             if (!frame) frame = requestAnimationFrame(step);
         };
 
         video.addEventListener("loadedmetadata", onScroll);
+        video.addEventListener("seeked", onSeeked);
         window.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("resize", onScroll);
         onScroll();
         return () => {
             cancelAnimationFrame(frame);
             video.removeEventListener("loadedmetadata", onScroll);
+            video.removeEventListener("seeked", onSeeked);
             window.removeEventListener("scroll", onScroll);
             window.removeEventListener("resize", onScroll);
         };
