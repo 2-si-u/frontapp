@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
     SymptomApiError, deleteSymptomRecordApi, getSymptomListApi, getSymptomSummaryApi,
 } from "@/api/symptoms/symptom.api";
@@ -16,7 +16,7 @@ import type { SymptomListItemDTO, SymptomType } from "@/types/symptom/symptom.ty
 import SymptomListPanel from "./SymptomListPanel";
 import SymptomMonthSummary from "./SymptomMonthSummary";
 
-// 증상 목록 페이지(증상일지 메뉴): 나의 증상 기록(필터·기간·더보기·삭제) + 월 증상 요약
+// 증상 목록 페이지(증상일지 메뉴): 나의 증상 기록(필터·기간·번호 페이지네이션·삭제) + 월 증상 요약
 export default function SymptomListContainer({ pregnancyId }: { pregnancyId: string }) {
     const queryClient = useQueryClient();
     const { canWrite } = useGuardianView();
@@ -29,21 +29,21 @@ export default function SymptomListContainer({ pregnancyId }: { pregnancyId: str
     const [periodValue, setPeriodValue] = useState(DEFAULT_PERIOD_VALUE);
     const [selectedSymptoms, setSelectedSymptoms] = useState<SymptomType[]>([]);
     const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [page, setPage] = useState(1);
 
     const periodDays = PERIOD_OPTIONS.find((option) => option.value === periodValue)?.days ?? null;
     const baseKey = ["symptom", sessionVersion, userId, pregnancyId] as const;
 
-    // 기간·증상 필터가 적용된 목록 (이전 기록 더보기는 다음 페이지를 이어서 불러온다)
-    const listQuery = useInfiniteQuery({
-        queryKey: [...baseKey, "list", periodDays, selectedSymptoms],
-        queryFn: ({ pageParam, signal }) =>
+    // 기간·증상 필터가 적용된 목록 (현재 페이지의 기록만 불러온다)
+    const listQuery = useQuery({
+        queryKey: [...baseKey, "list", periodDays, selectedSymptoms, page],
+        queryFn: ({ signal }) =>
             getSymptomListApi(
                 pregnancyId,
-                { periodDays, symptoms: selectedSymptoms, offset: pageParam, limit: LIST_PAGE_SIZE },
+                { periodDays, symptoms: selectedSymptoms, offset: (page - 1) * LIST_PAGE_SIZE, limit: LIST_PAGE_SIZE },
                 signal,
             ),
-        initialPageParam: 0,
-        getNextPageParam: (last) => (last.has_more ? last.offset + last.limit : undefined),
+        placeholderData: keepPreviousData,
         enabled,
         retry: false,
     });
@@ -76,13 +76,22 @@ export default function SymptomListContainer({ pregnancyId }: { pregnancyId: str
 
     const handleDelete = (item: SymptomListItemDTO) => {
         if (!window.confirm(`${formatShortDate(item.record_date)} 증상 기록을 삭제할까요? 삭제한 기록은 되돌릴 수 없어요.`)) return;
-        deleteMutation.mutate(item);
+        // 마지막 페이지의 마지막 기록을 지우면 이전 페이지로 이동한다.
+        const wasLastOnPage = (listQuery.data?.items.length ?? 0) <= 1 && page > 1;
+        deleteMutation.mutate(item, { onSuccess: () => { if (wasLastOnPage) setPage(page - 1); } });
     };
 
-    const toggleSymptom = (symptom: SymptomType) =>
+    const toggleSymptom = (symptom: SymptomType) => {
+        setPage(1);
         setSelectedSymptoms((current) =>
             current.includes(symptom) ? current.filter((item) => item !== symptom) : [...current, symptom],
         );
+    };
+
+    const changePeriod = (value: string) => {
+        setPage(1);
+        setPeriodValue(value);
+    };
 
     const firstError = listQuery.error ?? anyQuery.error ?? summaryQuery.error;
     const unauthorized = firstError instanceof SymptomApiError && firstError.status === 401;
@@ -102,7 +111,8 @@ export default function SymptomListContainer({ pregnancyId }: { pregnancyId: str
         );
     }
 
-    const items = listQuery.data?.pages.flatMap((page) => page.items) ?? [];
+    const items = listQuery.data?.items ?? [];
+    const totalPages = Math.max(1, Math.ceil((listQuery.data?.total_count ?? 0) / LIST_PAGE_SIZE));
     const loading = listQuery.isPending || anyQuery.isPending;
     const errorMessage = listQuery.error?.message ?? anyQuery.error?.message ?? deleteError;
     const hasAnyRecord = (anyQuery.data?.total_count ?? 0) > 0;
@@ -120,12 +130,12 @@ export default function SymptomListContainer({ pregnancyId }: { pregnancyId: str
                 hasAnyRecord={hasAnyRecord}
                 selectedSymptoms={selectedSymptoms}
                 periodValue={periodValue}
-                hasMore={listQuery.hasNextPage}
-                loadingMore={listQuery.isFetchingNextPage}
+                page={page}
+                totalPages={totalPages}
                 deletingId={deleteMutation.isPending ? deleteMutation.variables?.id ?? null : null}
                 onToggleSymptom={toggleSymptom}
-                onChangePeriod={setPeriodValue}
-                onLoadMore={() => listQuery.fetchNextPage()}
+                onChangePeriod={changePeriod}
+                onChangePage={setPage}
                 onDelete={handleDelete}
             />
             <SymptomMonthSummary pregnancyId={pregnancyId} canWrite={canWrite} month={month} summary={summaryQuery.data} />

@@ -1,4 +1,5 @@
-import { ArrowDown, Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
+import Pagination from "@/components/common/Pagination";
 import { SYMPTOM_OPTIONS } from "@/lib/symptom";
 import { PERIOD_OPTIONS } from "@/lib/symptom-view";
 import type { SymptomListItemDTO, SymptomType } from "@/types/symptom/symptom.type";
@@ -15,19 +16,19 @@ interface SymptomListPanelProps {
     hasAnyRecord: boolean; // 기간·증상 필터와 상관없이 기록이 하나라도 있는지
     selectedSymptoms: SymptomType[];
     periodValue: string;
-    hasMore: boolean;
-    loadingMore: boolean;
+    page: number;
+    totalPages: number;
     deletingId: number | null;
     onToggleSymptom: (symptom: SymptomType) => void;
     onChangePeriod: (value: string) => void;
-    onLoadMore: () => void;
+    onChangePage: (page: number) => void;
     onDelete: (item: SymptomListItemDTO) => void;
 }
 
-// 왼쪽 카드 "나의 증상 기록": 증상 필터, 기간 선택, 날짜별 기록 목록, 이전 기록 더보기
+// 왼쪽 카드 "나의 증상 기록": 증상 필터, 기간 선택, 날짜별 기록 목록, 번호 페이지네이션
 export default function SymptomListPanel({
     pregnancyId, canWrite, todayKey, items, loading, errorMessage, hasAnyRecord, selectedSymptoms, periodValue,
-    hasMore, loadingMore, deletingId, onToggleSymptom, onChangePeriod, onLoadMore, onDelete,
+    page, totalPages, deletingId, onToggleSymptom, onChangePeriod, onChangePage, onDelete,
 }: SymptomListPanelProps) {
     const showEmptyState = !loading && !errorMessage && !hasAnyRecord;
 
@@ -97,15 +98,10 @@ export default function SymptomListPanel({
                 </ul>
             )}
 
-            {hasMore && (
-                <button
-                    type="button"
-                    onClick={onLoadMore}
-                    disabled={loadingMore}
-                    className="mx-auto mt-[44px] inline-flex items-center gap-1.5 text-[20px] font-bold text-[#00A98C] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A98C] disabled:opacity-60">
-                    {loadingMore ? "불러오고 있어요" : "이전 기록 더보기"}
-                    <ArrowDown size={14} strokeWidth={2.5} aria-hidden="true" />
-                </button>
+            {totalPages > 1 && (
+                <div className="mt-auto pt-[44px]">
+                    <Pagination page={page} totalPages={totalPages} onChange={onChangePage} />
+                </div>
             )}
         </section>
     );

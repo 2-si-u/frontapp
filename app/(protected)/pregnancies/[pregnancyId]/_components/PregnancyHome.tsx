@@ -61,7 +61,9 @@ function HomeContent({ data }: { data: PregnancyHomeDTO }) {
                                     <span className="text-[#7A8194]">예정일 {formatFullDate(data.due_date)}</span>
                                 </div>
                             </div>
-                            {canWrite && <Link href={`${base}/update`} className="shrink-0 rounded-full bg-primary px-4 py-2 text-[20px] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">수정</Link>}
+                            {canWrite && (data.pregnancy_status === "PREBIRTH"
+                                ? <Link href={`${base}/update`} className="shrink-0 rounded-full bg-primary px-4 py-2 text-[20px] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">수정</Link>
+                                : <button type="button" disabled title="종료된 임신 정보는 수정할 수 없어요." className="shrink-0 cursor-not-allowed rounded-full bg-[#E9ECF1] px-4 py-2 text-[20px] font-medium text-[#A4AAB8]">수정</button>)}
                         </div>
                         <div className="mt-16 grid grid-cols-3 divide-x divide-[#D3F1EB]">
                             {stats.map(({ label, value, href }) => <Link key={label} href={href} className="text-center focus-visible:outline-2 focus-visible:outline-primary">

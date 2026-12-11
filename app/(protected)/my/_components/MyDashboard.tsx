@@ -4,8 +4,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Pencil, Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { getCurrentUserApi } from "@/api/auth/auth.api";
+import Pagination from "@/components/common/Pagination";
 import {
     myPageRequest,
     MyPageRequestError,
@@ -432,28 +433,6 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                                     {past.length}
                                 </span>
                             </h3>
-                            {past.length > 1 && (
-                                <div className="flex gap-2">
-                                    <button
-                                        aria-label="이전 기록"
-                                        className={secondary}
-                                        disabled={!pastIndex}
-                                        onClick={() =>
-                                            setHistory(pastIndex - 1)
-                                        }>
-                                        <ChevronLeft className="size-4" />
-                                    </button>
-                                    <button
-                                        aria-label="다음 기록"
-                                        className={secondary}
-                                        disabled={pastIndex === past.length - 1}
-                                        onClick={() =>
-                                            setHistory(pastIndex + 1)
-                                        }>
-                                        <ChevronRight className="size-4" />
-                                    </button>
-                                </div>
-                            )}
                         </div>
                         {past[pastIndex] ? (
                             <Link
@@ -465,6 +444,13 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                             <div className="grid min-h-52 flex-1">
                                 <Empty>이전 기록이 없어요.</Empty>
                             </div>
+                        )}
+                        {past.length > 1 && (
+                            <Pagination
+                                page={pastIndex + 1}
+                                totalPages={past.length}
+                                onChange={(next) => setHistory(next - 1)}
+                            />
                         )}
                     </div>
                 </div>

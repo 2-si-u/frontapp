@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import Pagination from "@/app/(public)/community/_components/Pagination";
+import Pagination from "@/components/common/Pagination";
 import { useSupportPolicies } from "@/hooks/support/useSupportPolicies";
 import type { SupportListParams } from "@/types/support/support.type";
 import { CATEGORY_LABELS, formatDate } from "./support-format";

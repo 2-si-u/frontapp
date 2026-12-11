@@ -21,7 +21,7 @@ import { getMsUntilNextPopularRefresh } from "@/lib/community/popularProducts";
 import CategoryList from "./CategoryList";
 import DailyQuoteCard from "./DailyQuoteCard";
 import JoinPromoBanner from "./JoinPromoBanner";
-import Pagination from "./Pagination";
+import Pagination from "@/components/common/Pagination";
 import PopularProductCard from "./PopularProductCard";
 import PostList from "./PostList";
 import PostSearchInput from "./PostSearchInput";
