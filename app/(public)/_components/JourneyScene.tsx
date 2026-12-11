@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { REGISTER_PREGNANCY_HREF } from "@/lib/pregnancy/default-mother";
 import type { MainJourneyDTO, MainStatus } from "@/types/main/main.type";
 import DueDateWheel from "./DueDateWheel";
 import JourneyBaby from "./JourneyBaby";
@@ -160,8 +161,17 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
                 <div className="absolute top-[363px] left-[274px] flex h-[177px] w-[772px] items-center rounded-[20px] bg-white/50" aria-live="polite">
                     {status === "empty" ? (
                         <div className="flex w-full items-center justify-between gap-8 px-14">
-                            <p className="text-[20px] font-bold break-keep text-ink">임신 정보를 등록하면 40주 여정이 시작돼요.</p>
-                            <Link href="/pregnancies/new" className={actionClass}>임신 정보 등록</Link>
+                            <div>
+                                <p className="text-[20px] font-bold break-keep text-ink">임신 정보를 등록하면 40주 여정이 시작돼요.</p>
+                                {/* 역할 구분이 없어, 연결 전의 보호자도 갈 곳을 알 수 있게 함께 안내합니다. */}
+                                <Link href="/my#linked-mothers" className="mt-2 inline-block text-[16px] font-bold text-mute underline underline-offset-4">보호자라면 산모 연결하기</Link>
+                            </div>
+                            <Link href={REGISTER_PREGNANCY_HREF} className={actionClass}>임신 정보 등록</Link>
+                        </div>
+                    ) : status === "waiting" ? (
+                        <div className="flex w-full items-center justify-between gap-8 px-14">
+                            <p className="text-[20px] font-bold break-keep text-ink">연결된 산모의 임신 정보를 아직 볼 수 없어요.</p>
+                            <Link href="/my#linked-mothers" className={actionClass}>마이페이지에서 확인</Link>
                         </div>
                     ) : status === "error" ? (
                         <div className="flex w-full items-center justify-between gap-8 px-14" role="alert">

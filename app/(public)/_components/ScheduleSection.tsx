@@ -16,6 +16,7 @@ const NOTICES: Record<Exclude<MainStatus, "ready" | "guest">, string> = {
     loading: "일정을 불러오는 중이에요.",
     error: "일정을 불러오지 못했어요.",
     empty: "임신 정보를 등록하면 일정을 관리할 수 있어요.",
+    waiting: "연결된 산모의 일정을 아직 볼 수 없어요.",
 };
 
 const rowClass = "grid h-25 grid-cols-[140px_minmax(0,1fr)_24px] items-center rounded-[10px] border border-line bg-surface pr-[23px] pl-[21px] text-[24px] text-ink";
@@ -64,6 +65,8 @@ export default function ScheduleSection({ status, journey, monthSchedule, onRequ
     const hasSchedule = status === "ready" || status === "guest";
     // 임신 정보가 없으면 두 바로가기는 등록 화면으로 보냅니다. (비로그인은 middleware 가 로그인으로 이동)
     const base = journey ? `/pregnancies/${journey.pregnancy_id}` : null;
+    // 산모 정보를 아직 볼 수 없는 보호자는 등록 화면 대신 마이페이지로 보냅니다.
+    const fallbackHref = status === "waiting" ? "/my#linked-mothers" : "/pregnancies/new";
     const count = monthSchedule?.total_count ?? 0;
     const now = useSyncExternalStore(subscribeMinute, getMinute, getServerMinute);
     // 강조 대상은 지금 이후의 일정 중 가장 빠른 1건입니다. 비로그인 예시는 날짜가 고정돼 있어 첫 번째 카드를 강조합니다.
@@ -73,8 +76,8 @@ export default function ScheduleSection({ status, journey, monthSchedule, onRequ
             .filter((item) => Date.parse(item.scheduled_at) >= now)
             .sort((a, b) => Date.parse(a.scheduled_at) - Date.parse(b.scheduled_at))[0];
     const cards = [
-        { title: "증상 일지", lines: ["매일의 컨디션과 증상을 기록하고", "변화를 살펴보세요."], href: base ? `${base}/symptoms` : "/pregnancies/new", icon: "symptom-heart", width: 92, height: 84 },
-        { title: "병원 기록 확인", lines: ["진료 검사, 처방, 의사 소견 등", "병원 기록을 한눈에 확인하세요."], href: base ? `${base}/records` : "/pregnancies/new", icon: "record-clipboard", width: 88, height: 92 },
+        { title: "증상 일지", lines: ["매일의 컨디션과 증상을 기록하고", "변화를 살펴보세요."], href: base ? `${base}/symptoms` : fallbackHref, icon: "symptom-heart", width: 92, height: 84 },
+        { title: "병원 기록 확인", lines: ["진료 검사, 처방, 의사 소견 등", "병원 기록을 한눈에 확인하세요."], href: base ? `${base}/records` : fallbackHref, icon: "record-clipboard", width: 88, height: 92 },
     ];
 
     return (

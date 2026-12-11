@@ -33,10 +33,11 @@ export interface MainPostCard extends MainPopularPostDTO {
 
 export interface MainPageDTO {
     is_logged_in: boolean;
+    is_guardian: boolean; // 본인 임신이 없는 보호자. journey 가 있으면 연결된 산모의 정보입니다.
     journey: MainJourneyDTO | null;
     month_schedule: MainMonthScheduleDTO | null;
     popular_posts: MainPopularPostDTO[];
 }
 
-// 개인 정보 영역의 화면 상태: 불러오는 중, 실패, 비로그인, 임신 정보 없음, 정상
-export type MainStatus = "loading" | "error" | "guest" | "empty" | "ready";
+// 개인 정보 영역의 화면 상태: 불러오는 중, 실패, 비로그인, 임신 정보 없음, 산모 정보를 아직 볼 수 없는 보호자, 정상
+export type MainStatus = "loading" | "error" | "guest" | "empty" | "waiting" | "ready";
