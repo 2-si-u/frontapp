@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import MemberLink from "@/components/common/MemberLink";
@@ -15,10 +16,41 @@ const NOTICES: Record<Exclude<MainStatus, "ready" | "guest">, string> = {
     loading: "일정을 불러오는 중이에요.",
     error: "일정을 불러오지 못했어요.",
     empty: "임신 정보를 등록하면 일정을 관리할 수 있어요.",
+    waiting: "연결된 산모의 일정을 아직 볼 수 없어요.",
 };
 
 const rowClass = "grid h-25 grid-cols-[140px_minmax(0,1fr)_24px] items-center rounded-[10px] border border-line bg-surface pr-[23px] pl-[21px] text-[24px] text-ink";
 const cardClass = "flex h-[267px] items-center gap-8 rounded-[30px] border border-line bg-surface pl-[62px] shadow-[0_2px_6px_rgb(0_0_0/0.16)] transition-transform hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:transition-none";
+
+// 가장 가까운 일정 강조 효과: 테두리를 따라 도는 빛 (Aceternity UI 의 Moving Border 방식, 색상 #FFD54F)
+// 원본은 motion 라이브러리로 빛을 옮기지만, 여기서는 패키지 추가 없이 CSS offset-path 로 같은 움직임을 냅니다.
+// 카드 위에 겹쳐 그리므로 카드의 크기와 간격은 바뀌지 않습니다. 동작 줄이기를 켜면 움직임 없는 노란 테두리만 남깁니다.
+const HIGHLIGHT_STYLE = `
+@keyframes schedule-border { to { offset-distance: 100%; } }
+.schedule-border {
+    position: absolute; inset: -1px; border-radius: inherit; padding: 3px; pointer-events: none;
+    background: rgb(255 213 79 / 0.3);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.schedule-border::before {
+    content: ""; position: absolute; width: 80px; height: 80px; opacity: 0.8;
+    background: radial-gradient(#FFD54F 40%, transparent 60%);
+    offset-path: rect(0 100% 100% 0 round 10px); offset-rotate: 0deg;
+    animation: schedule-border 8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    .schedule-border { background: #FFD54F; }
+    .schedule-border::before { display: none; }
+}
+`;
+
+// 현재 시각을 분 단위로 알려 줍니다. 화면을 켜 둔 채 일정 시간이 지나면 강조 대상이 다음 일정으로 넘어갑니다.
+const subscribeMinute = (onChange: () => void) => {
+    const timer = window.setInterval(onChange, 10_000);
+    return () => window.clearInterval(timer);
+};
+const getMinute = () => Math.floor(Date.now() / 60_000) * 60_000;
+const getServerMinute = () => null;
 
 interface ScheduleSectionProps {
     status: MainStatus;
@@ -33,10 +65,19 @@ export default function ScheduleSection({ status, journey, monthSchedule, onRequ
     const hasSchedule = status === "ready" || status === "guest";
     // 임신 정보가 없으면 두 바로가기는 등록 화면으로 보냅니다. (비로그인은 middleware 가 로그인으로 이동)
     const base = journey ? `/pregnancies/${journey.pregnancy_id}` : null;
+    // 산모 정보를 아직 볼 수 없는 보호자는 등록 화면 대신 마이페이지로 보냅니다.
+    const fallbackHref = status === "waiting" ? "/my#linked-mothers" : "/pregnancies/new";
     const count = monthSchedule?.total_count ?? 0;
+    const now = useSyncExternalStore(subscribeMinute, getMinute, getServerMinute);
+    // 강조 대상은 지금 이후의 일정 중 가장 빠른 1건입니다. 비로그인 예시는 날짜가 고정돼 있어 첫 번째 카드를 강조합니다.
+    const nextSchedule = status === "guest"
+        ? monthSchedule?.items[0]
+        : now === null ? undefined : monthSchedule?.items
+            .filter((item) => Date.parse(item.scheduled_at) >= now)
+            .sort((a, b) => Date.parse(a.scheduled_at) - Date.parse(b.scheduled_at))[0];
     const cards = [
-        { title: "증상 일지", lines: ["매일의 컨디션과 증상을 기록하고", "변화를 살펴보세요."], href: base ? `${base}/symptoms` : "/pregnancies/new", icon: "symptom-heart", width: 92, height: 84 },
-        { title: "병원 기록 확인", lines: ["진료 검사, 처방, 의사 소견 등", "병원 기록을 한눈에 확인하세요."], href: base ? `${base}/records` : "/pregnancies/new", icon: "record-clipboard", width: 88, height: 92 },
+        { title: "증상 일지", lines: ["매일의 컨디션과 증상을 기록하고", "변화를 살펴보세요."], href: base ? `${base}/symptoms` : fallbackHref, icon: "symptom-heart", width: 92, height: 84 },
+        { title: "병원 기록 확인", lines: ["진료 검사, 처방, 의사 소견 등", "병원 기록을 한눈에 확인하세요."], href: base ? `${base}/records` : fallbackHref, icon: "record-clipboard", width: 88, height: 92 },
     ];
 
     return (
@@ -44,6 +85,7 @@ export default function ScheduleSection({ status, journey, monthSchedule, onRequ
             <div className="relative mx-auto h-full w-330">
                 {/* 장식 3개만 둥둥 떠다닙니다. 주기와 시작 시점을 다르게 하고, 동작 줄이기를 켜면 멈춥니다. */}
                 <style>{"@keyframes schedule-float { 50% { transform: translateY(var(--float-y)); } }"}</style>
+                <style>{HIGHLIGHT_STYLE}</style>
                 {/* 장식 이미지는 표시 크기의 약 3배 해상도 원본을 쓰고, unoptimized 로 재압축 없이 선명하게 보여 줍니다. */}
                 <Image src="/assets/images/main/schedule-trophy.png" alt="" width={64} height={66} unoptimized className="absolute top-[212px] -left-3 [--float-y:-8px] motion-safe:animate-[schedule-float_4.6s_ease-in-out_infinite]" />
                 <Image src="/assets/images/main/schedule-party.png" alt="" width={74} height={77} unoptimized className="absolute top-[135px] left-[628px] [--float-y:-10px] motion-safe:animate-[schedule-float_5.4s_ease-in-out_-1.8s_infinite]" />
@@ -66,18 +108,21 @@ export default function ScheduleSection({ status, journey, monthSchedule, onRequ
                     </p>
                     {hasSchedule && monthSchedule && monthSchedule.items.length > 0 ? (
                         <ul className="space-y-2.5">
-                            {monthSchedule.items.map((item) => (
+                            {monthSchedule.items.map((item) => {
+                                const isNext = item === nextSchedule;
+                                return (
                                 <li key={`${item.source}-${item.id}`}>
                                     <MemberLink
                                         href={base ? `${base}/calendars?source=${item.source}&scheduleId=${item.id}` : "/pregnancies/new"}
                                         onRequireLogin={onRequireLogin}
-                                        className={`${rowClass} transition-colors hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}>
+                                        className={`${rowClass} transition-colors hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary${isNext ? " relative" : ""}`}>
                                         <time dateTime={item.scheduled_at} className="font-bold">{formatScheduleDate(item.scheduled_at)}</time>
                                         <span className="truncate pr-4 font-bold" title={item.title}>{item.title}</span>
-                                        <span aria-hidden="true" className="h-[26px] w-6 rounded-full bg-surface-alt" />
+                                        {isNext && <span aria-hidden="true" className="schedule-border" />}
                                     </MemberLink>
                                 </li>
-                            ))}
+                                );
+                            })}
                         </ul>
                     ) : (
                         <div className="flex h-[320px] flex-col items-center justify-center gap-5 rounded-[10px] border border-line px-8 text-center">

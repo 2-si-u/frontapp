@@ -30,7 +30,7 @@ export default function MainContainer() {
     });
 
     const status: MainStatus = data
-        ? !data.is_logged_in ? "guest" : data.journey ? "ready" : "empty"
+        ? !data.is_logged_in ? "guest" : data.journey ? "ready" : data.is_guardian ? "waiting" : "empty"
         : isError ? (isAuthenticated ? "error" : "guest") : "loading";
     // 비로그인 방문자에게는 예시 데이터를 보여주고, 회원 전용 항목을 누르면 로그인을 안내합니다.
     const isGuest = status === "guest";
@@ -38,6 +38,8 @@ export default function MainContainer() {
     // 커뮤니티는 비로그인도 볼 수 있으므로 실제 인기글을 보여주고, 글이 하나도 없을 때만 예시 글로 채웁니다.
     const isPreviewPosts = isGuest && !data?.popular_posts.length;
     const journey = data?.journey ?? null;
+    // 보호자에게는 등록 화면 대신 마이페이지의 연결된 산모 목록을 안내합니다.
+    const startHref = journey ? `/pregnancies/${journey.pregnancy_id}` : status === "waiting" ? "/my#linked-mothers" : "/pregnancies/new";
     const handleRetry = () => void refetch();
 
     return (
@@ -53,7 +55,7 @@ export default function MainContainer() {
             </div>
             <ShopSection />
             <AppDownloadScene />
-            <FloatingStartButton href={journey ? `/pregnancies/${journey.pregnancy_id}` : "/pregnancies/new"} isLoggedIn={isAuthenticated} />
+            <FloatingStartButton href={startHref} isLoggedIn={isAuthenticated} />
         </div>
     );
 }

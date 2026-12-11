@@ -1,7 +1,9 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { REGISTER_PREGNANCY_HREF } from "@/lib/pregnancy/default-mother";
 import type { MainJourneyDTO, MainStatus } from "@/types/main/main.type";
+import DueDateWheel from "./DueDateWheel";
 import JourneyBaby from "./JourneyBaby";
 import JourneyScenery from "./JourneyScenery";
 import "./journey-section.css";
@@ -43,11 +45,6 @@ const weekToX = (week: number) => {
 const BAR_END_X = MILESTONES[MILESTONES.length - 1].x;
 const POSITION_CURVE = 2.1; // 클수록 중간 주차가 왼쪽으로 갑니다.
 const toDisplayX = (x: number) => BAR_START_X + (BAR_END_X - BAR_START_X) * ((x - BAR_START_X) / (BAR_END_X - BAR_START_X)) ** POSITION_CURVE;
-
-const formatDueDate = (value: string) => {
-    const [year, month, day] = value.split("-");
-    return `${year}년 ${month}월 ${day}일`;
-};
 
 // ── 동산 ── viewBox 1920×292 기준. 가운데가 솟은 완만한 곡선입니다.
 const HILL_EDGE = 150; // 양 끝의 높이(y)
@@ -164,8 +161,17 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
                 <div className="absolute top-[363px] left-[274px] flex h-[177px] w-[772px] items-center rounded-[20px] bg-white/50" aria-live="polite">
                     {status === "empty" ? (
                         <div className="flex w-full items-center justify-between gap-8 px-14">
-                            <p className="text-[20px] font-bold break-keep text-ink">임신 정보를 등록하면 40주 여정이 시작돼요.</p>
-                            <Link href="/pregnancies/new" className={actionClass}>임신 정보 등록</Link>
+                            <div>
+                                <p className="text-[20px] font-bold break-keep text-ink">임신 정보를 등록하면 40주 여정이 시작돼요.</p>
+                                {/* 역할 구분이 없어, 연결 전의 보호자도 갈 곳을 알 수 있게 함께 안내합니다. */}
+                                <Link href="/my#linked-mothers" className="mt-2 inline-block text-[16px] font-bold text-mute underline underline-offset-4">보호자라면 산모 연결하기</Link>
+                            </div>
+                            <Link href={REGISTER_PREGNANCY_HREF} className={actionClass}>임신 정보 등록</Link>
+                        </div>
+                    ) : status === "waiting" ? (
+                        <div className="flex w-full items-center justify-between gap-8 px-14">
+                            <p className="text-[20px] font-bold break-keep text-ink">연결된 산모의 임신 정보를 아직 볼 수 없어요.</p>
+                            <Link href="/my#linked-mothers" className={actionClass}>마이페이지에서 확인</Link>
                         </div>
                     ) : status === "error" ? (
                         <div className="flex w-full items-center justify-between gap-8 px-14" role="alert">
@@ -187,7 +193,7 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
                                 <Image src="/assets/images/main/journey-calendar.png" alt="" width={72} height={74} unoptimized />
                                 <div>
                                     <dt className="text-[17px] font-bold text-mute">예정일</dt>
-                                    <dd className="mt-2 text-[24px] font-extrabold whitespace-nowrap text-ink">{journey ? formatDueDate(journey.due_date) : "확인 중…"}</dd>
+                                    <dd className="mt-2 text-[24px] font-extrabold whitespace-nowrap text-ink">{/* 예정일 숫자는 휠처럼 돌다가 실제 예정일에서 멈춥니다. */}{journey ? <DueDateWheel value={journey.due_date} /> : "확인 중…"}</dd>
                                 </div>
                             </div>
                         </dl>
