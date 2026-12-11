@@ -72,7 +72,7 @@ export default function ProfilePhoto({ savedUrl }: { savedUrl: string | null }) 
     const canChange = Boolean(selection) && !upload.isPending;
     return <div className="mb-5 flex flex-col items-center">
         <div className="relative">
-            <div className="relative grid size-32 place-items-center overflow-hidden rounded-full border-4 border-primary bg-teal-50">
+            <div className="relative grid size-32 place-items-center overflow-hidden rounded-full border-4 border-primary bg-brand-subtle text-primary">
                 {displayUrl && displayUrl !== failedImageUrl
                     ? <Image key={displayUrl} src={displayUrl} alt="프로필 사진" fill sizes="128px" unoptimized className="object-cover" onError={() => {
                         if (selection) {
@@ -82,7 +82,7 @@ export default function ProfilePhoto({ savedUrl }: { savedUrl: string | null }) 
                             setFailedImageUrl(displayUrl);
                         }
                     }} />
-                    : <UserRound aria-hidden className="size-14 text-teal-700" />}
+                    : <UserRound aria-hidden className="size-14" />}
             </div>
             <input id={fileInputId} type="file" accept={acceptedFiles} disabled={upload.isPending}
                 className="peer sr-only" aria-label="프로필 사진 선택" onChange={selectPhoto} />

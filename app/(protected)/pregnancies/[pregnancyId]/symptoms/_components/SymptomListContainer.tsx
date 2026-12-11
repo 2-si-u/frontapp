@@ -11,6 +11,7 @@ import {
     DEFAULT_PERIOD_VALUE, LIST_PAGE_SIZE, PERIOD_OPTIONS, formatShortDate,
 } from "@/lib/symptom-view";
 import useGuardianView from "@/hooks/pregnancy/useGuardianView";
+import usePregnancyHome from "@/hooks/pregnancy/usePregnancyHome";
 import useAuthStore from "@/stores/useAuthStore";
 import type { SymptomListItemDTO, SymptomType } from "@/types/symptom/symptom.type";
 import SymptomListPanel from "./SymptomListPanel";
@@ -23,10 +24,14 @@ export default function SymptomListContainer({ pregnancyId }: { pregnancyId: str
     const userId = useAuthStore((state) => state.user?.id);
     const sessionVersion = useAuthStore((state) => state.sessionVersion);
     const validId = /^\d+$/.test(pregnancyId) && Number(pregnancyId) > 0;
-    const enabled = validId && (userId !== undefined || sessionVersion === 0);
+    const home = usePregnancyHome(pregnancyId);
+    // 종료된 임신인지 알기 전에는 목록을 불러오지 않아, 기본 기간이 바뀌며 두 번 조회되는 일을 막는다.
+    const enabled = validId && (userId !== undefined || sessionVersion === 0) && !home.isPending;
 
     const [todayKey] = useState(getTodayKey);
-    const [periodValue, setPeriodValue] = useState(DEFAULT_PERIOD_VALUE);
+    const [chosenPeriod, setChosenPeriod] = useState<string | null>(null);
+    // 사용자가 고르기 전까지 기본 기간: 진행 중인 임신은 최근 30일, 종료된 임신은 전체
+    const periodValue = chosenPeriod ?? (home.ended ? "all" : DEFAULT_PERIOD_VALUE);
     const [selectedSymptoms, setSelectedSymptoms] = useState<SymptomType[]>([]);
     const [deleteError, setDeleteError] = useState<string | null>(null);
     const [page, setPage] = useState(1);
@@ -90,7 +95,7 @@ export default function SymptomListContainer({ pregnancyId }: { pregnancyId: str
 
     const changePeriod = (value: string) => {
         setPage(1);
-        setPeriodValue(value);
+        setChosenPeriod(value);
     };
 
     const firstError = listQuery.error ?? anyQuery.error ?? summaryQuery.error;

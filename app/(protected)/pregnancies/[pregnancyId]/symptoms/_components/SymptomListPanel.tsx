@@ -100,7 +100,7 @@ export default function SymptomListPanel({
 
             {totalPages > 1 && (
                 <div className="mt-auto pt-[44px]">
-                    <Pagination page={page} totalPages={totalPages} onChange={onChangePage} />
+                    <Pagination page={page} totalPages={totalPages} onChange={onChangePage} visiblePages={3} />
                 </div>
             )}
         </section>

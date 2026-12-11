@@ -23,7 +23,7 @@ export interface MyDashboardData {
     linked: { id: number; name: string; approved_at: string | null; is_default: boolean; pregnancy: PregnancySummary }[];
 }
 
-export interface CareDoctor { id: number; doctor_name: string; doctor_hospital: string }
+export interface CareDoctor { id: number; doctor_name: string; doctor_hospital: string; hospital_id?: number | null }
 export interface CareHospital { id: number; hospital_name: string; hospital_address: string }
 export interface CareContext {
     requests: (CareDoctor & {

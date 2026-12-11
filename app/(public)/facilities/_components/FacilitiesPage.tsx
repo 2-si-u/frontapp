@@ -2,6 +2,7 @@
 
 import PregnancyFooter from "@/components/pregnancy/PregnancyFooter";
 import { MapPin, Phone } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -32,16 +33,23 @@ export default function FacilitiesPage() {
     "pending" | "device" | "fallback"
   >("pending");
   const hospitalApiConfigured = isHospitalApiConfigured();
+  // 마이페이지 등에서 ?hospital=<병원 ID>로 들어오면 그 병원을 지도 중심에 두고 상세를 엽니다.
+  const focusParam = useSearchParams().get("hospital");
+  const focusId = focusParam && /^\d+$/.test(focusParam) ? Number(focusParam) : null;
+  const [focused, setFocused] = useState(false);
 
   useEffect(() => {
     let active = true;
     getDevicePosition()
       .then((position) => {
         if (!active) return;
-        setCenter({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        });
+        // 특정 병원으로 들어온 경우에는 현재 위치로 지도를 옮기지 않습니다.
+        if (focusId === null) {
+          setCenter({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+          });
+        }
         setLocationState("device");
       })
       .catch(() => {
@@ -50,7 +58,7 @@ export default function FacilitiesPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [focusId]);
 
   const updateBounds = useCallback((next: MapBounds) => {
     const rounded: MapBounds = {
@@ -92,6 +100,16 @@ export default function FacilitiesPage() {
   const filteredFacilities = useMemo(() => allFacilities.filter((facility) =>
     filter === "all" || (filter === "delivery" ? facility.isDeliveryHospital : facility.hasNestepDoctor)),
   [allFacilities, filter]);
+  // 목록이 준비되면 한 번만 해당 병원을 선택하고 지도 중심을 옮깁니다.
+  if (focusId !== null && !focused && hospitals.isSuccess && !nestepHospitals.isPending) {
+    setFocused(true);
+    const target = allFacilities.find((facility) => facility.hospital.id === focusId);
+    if (target) {
+      setFilter("all");
+      setSelectedKey(target.key);
+      setCenter({ latitude: target.latitude, longitude: target.longitude });
+    }
+  }
   const facilities = useMemo(() => bounds ? getVisibleFacilities(filteredFacilities, bounds) : [], [filteredFacilities, bounds]);
   const selected =
     filteredFacilities.find((facility) => facility.key === selectedKey) ?? null;

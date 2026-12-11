@@ -51,7 +51,7 @@ export default function RecordList({ pregnancyId }: { pregnancyId: string }) {
                     </button>
                 </li>)}
             </ul>}
-            {totalPages > 1 && <div className="mt-8"><Pagination page={page} totalPages={totalPages} onChange={changePage} /></div>}
+            {totalPages > 1 && <div className="mt-8"><Pagination page={page} totalPages={totalPages} onChange={changePage} visiblePages={3} /></div>}
         </section>
         <aside className={cardClass} aria-labelledby="record-preview-title">
             <h2 id="record-preview-title" className="mb-6 border-b border-line pb-4 text-[26px] font-bold">진료 상세</h2>
