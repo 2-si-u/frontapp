@@ -1,7 +1,9 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { MainJourneyDTO, MainStatus } from "@/types/main/main.type";
 import JourneyBaby from "./JourneyBaby";
+import JourneyScenery from "./JourneyScenery";
 import "./journey-section.css";
 
 // 타임라인의 눈금 주차와 가로 위치(px, 1320 본문 기준). 시안처럼 구간 폭이 모두 같습니다.
@@ -25,7 +27,7 @@ const BABY_MAX_X = 1043;
 const FOOTPRINT_STEP = 52; // 발자국 사이의 가로 보폭
 const FOOTPRINT_GAP = 68; // 아기 중심에서 마지막 발자국 중심까지의 거리. 뒷발 바로 뒤에 찍힙니다.
 const FOOTPRINT_HALF = 16; // 발자국 너비(32px)의 절반
-const FOOTPRINT_FADE = [0.18, 0.45]; // 가장 오래된 두 발자국의 투명도
+const FOOTPRINT_FADE = [0.35, 0.65]; // 가장 오래된 두 발자국의 투명도
 
 // 주차 눈금 값(소수 포함)을 타임라인 위의 가로 위치로 바꿉니다.
 const weekToX = (week: number) => {
@@ -47,7 +49,35 @@ const formatDueDate = (value: string) => {
     return `${year}년 ${month}월 ${day}일`;
 };
 
-const actionClass = "inline-flex h-11 shrink-0 items-center rounded-pill bg-primary px-6 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+// ── 동산 ── viewBox 1920×292 기준. 가운데가 솟은 완만한 곡선입니다.
+const HILL_EDGE = 150; // 양 끝의 높이(y)
+const HILL_BEND = -10; // 곡선 조절점. 정상의 높이는 (HILL_EDGE + HILL_BEND) / 2
+const HILL_PATH = `M0 ${HILL_EDGE} Q960 ${HILL_BEND} 1920 ${HILL_EDGE} V292 H0 Z`;
+const crestY = (x: number) => HILL_EDGE - 2 * (x / 1920) * (1 - x / 1920) * (HILL_EDGE - HILL_BEND);
+
+// 작은 꽃: [왼쪽(%), 바닥에서의 높이(px), 크기(px)]. 발자국이 지나는 길은 비웁니다.
+const FLOWERS = [
+    [3, 66, 22], [8, 112, 16], [11, 48, 18], [17, 128, 13], [21, 40, 20], [34, 46, 15], [47, 62, 18],
+    [55, 36, 14], [58, 138, 12], [66, 58, 20], [72, 120, 13], [83, 52, 17], [88, 96, 15], [94, 40, 22],
+] as const;
+
+// 흩날리는 흰 꽃잎: [시작 위치(%), 크기(px), 떨어지는 시간(초), 시작 시점(초), 각도(세로 기준, 도)]
+// 왼쪽 아래로 날아가므로 시작 위치는 오른쪽에서 재고, 일부는 화면 오른쪽 바깥에서 출발합니다.
+const PETALS = [
+    [-30, 14, 17, 2, 36], [-22, 11, 14, 9, 31], [-15, 17, 20, 13, 38], [-6, 10, 16, 5, 24],
+    [2, 13, 19, 16, 33], [9, 9, 15, 11, 18], [17, 15, 21, 3, 29], [25, 10, 18, 14, 22],
+    [33, 14, 16, 7, 35], [41, 9, 14, 1, 16], [50, 16, 19, 10, 27], [58, 12, 15, 4, 20],
+    [66, 15, 18, 15, 32], [74, 11, 17, 8, 15], [82, 12, 22, 19, 25], [89, 10, 21, 18, 19],
+] as const;
+const PETAL_FALL = 930; // 꽃잎이 떨어지는 높이(px). CSS 의 journey-petal-fall 과 맞춥니다.
+
+// 걷는 길도 동산처럼 휩니다. 출발점(0)에서 올라가 본문 가운데(660)가 가장 높습니다.
+const PATH_RISE = 60;
+const pathLift = (x: number) => -PATH_RISE * (1 - ((x - 660) / 660) ** 2);
+const pathAngle = (x: number) => (Math.atan((2 * PATH_RISE * (x - 660)) / 660 ** 2) * 180) / Math.PI;
+const MOM_CENTER_X = 1216;
+
+const actionClass ="inline-flex h-11 shrink-0 items-center rounded-pill bg-primary px-6 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
 
 interface JourneySectionProps {
     status: MainStatus;
@@ -73,17 +103,63 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
 
     return (
         <section className="relative h-[962px] overflow-hidden bg-sub-1" aria-labelledby="journey-heading">
-            {/* 아래쪽의 완만한 흰 언덕 */}
-            <svg aria-hidden="true" viewBox="0 0 1920 292" preserveAspectRatio="none" className="absolute bottom-0 left-0 h-[292px] w-full fill-surface">
-                <path d="M0 210 Q960 -210 1920 210 V292 H0 Z" />
+            {/* 아래쪽의 완만한 동산: 뒤쪽 능선 → 앞쪽 동산 → 아래는 다음 화면의 흰색으로 풀어 줍니다. */}
+            <svg aria-hidden="true" viewBox="0 0 1920 292" preserveAspectRatio="none" className="absolute bottom-0 left-0 h-[292px] w-full overflow-visible">
+                <defs>
+                    <linearGradient id="journey-hill-back" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stopColor="#e9f39a" />
+                        <stop offset="0.6" stopColor="#c3e287" />
+                    </linearGradient>
+                    <linearGradient id="journey-hill" gradientUnits="userSpaceOnUse" x1="0" y1="70" x2="0" y2="292">
+                        <stop offset="0" stopColor="#cdea8c" />
+                        <stop offset="0.35" stopColor="#aed877" />
+                        <stop offset="0.72" stopColor="#99cb6c" />
+                        <stop offset="0.86" stopColor="#c6e2a8" />
+                        <stop offset="1" stopColor="#fff" />
+                    </linearGradient>
+                    <filter id="journey-soft" x="-20%" y="-60%" width="140%" height="220%">
+                        <feGaussianBlur stdDeviation="14" />
+                    </filter>
+                </defs>
+                <path d="M0 126 C300 60 640 92 960 100 S1580 40 1920 108 V292 H0 Z" fill="url(#journey-hill-back)" />
+                <path d={HILL_PATH} fill="url(#journey-hill)" />
+                {/* 언덕의 볼륨 */}
+                <g filter="url(#journey-soft)">
+                    <ellipse cx="520" cy="150" rx="420" ry="34" fill="#e4f6a4" opacity="0.7" />
+                    <ellipse cx="1460" cy="168" rx="380" ry="30" fill="#e4f6a4" opacity="0.55" />
+                    <ellipse cx="1000" cy="236" rx="620" ry="22" fill="#7fb553" opacity="0.3" />
+                </g>
             </svg>
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                {/* 양옆의 장식: 점토 집과 튤립 */}
+                <JourneyScenery />
+                {FLOWERS.map(([left, bottom, size]) => (
+                    <svg key={left} viewBox="0 0 24 24" className="absolute drop-shadow-[0_3px_3px_rgb(60_100_30/0.25)]" style={{ left: `${left}%`, bottom, width: size, height: size * 0.8 }} preserveAspectRatio="none">
+                        <g fill="#fff">
+                            {[0, 72, 144, 216, 288].map((angle) => <circle key={angle} cx="12" cy="6" r="5.4" transform={`rotate(${angle} 12 12)`} />)}
+                        </g>
+                        <circle cx="12" cy="12" r="4.4" fill="#ffd34d" />
+                    </svg>
+                ))}
+            </div>
+            {/* 흩날리는 꽃잎. 글자·카드보다 먼저 그려 뒤로 지나갑니다. */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                {PETALS.map(([left, size, duration, delay, angle]) => (
+                    <span
+                        key={left}
+                        className="journey-petal"
+                        style={{ right: `${left}%`, width: size * 1.5, height: size * 1.23, "--drift": `${-Math.round(PETAL_FALL * Math.tan((angle * Math.PI) / 180))}px`, animationDuration: `${duration}s, ${duration / 4}s`, animationDelay: `-${delay}s, -${delay}s` } as CSSProperties}
+                    />
+                ))}
+            </div>
             <div className="relative mx-auto h-full w-330">
-                <p className="absolute inset-x-0 top-[149px] flex items-center justify-center gap-2 text-title font-extrabold text-ink">
-                    <span aria-hidden="true" className="size-2 rounded-full bg-ink" />
+                {/* 40주 여정 영역의 작은 머리글. 아래 제목과 같은 가운데 축에 맞춰 정렬합니다. */}
+                <p className="absolute inset-x-0 top-[149px] text-center text-title font-extrabold text-ink">
                     MY PREGNANCY JOURNEY
                 </p>
                 <h2 id="journey-heading" className="absolute inset-x-0 top-[194px] text-center text-[56px] leading-[70px] font-bold text-ink">우리의 40주 여정</h2>
-                <p className="absolute inset-x-0 top-[273px] text-center text-[20px] leading-[30px] text-ink">하루하루 더 가까워지는 엄마와 아기의 특별한 여정을 함께해요.</p>
+                {/* 40주 여정 설명 문단. 메인 배너 설명 문단과 같은 글씨(21px·500)를 씁니다. */}
+                <p className="absolute inset-x-0 top-[273px] text-center text-[21px] leading-[33px] font-medium tracking-[-0.02em] text-ink">하루하루 더 가까워지는 엄마와 아기의 특별한 여정을 함께해요.</p>
 
                 <div className="absolute top-[363px] left-[274px] flex h-[177px] w-[772px] items-center rounded-[20px] bg-white/50" aria-live="polite">
                     {status === "empty" ? (
@@ -99,14 +175,16 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
                     ) : (
                         <dl className="grid w-full grid-cols-[330px_1fr] pl-[78px]">
                             <div className="flex items-center gap-[27px]">
-                                <Image src="/assets/images/main/journey-leaf.png" alt="" width={70} height={72} />
+                                {/* 주수 아이콘(잎). 약 3배 해상도 원본을 재압축 없이(unoptimized) 보여 줍니다. */}
+                                <Image src="/assets/images/main/journey-leaf.png" alt="" width={70} height={72} unoptimized />
                                 <div>
                                     <dt className="text-[17px] font-bold text-mute">지금 우리 아기는</dt>
                                     <dd className="mt-2 text-[24px] font-extrabold whitespace-nowrap text-ink">{journey ? `${weeks} 이에요` : "확인 중…"}</dd>
                                 </div>
                             </div>
                             <div className="flex items-center gap-[17px]">
-                                <Image src="/assets/images/main/journey-calendar.png" alt="" width={72} height={74} />
+                                {/* 예정일 아이콘(달력). 잎 아이콘과 같은 방식으로 선명하게 보여 줍니다. */}
+                                <Image src="/assets/images/main/journey-calendar.png" alt="" width={72} height={74} unoptimized />
                                 <div>
                                     <dt className="text-[17px] font-bold text-mute">예정일</dt>
                                     <dd className="mt-2 text-[24px] font-extrabold whitespace-nowrap text-ink">{journey ? formatDueDate(journey.due_date) : "확인 중…"}</dd>
@@ -118,24 +196,31 @@ export default function JourneyScene({ status, journey, onRetry }: JourneySectio
 
                 <Image src="/assets/images/main/journey-heart.png" alt="" width={70} height={66} className="absolute top-[366px] -left-[72px] journey-heart-float" />
                 <Image src="/assets/images/main/journey-squiggle.png" alt="" width={76} height={58} className="absolute top-[190px] left-[1346px] journey-squiggle-sway" />
-                <Image src="/assets/images/main/journey-mom.png" alt="" width={207} height={374} className="absolute top-[497px] left-[1113px] -scale-x-100 journey-mom-breath" />
+                <span aria-hidden="true" className="absolute top-[852px] left-[1136px] h-[28px] w-[160px] rounded-[50%] bg-[#4f7f2c]/35 blur-md" style={{ marginTop: pathLift(MOM_CENTER_X) }} />
+                <Image src="/assets/images/main/journey-mom.png" alt="" width={207} height={374} className="absolute top-[497px] left-[1113px] -scale-x-100 journey-mom-breath" style={{ marginTop: pathLift(MOM_CENTER_X) }} />
 
                 {journey && (
-                    <div className="absolute top-[565px] w-[276px] -translate-x-1/2" style={{ left: babyX }}>
-                        <JourneyBaby />
+                    <div className="absolute top-[565px] w-[276px] -translate-x-1/2" style={{ left: babyX, marginTop: pathLift(babyX) }}>
+                        <span aria-hidden="true" className="absolute bottom-[-6px] left-1/2 h-[22px] w-[110px] -translate-x-1/2 rounded-[50%] bg-[#4f7f2c]/35 blur-md" />
+                        <div className="relative">
+                            <JourneyBaby />
+                        </div>
                     </div>
                 )}
 
-                <div role="progressbar" aria-label="40주 임신 여정" aria-valuemin={0} aria-valuemax={TOTAL_WEEKS} aria-valuenow={elapsed} aria-valuetext={progressText} className="absolute inset-x-0 top-[892px] h-[62px]">
+                <div role="progressbar" aria-label="40주 임신 여정" aria-valuemin={0} aria-valuemax={TOTAL_WEEKS} aria-valuenow={elapsed} aria-valuetext={progressText} className="absolute inset-x-0 top-[892px] h-[62px] drop-shadow-[0_2px_2px_rgb(50_90_20/0.45)]">
                     {/* index 0 이 아기에게 가장 가까운 발자국입니다. 두 발이 번갈아 찍히고 오래된 것일수록 흐립니다. */}
-                    {Array.from({ length: footprintCount }, (_, index) => (
-                        <span
-                            key={index}
-                            aria-hidden="true"
-                            className={`journey-footprint ${index % 2 === 0 ? "journey-footprint-right" : "journey-footprint-left"}`}
-                            style={{ left: lastFootprintX - index * FOOTPRINT_STEP, opacity: FOOTPRINT_FADE[footprintCount - 1 - index] ?? 1 }}
-                        />
-                    ))}
+                    {Array.from({ length: footprintCount }, (_, index) => {
+                        const x = lastFootprintX - index * FOOTPRINT_STEP;
+                        return (
+                            <span
+                                key={index}
+                                aria-hidden="true"
+                                className={`journey-footprint ${index % 2 === 0 ? "journey-footprint-right" : "journey-footprint-left"}`}
+                                style={{ left: x, marginTop: pathLift(x), rotate: `${pathAngle(x)}deg`, opacity: FOOTPRINT_FADE[footprintCount - 1 - index] ?? 1 }}
+                            />
+                        );
+                    })}
                 </div>
             </div>
         </section>

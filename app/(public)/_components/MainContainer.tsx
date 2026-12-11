@@ -48,7 +48,7 @@ export default function MainContainer() {
             <ScheduleSection status={status} journey={journey} monthSchedule={isGuest ? PREVIEW_MONTH_SCHEDULE : data?.month_schedule ?? null} onRequireLogin={handleRequireLogin} />
             <PromoStackSection />
             {/* 커뮤니티 영역의 배경색은 영역 파일을 건드리지 않고 이 래퍼에서 지정합니다. */}
-            <div className="bg-[#F6F7FA]">
+            <div className="bg-[#F8F9FB]">
                 <PopularPostScene posts={isPreviewPosts ? PREVIEW_POSTS : data?.popular_posts} isPreview={isPreviewPosts} isError={!data && status === "error"} onRetry={handleRetry} />
             </div>
             <ShopSection />

@@ -5,7 +5,7 @@ import { FEED_CATEGORIES } from "@/constants/community/feed";
 import type { MainPostCard } from "@/types/main/main.type";
 
 // 작성자가 사진을 올리지 않은 글에 쓰는 기본 이미지
-const DEFAULT_THUMBNAIL = "/assets/images/main/post-default-2.jpg";
+const DEFAULT_THUMBNAIL = "/assets/images/main/post-default-3.jpg";
 const cardClass = "block h-[452px] overflow-hidden rounded-[20px] bg-surface shadow-[0_4px_28px_rgb(0_0_0/0.08)]";
 const emptyClass = "flex h-[452px] flex-col items-center justify-center gap-5 rounded-[20px] border border-line text-title text-mute";
 

@@ -17,9 +17,11 @@ export function RecordNotice({ children }: { children: string }) {
 }
 
 function Identity({ record }: { record: PrenatalRecordDetail }) {
-    const fields = [["진료기관", record.hospital_name], ["의료진", record.doctor_name], ["진료 과목", record.department]];
-    return <dl className="grid gap-3 sm:grid-cols-3">
-        {fields.filter(([, value]) => value?.trim()).map(([label, value]) => <div key={label} className="min-w-0 rounded-2xl bg-brand-subtle/65 px-4 py-3">
+    const fields = [["진료기관", record.hospital_name], ["의료진", record.doctor_name]]
+        .filter(([, value]) => value?.trim());
+    if (!fields.length) return null;
+    return <dl className={`grid gap-3 ${fields.length > 1 ? "sm:grid-cols-2" : ""}`}>
+        {fields.map(([label, value]) => <div key={label} className="min-w-0 rounded-2xl bg-brand-subtle/65 px-4 py-3">
             <dt className="text-[20px] text-mute">{label}</dt>
             <dd className="mt-1 wrap-anywhere font-bold">{value}</dd>
         </div>)}

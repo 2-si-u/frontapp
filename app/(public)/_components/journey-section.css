@@ -44,21 +44,6 @@
     display: none;
 }
 
-/* 배경의 작은 빛 방울 */
-[data-full-bleed] section[aria-labelledby="journey-heading"]::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 360px;
-    pointer-events: none;
-    background:
-        radial-gradient(circle 7px at 12% 24%, #fff 60%, transparent),
-        radial-gradient(circle 4px at 22% 68%, #fff 60%, transparent),
-        radial-gradient(circle 5px at 31% 14%, #fff 60%, transparent),
-        radial-gradient(circle 4px at 69% 20%, #fff 60%, transparent),
-        radial-gradient(circle 8px at 84% 56%, #fff 60%, transparent),
-        radial-gradient(circle 5px at 91% 78%, #fff 60%, transparent);
-}
-
 /* 정보 카드: 경계선 없이 가장자리가 배경으로 흐릿하게 번집니다. */
 [data-full-bleed] section[aria-labelledby="journey-heading"] [aria-live="polite"] {
     border-radius: 36px;
@@ -71,7 +56,7 @@
 .journey-footprint {
     position: absolute;
     translate: -50% 0;
-    background-color: var(--color-primary);
+    background-color: #fff; /* 초록 동산 위에서 잘 보이는 흰색 */
     -webkit-mask: url("/assets/images/main/journey-footprints.png") no-repeat;
     mask: url("/assets/images/main/journey-footprints.png") no-repeat;
     -webkit-mask-size: 111px 51px;
@@ -97,10 +82,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    [data-full-bleed] section[aria-labelledby="journey-heading"]::before {
-        animation: journey-twinkle 6s ease-in-out infinite;
-    }
-
     /* 카드의 나뭇잎·달력 아이콘이 번갈아 가볍게 움직입니다. */
     [data-full-bleed] section[aria-labelledby="journey-heading"] dl img {
         --journey-float-distance: -4px;
@@ -121,12 +102,62 @@
     }
 }
 
-@keyframes journey-twinkle {
-    0%, 100% { opacity: 0.45; }
-    50% { opacity: 0.95; }
+/* ── 흩날리는 꽃잎 ── 동작 줄이기를 켠 사용자에게는 보이지 않습니다. */
+.journey-petal {
+    display: none;
+    position: absolute;
+    top: -24px;
+    border-radius: 100% 0 100% 40%;
+    /* 흰 꽃잎이 노란 배경에 묻히지 않도록 따뜻한 호박색 그림자를 옅게 깝니다. */
+    background: linear-gradient(135deg, #fff 55%, #fffaf0);
+    box-shadow: 0 2px 8px rgb(176 122 0 / 0.28);
+    opacity: 0;
+}
+
+/* 떨어지기(translate)와 팔랑거리기(rotate·scale)를 따로 돌립니다. */
+@media (prefers-reduced-motion: no-preference) {
+    .journey-petal {
+        display: block;
+        animation-name: journey-petal-fall, journey-petal-flutter;
+        animation-timing-function: linear, ease-in-out;
+        animation-iteration-count: infinite, infinite;
+    }
+}
+
+@keyframes journey-petal-fall {
+    0% { translate: 0 0; opacity: 0; }
+    10% { opacity: 0.95; }
+    35% { translate: calc(var(--drift) * 0.35 + 16px) 325px; }
+    65% { translate: calc(var(--drift) * 0.65 - 16px) 605px; }
+    85% { opacity: 0.85; }
+    100% { translate: var(--drift) 930px; opacity: 0; }
+}
+
+@keyframes journey-petal-flutter {
+    0%, 100% { rotate: -25deg; scale: 1 1; }
+    50% { rotate: 55deg; scale: 0.8 0.55; }
 }
 
 @keyframes journey-rise {
     from { opacity: 0; translate: 0 24px; }
     to { opacity: 1; translate: 0 0; }
+}
+
+/* ── 동산 장식 ── 집 굴뚝의 연기. 동작 줄이기를 켜면 숨깁니다. */
+.journey-smoke {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .journey-smoke {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: journey-smoke 6s ease-out infinite;
+    }
+}
+
+@keyframes journey-smoke {
+    0% { translate: 0 0; scale: 0.6; opacity: 0; }
+    25% { opacity: 0.85; }
+    100% { translate: 18px -58px; scale: 1.4; opacity: 0; }
 }
