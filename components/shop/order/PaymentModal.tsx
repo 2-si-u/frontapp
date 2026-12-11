@@ -46,7 +46,7 @@ export default function PaymentModal({ method, title, amount, onClose, onPaid }:
 
     return (
         <dialog ref={ref} onCancel={(e) => { e.preventDefault(); if (!paying) onClose(); }} aria-labelledby="pay-title"
-            className="m-auto w-96 rounded-3xl p-8 backdrop:bg-black/40">
+            className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-3xl p-8 backdrop:bg-black/40">
             <form onSubmit={submit}>
                 <h2 id="pay-title" className="text-[20px] font-bold text-[#284C45]">{title}</h2>
                 <p className="mt-1 text-[20px] text-bs-sub">테스트 결제창이에요. 실제로 결제되지 않아요.</p>

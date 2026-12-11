@@ -10,8 +10,9 @@ import AuthHydration from "@/components/auth/AuthHydration";
 
 
 export const metadata: Metadata = {
-  title: "Next Project",
+  title: "NESTEP",
   description: "재밌게 공부하는 Next 16!",
+  icons: { icon: "/assets/images/icons/nestep_main_icon.png" },
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

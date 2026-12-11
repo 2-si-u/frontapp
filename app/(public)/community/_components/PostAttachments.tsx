@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MapPin } from "lucide-react";
 import { fetchServerPost, voteCommunityPost } from "@/api/community/community.api";
 import type { CommunityAttachments } from "@/types/community/community.type";
 import { PostPhoto, PostVideo } from "./PostMedia";
-import PostPlaceMap from "./PostPlaceMap";
+import PostPlaceCard from "./PostPlaceCard";
 
 interface PostAttachmentsProps {
     attachments: CommunityAttachments;
@@ -14,7 +13,7 @@ interface PostAttachmentsProps {
 
 // 글 상세에 보이는 첨부(사진·동영상·장소·투표)입니다.
 export default function PostAttachments({ attachments, postId }: PostAttachmentsProps) {
-    const { photos, place, poll } = attachments;
+    const { photos, places, poll } = attachments;
     const { videos } = attachments;
     const hasPoll = !!poll;
     const allowMultiple = !!poll?.allowMultiple;
@@ -74,7 +73,7 @@ export default function PostAttachments({ attachments, postId }: PostAttachments
     // 복수 선택은 참여 인원 대비, 단일 선택은 전체 득표 대비 비율입니다.
     const total = allowMultiple ? voterCount : votes.reduce((sum, count) => sum + count, 0);
 
-    if (!photos.length && !videos.length && !place && !poll) return null;
+    if (!photos.length && !videos.length && !places.length && !poll) return null;
 
     return (
         <div className="mt-[22px] space-y-4">
@@ -89,20 +88,9 @@ export default function PostAttachments({ attachments, postId }: PostAttachments
             {videos.map((video) => (
                 <PostVideo key={video.url} src={video.url} />
             ))}
-            {place && (
-                <div className="space-y-3">
-                    {place.latitude != null && place.longitude != null && (
-                        <PostPlaceMap name={place.name} latitude={place.latitude} longitude={place.longitude} />
-                    )}
-                    <div className="flex items-center gap-3 rounded-feed-lg bg-placeholder p-4 text-[20px]">
-                        <MapPin aria-hidden="true" className="size-5 shrink-0 text-primary" />
-                        <div>
-                            <p className="font-bold">{place.name}</p>
-                            {place.address && <p className="mt-0.5 text-mute">{place.address}</p>}
-                        </div>
-                    </div>
-                </div>
-            )}
+            {places.map((place, index) => (
+                <PostPlaceCard key={index} place={place} />
+            ))}
             {poll && (
                 <div className="rounded-feed-lg border border-line p-5">
                     <p className="text-[20px] font-bold">📊 {poll.question}</p>

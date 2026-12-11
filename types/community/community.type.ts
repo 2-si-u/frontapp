@@ -1,16 +1,14 @@
-export type CommunityBadge = "예비맘" | "아이맘";
-
 export type CommunityCategory = "임신 이야기" | "육아 이야기" | "우리 동네" | "건강·병원" | "살림·추천";
 
 export interface CommunityAuthor {
     name: string;
     avatar: string;
+    imageUrl?: string | null;
 }
 
 // 화면에서 사용하는 게시글 형식입니다. 백엔드 DTO가 정해지면 응답을 이 형식에 맞춥니다.
 export interface CommunityPost {
     id: string;
-    badge: CommunityBadge;
     category: CommunityCategory;
     prefix?: string; // 말머리
     title: string;
@@ -42,6 +40,7 @@ export interface PostLikeState {
 export interface ServerComment {
     id: number;
     authorName: string;
+    authorImageUrl: string | null;
     content: string;
     isSecret: boolean;
     isMine: boolean;
@@ -82,7 +81,7 @@ export interface CommunityPoll {
 export interface CommunityAttachments {
     photos: string[];
     videos: CommunityVideo[];
-    place: CommunityPostPlace | null;
+    places: CommunityPostPlace[];
     poll: CommunityPoll | null;
 }
 
@@ -97,7 +96,8 @@ export interface CommunityPostPayload {
     content: string;
     photos: File[];
     videos: { file: File; duration: number }[];
-    place: CommunityPostPlace | null;
+    // 본문에 놓인 순서입니다.
+    places: CommunityPostPlace[];
     poll: { question: string; options: string[]; allowMultiple: boolean } | null;
 }
 
@@ -110,7 +110,7 @@ export interface CommunityPostEditData {
     content: string;
     photos: { id: number; url: string }[];
     videos: { id: number; url: string; duration: number }[];
-    place: CommunityPostPlace | null;
+    places: CommunityPostPlace[];
     poll: { question: string; options: string[]; allowMultiple: boolean; locked: boolean } | null;
 }
 
@@ -124,18 +124,18 @@ export type ServerPostEdit = Omit<CommunityPostEditData, "id" | "category"> & {
 export interface ServerPostDetail {
     id: number;
     category: "pregnancy" | "parenting" | "neighborhood" | "health" | "living";
-    authorTag: "예비맘" | "육아맘";
     prefix: string;
     title: string;
     content: string;
     authorName: string;
+    authorImageUrl: string | null;
     likeCount: number;
     commentCount: number;
     viewCount: number;
     createdAt: string;
     photos: string[];
     videos: CommunityVideo[];
-    place: CommunityPostPlace | null;
+    places: CommunityPostPlace[];
     poll: {
         question: string;
         options: { text: string; votes: number }[];

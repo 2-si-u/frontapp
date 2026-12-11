@@ -8,6 +8,7 @@ import { getMyPosts, type MyPostItem } from "@/api/user/my-page.api";
 import { formatFullDate } from "@/lib/format";
 
 const PAGE_SIZE = 5;
+const VISIBLE_POSTS = 3; // 목록 박스에 한 번에 보이는 글 수
 const CATEGORY: Record<string, string> = {
     PREGNANCY_STORY: "임신 이야기",
     PARENTING_STORY: "육아 이야기",
@@ -48,13 +49,19 @@ export default function MyPosts() {
 
             {posts.isError && <p role="alert" className="rounded-2xl bg-red-50 p-6 text-center text-[20px] font-semibold text-red-700">{posts.error.message}</p>}
             {!posts.isError && !data?.items.length && (
-                <div className="grid min-h-36 place-items-center rounded-2xl bg-slate-50 p-6 text-center text-[20px] font-semibold text-slate-600">
+                <div className="grid min-h-36 place-items-center rounded-2xl border border-slate-200 bg-white p-6 text-center text-[20px] font-semibold text-slate-600">
                     {posts.isPending ? "불러오는 중…" : "아직 작성한 글이 없어요."}
                 </div>
             )}
 
             {!!data?.items.length && (
-                <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200">
+                <ul
+                    tabIndex={0}
+                    aria-label="내가 작성한 글 목록"
+                    className={`max-h-96 divide-y divide-slate-100 overscroll-contain rounded-2xl border border-slate-200 focus-visible:outline-2 focus-visible:outline-primary ${
+                        // 4개 이상이면 스크롤바를 항상 보여 줘서 아래로 스크롤해 볼 수 있다는 걸 알린다.
+                        data.items.length > VISIBLE_POSTS ? "overflow-y-scroll [scrollbar-color:#94a3b8_#f1f5f9] [scrollbar-width:thin]" : "overflow-y-auto"
+                    }`}>
                     {data.items.map((post) => (
                         <li key={post.id}>
                             <PostRow post={post} />

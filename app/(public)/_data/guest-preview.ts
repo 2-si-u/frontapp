@@ -23,6 +23,6 @@ export const PREVIEW_POSTS: MainPostCard[] = [1, 2, 3].map((number) => ({
     category: "living",
     category_label: "일상 탭",
     title: "우리 아이가 이뻐요. 이뻐도 너무 이쁜 거 아니에요?",
-    author_name: "아이맘",
+    author_name: "새싹이",
     thumbnail_url: `/assets/images/main/preview-post-${number}.png`,
 }));

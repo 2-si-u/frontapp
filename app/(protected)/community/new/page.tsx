@@ -9,7 +9,7 @@ import { BOARDS } from "@/constants/community/write";
 const writeFormId = "community-write-form";
 
 export const metadata: Metadata = {
-    title: "새 이야기 나누기 | NESTEP",
+    title: "NESTEP",
     description: "엄마, 아빠의 하루를 편안하게 들려주세요.",
 };
 

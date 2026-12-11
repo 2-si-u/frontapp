@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, ClipboardList } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 import { getPrenatalRecord, recordQueryKey, type PrenatalRecordDetail } from "@/api/pregnancies/prenatal-record.api";
-import { formatDayTitle, formatTimeLabel, kstDateKey } from "@/lib/calender";
+import { formatDayTitle } from "@/lib/calender";
 
 export const cardClass = "rounded-feed-lg border border-line bg-surface px-8.5 py-9";
 const buttonClass = "inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-6 text-[20px] font-bold text-white hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand";
@@ -17,9 +17,11 @@ export function RecordNotice({ children }: { children: string }) {
 }
 
 function Identity({ record }: { record: PrenatalRecordDetail }) {
-    const fields = [["진료기관", record.hospital_name], ["의료진", record.doctor_name], ["진료 과목", record.department]];
-    return <dl className="grid gap-3 sm:grid-cols-3">
-        {fields.filter(([, value]) => value?.trim()).map(([label, value]) => <div key={label} className="min-w-0 rounded-2xl bg-brand-subtle/65 px-4 py-3">
+    const fields = [["진료기관", record.hospital_name], ["의료진", record.doctor_name]]
+        .filter(([, value]) => value?.trim());
+    if (!fields.length) return null;
+    return <dl className={`grid gap-3 ${fields.length > 1 ? "sm:grid-cols-2" : ""}`}>
+        {fields.map(([label, value]) => <div key={label} className="min-w-0 rounded-2xl bg-brand-subtle/65 px-4 py-3">
             <dt className="text-[20px] text-mute">{label}</dt>
             <dd className="mt-1 wrap-anywhere font-bold">{value}</dd>
         </div>)}
@@ -42,10 +44,7 @@ export default function RecordDetails({ pregnancyId, id, preview = false }: { pr
     </div>;
     const record = query.data;
     const date = `${record.visit_date.slice(0, 4)}년 ${formatDayTitle(record.visit_date)}`;
-    const nextVisit = record.next_visit;
-    const nextDate = nextVisit ? kstDateKey(nextVisit.scheduled_at) : "";
-    const notes = record.notes?.trim();
-    const results = record.test_results?.trim();
+    const notes = [record.notes?.trim(), record.test_results?.trim()].filter(Boolean).join("\n\n");
 
     if (preview) return <div className="space-y-5">
         <div>
@@ -65,7 +64,7 @@ export default function RecordDetails({ pregnancyId, id, preview = false }: { pr
             <Identity record={record} />
         </header>
         {!!record.measurements.length && <section className={cardClass}>
-            <h2 className="mb-4 text-xl font-bold">검사 수치</h2>
+            <h2 className="mb-4 text-xl font-bold">이번 검진 측정값</h2>
             <dl className="divide-y divide-line rounded-2xl border border-line">
                 {record.measurements.map(({ key, label, value, unit }) => <div key={key} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-4 px-5 py-3.5">
                     <dt className="text-[20px] text-mute">{label}</dt>
@@ -73,17 +72,9 @@ export default function RecordDetails({ pregnancyId, id, preview = false }: { pr
                 </div>)}
             </dl>
         </section>}
-        {(notes || results) && <section className={`${cardClass} space-y-6`}>
-            {notes && <div><h2 className="text-xl font-bold">검진 내용</h2><p className="mt-3 whitespace-pre-wrap wrap-anywhere leading-7">{notes}</p></div>}
-            {results && <div className={notes ? "border-t border-line pt-5" : undefined}><h2 className="text-xl font-bold">검사 결과</h2><p className="mt-3 whitespace-pre-wrap wrap-anywhere leading-7">{results}</p></div>}
-        </section>}
-        {nextVisit && <section className={`${cardClass} flex flex-wrap items-center justify-between gap-5`}>
-            <div>
-                <h2 className="flex items-center gap-2 text-xl font-bold"><CalendarDays size={19} aria-hidden="true" />다음 진료 일정</h2>
-                <p className="mt-3 font-semibold">{nextVisit.title}</p>
-                <p className="mt-1 text-[20px] text-mute">{formatDayTitle(nextDate)} · {formatTimeLabel(nextVisit.scheduled_at)}</p>
-            </div>
-            <Link href={`${base}/calendars?date=${nextDate}`} className={buttonClass}>캘린더에서 보기</Link>
+        {notes && <section className={cardClass}>
+            <h2 className="text-xl font-bold">검진 내용 및 결과</h2>
+            <p className="mt-3 whitespace-pre-wrap wrap-anywhere leading-7">{notes}</p>
         </section>}
     </article>;
 }

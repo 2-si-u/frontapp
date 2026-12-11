@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Product } from "@/types/shop/shop.type";
 import ProductCard from "../ProductCard";
 import SectionHeader from "../SectionHeader";
@@ -11,16 +12,17 @@ interface Props {
     title: string;
     desc?: string;
     products: Product[];
-    // true: 목록 펼치기/접기, false: 아래 전체 상품 영역으로 이동
+    // true: 목록 펼치기/접기, false: 전체 카테고리 화면으로 이동
     expandable?: boolean;
+    // 처음에 보여줄 상품 수 (기본 8개)
+    pageSize?: number;
 }
 
-const PAGE = 8;
-
-export default function ProductSection({ eyebrow, title, desc, products, expandable }: Props) {
+export default function ProductSection({ eyebrow, title, desc, products, expandable, pageSize = 8 }: Props) {
+    const router = useRouter();
     const [expanded, setExpanded] = useState(false);
-    const visible = expanded ? products : products.slice(0, PAGE);
-    const canToggle = products.length > PAGE;
+    const visible = expanded ? products : products.slice(0, pageSize);
+    const canToggle = products.length > pageSize;
 
     return (
         <section>
@@ -36,7 +38,7 @@ export default function ProductSection({ eyebrow, title, desc, products, expanda
                     onClick={() =>
                         expandable
                             ? setExpanded((v) => !v)
-                            : document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })
+                            : router.push("/shop/category")
                     }
                 />
             )}

@@ -39,7 +39,7 @@ export default function SupportFilters({ params, onChange }: SupportFiltersProps
                     {REGIONS.map((region) => <option key={region} value={region}>{region}</option>)}
                 </select>
                 <select aria-label="정렬" value={params.sort} onChange={(event) => onChange({ sort: event.target.value as SupportSort })} className={fieldClass}>
-                    <option value="LATEST">최신순</option>
+                    <option value="LATEST">최신 등록순</option>
                     <option value="DEADLINE">마감 임박순</option>
                 </select>
             </div>

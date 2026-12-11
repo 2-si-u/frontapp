@@ -8,14 +8,19 @@ import EventCards from "./EventCards";
 import FilterSection from "./FilterSection";
 import CategoryProducts from "./CategoryProducts";
 import BabyshopFooterBanner from "../BabyshopFooterBanner";
-import { getProduct } from "@/api/shop/shop.data";
+import { getProduct, PRODUCTS } from "@/api/shop/shop.data";
 import useBabyshopStore from "@/stores/shop/useBabyshopStore";
 
 export default function BabyshopHome() {
     const menu = useBabyshopStore((s) => s.menu);
+    const query = useBabyshopStore((s) => s.query);
+    const category = useBabyshopStore((s) => s.category);
+    // "취향대로 골라보세요"는 검색하거나 분류를 골랐을 때만 결과로 보여준다.
+    const filtering = query.trim() !== "" || category !== "all";
     const pick = (ids: number[]) => ids.map((id) => getProduct(id)!);
     const top10 = pick([1, 3, 6, 7, 8, 5, 9, 4, 2, 10]);
-    const best = pick([1, 2, 10, 11]);
+    // 이름에 "아기"가 들어간 상품을 먼저 보여주고, 이어서 아기용 상품(기저귀·블랭킷·인형·손수건·로션)을 붙인다.
+    const best = [...PRODUCTS.filter((p) => p.name.includes("아기")), ...pick([11, 13, 14, 15, 12])];
 
     return (
         <main>
@@ -28,7 +33,7 @@ export default function BabyshopHome() {
                 {/* 메뉴 아이콘은 민트 배너 바로 아래의 상품 영역만 바꾸고, 그 아래 구성은 그대로 둔다. */}
                 {menu === "all" ? (
                     <>
-                        <div className="mt-22.5">
+                        <div id={filtering ? undefined : "products"} className="mt-22.5 scroll-mt-6">
                             <ProductSection
                                 eyebrow="MOM'S FAVORITES"
                                 title="산모 인기·추천 상품 Best"
@@ -42,6 +47,8 @@ export default function BabyshopHome() {
                                 title="처음 만나는, 우리 아기 베스트"
                                 desc="작은 일상에 포근함을 더하는 인기 아이템"
                                 products={best}
+                                expandable
+                                pageSize={4}
                             />
                         </div>
                     </>
@@ -54,9 +61,11 @@ export default function BabyshopHome() {
                 <div className={menu === "all" ? "mt-37" : "mt-31"}>
                     <EventCards />
                 </div>
-                <div className={menu === "all" ? "mt-43.5" : "mt-30"}>
-                    <FilterSection />
-                </div>
+                {filtering && (
+                    <div className={menu === "all" ? "mt-43.5" : "mt-30"}>
+                        <FilterSection />
+                    </div>
+                )}
                 <div className="mx-auto mt-22 max-w-280.5 [&>div]:py-10">
                     <BabyshopFooterBanner />
                 </div>

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Camera, UserRound } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { saveProfileImage, type MyDashboardData } from "@/api/user/my-page.api";
+import useAuthStore from "@/stores/useAuthStore";
 
 const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const acceptedFiles = [...allowedTypes, ".jpg", ".jpeg", ".png", ".webp"].join(",");
@@ -28,8 +29,11 @@ export default function ProfilePhoto({ savedUrl }: { savedUrl: string | null }) 
 
     // 저장 결과로 기존 사진을 갱신하고 선택 상태를 비웁니다.
     const upload = useMutation({
-        mutationFn: saveProfileImage,
-        onSuccess: ({ user_profile_image_url }) => {
+        mutationFn: ({ file }: { file: File; sessionVersion: number }) => saveProfileImage(file),
+        onSuccess: ({ user_profile_image_url }, { sessionVersion }) => {
+            const auth = useAuthStore.getState();
+            if (!auth.user || auth.sessionVersion !== sessionVersion) return;
+            auth.setUser({ ...auth.user, user_profile_image_url });
             queryClient.setQueryData<MyDashboardData>(["my-dashboard"], (previous) =>
                 previous ? { ...previous, user_profile_image_url } : previous);
             setSelection(null);
@@ -68,7 +72,7 @@ export default function ProfilePhoto({ savedUrl }: { savedUrl: string | null }) 
     const canChange = Boolean(selection) && !upload.isPending;
     return <div className="mb-5 flex flex-col items-center">
         <div className="relative">
-            <div className="relative grid size-32 place-items-center overflow-hidden rounded-full border-4 border-primary bg-teal-50">
+            <div className="relative grid size-32 place-items-center overflow-hidden rounded-full border-4 border-primary bg-brand-subtle text-primary">
                 {displayUrl && displayUrl !== failedImageUrl
                     ? <Image key={displayUrl} src={displayUrl} alt="프로필 사진" fill sizes="128px" unoptimized className="object-cover" onError={() => {
                         if (selection) {
@@ -78,7 +82,7 @@ export default function ProfilePhoto({ savedUrl }: { savedUrl: string | null }) 
                             setFailedImageUrl(displayUrl);
                         }
                     }} />
-                    : <UserRound aria-hidden className="size-14 text-teal-700" />}
+                    : <UserRound aria-hidden className="size-14" />}
             </div>
             <input id={fileInputId} type="file" accept={acceptedFiles} disabled={upload.isPending}
                 className="peer sr-only" aria-label="프로필 사진 선택" onChange={selectPhoto} />
@@ -89,7 +93,9 @@ export default function ProfilePhoto({ savedUrl }: { savedUrl: string | null }) 
         </div>
         <div className="mt-3 flex gap-2">
             <button type="button" className={button + " bg-[#062344] text-white"} disabled={!canChange}
-                onClick={() => { if (selection) upload.mutate(selection.file); }}>{upload.isPending ? "저장 중…" : "저장"}</button>
+                onClick={() => {
+                    if (selection) upload.mutate({ file: selection.file, sessionVersion: useAuthStore.getState().sessionVersion });
+                }}>{upload.isPending ? "저장 중…" : "저장"}</button>
             <button type="button" className={button} disabled={!canChange} onClick={cancelPhoto}>취소</button>
         </div>
         {(error || upload.error) && <p role="alert" className="mt-2 text-[20px] text-red-700">{error || upload.error?.message}</p>}

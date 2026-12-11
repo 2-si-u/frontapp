@@ -4,8 +4,16 @@ import { ArrowRight } from "lucide-react";
 
 export default function Hero() {
     return (
-        <section className="mb-21.25 bg-bs-yellow shadow-[0_0_0_100vmax_#FFF35C] [clip-path:inset(0_-100vmax)]">
-            <div className="flex items-center justify-between gap-8 py-16 md:min-h-138.75">
+        <section className="relative mb-21.25">
+            {/* 노란 배경: 가장자리가 거친 질감이 되도록 잡음 필터를 적용한다 (글자·이미지에는 적용하지 않음) */}
+            <svg aria-hidden="true" className="absolute size-0">
+                <filter id="bs-rough" x="-2%" y="-6%" width="104%" height="112%">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
+                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" />
+                </filter>
+            </svg>
+            <div aria-hidden="true" className="absolute inset-y-0 left-1/2 w-[calc(100vw-1.5rem)] -translate-x-1/2 bg-bs-yellow [filter:url(#bs-rough)]" />
+            <div className="relative flex items-center justify-between gap-8 py-16 md:min-h-138.75">
                 <div>
                     <span className="inline-block rounded-full bg-white px-4 py-1 text-[20px] font-bold tracking-widest text-bs-mint">FOR MOM &amp; LITTLE ONE</span>
                     <h1 className="mt-5 text-4xl font-bold leading-tight text-bs-ink md:text-[40px]">

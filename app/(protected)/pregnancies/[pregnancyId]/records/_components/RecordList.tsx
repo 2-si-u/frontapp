@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, ClipboardList, MapPin } from "lucide-react";
-import { getPrenatalRecords } from "@/api/pregnancies/prenatal-record.api";
+import { getPrenatalRecords, RECORD_PAGE_SIZE } from "@/api/pregnancies/prenatal-record.api";
+import Pagination from "@/components/common/Pagination";
 import useGuardianView from "@/hooks/pregnancy/useGuardianView";
 import RecordDetails, { cardClass, RecordNotice } from "./RecordDetails";
 
@@ -19,6 +20,8 @@ export default function RecordList({ pregnancyId }: { pregnancyId: string }) {
         refetchOnMount: "always",
     });
     const items = query.data?.items ?? [];
+    const totalPages = Math.max(1, Math.ceil((query.data?.total ?? 0) / RECORD_PAGE_SIZE));
+    const changePage = (next: number) => { setPage(next); select(undefined); };
     const selected = items.find((item) => item.id === selectedId) ?? items[0];
 
     return <div className="grid items-start gap-6 text-[20px] text-ink md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -48,11 +51,7 @@ export default function RecordList({ pregnancyId }: { pregnancyId: string }) {
                     </button>
                 </li>)}
             </ul>}
-            {(page > 1 || query.data?.has_more) && <nav aria-label="진료기록 페이지" className="mt-5 flex items-center justify-center gap-4 text-[20px]">
-                <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="rounded-full border border-line px-4 py-2 disabled:opacity-40">이전</button>
-                <span aria-current="page">{page}</span>
-                <button type="button" disabled={!query.data?.has_more} onClick={() => setPage(page + 1)} className="rounded-full border border-line px-4 py-2 disabled:opacity-40">다음</button>
-            </nav>}
+            {totalPages > 1 && <div className="mt-8"><Pagination page={page} totalPages={totalPages} onChange={changePage} visiblePages={3} /></div>}
         </section>
         <aside className={cardClass} aria-labelledby="record-preview-title">
             <h2 id="record-preview-title" className="mb-6 border-b border-line pb-4 text-[26px] font-bold">진료 상세</h2>

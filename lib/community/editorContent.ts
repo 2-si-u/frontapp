@@ -14,10 +14,12 @@ export const toEditorContent = (post?: CommunityPostEditData): EditorContent => 
     const keys: Record<PostMediaKind, string[]> = {
         photo: post.photos.map((photo) => toSavedKey("photo", photo.id)),
         video: post.videos.map((video) => toSavedKey("video", video.id)),
+        // 장소는 서버 id 가 없어 목록 순번을 씁니다.
+        place: post.places.map((_, index) => toSavedKey("place", index)),
     };
     const texts = [""];
     const media: EditorMedia[] = [];
-    for (const block of parsePostContent(post.content, { photo: keys.photo.length, video: keys.video.length })) {
+    for (const block of parsePostContent(post.content, { photo: keys.photo.length, video: keys.video.length, place: keys.place.length })) {
         if (block.type === "text") {
             texts[texts.length - 1] = block.text;
         } else {
@@ -27,7 +29,7 @@ export const toEditorContent = (post?: CommunityPostEditData): EditorContent => 
     }
 
     const placed = new Set(media.map((item) => item.key));
-    const unplaced = (["photo", "video"] as const).flatMap((kind) =>
+    const unplaced = (["photo", "video", "place"] as const).flatMap((kind) =>
         keys[kind].filter((key) => !placed.has(key)).map((key) => ({ kind, key })),
     );
     return {

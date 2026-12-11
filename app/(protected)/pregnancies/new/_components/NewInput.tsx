@@ -52,6 +52,12 @@ export const getLmpGestation = (lmp: Date): { weeks: number; days: number } => {
     return { weeks: Math.floor(elapsed / 7), days: elapsed % 7 };
 };
 
+// 마지막 생리 시작일로 고를 수 있는 가장 이른 날짜입니다. (오늘 기준 42주 6일 전, 이보다 이전이면 43주 이상)
+export const getEarliestLmpDate = (): Date => {
+    const today = new Date();
+    return new Date(today.getFullYear(), today.getMonth(), today.getDate() - (MAX_GESTATIONAL_WEEKS * 7 + 6));
+};
+
 export const getLmpWeeks = (lmp: Date): number => getLmpGestation(lmp).weeks;
 
 const HISTORY_META = [
@@ -157,7 +163,7 @@ export default function NewInput({
 
                         {calOpen && (
                             <div className="absolute top-15 left-0 z-10">
-                                <CalendarPopup selected={lmp} onSelect={pickLmp} />
+                                <CalendarPopup selected={lmp} onSelect={pickLmp} minDate={getEarliestLmpDate()} />
                             </div>
                         )}
                     </div>

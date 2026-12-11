@@ -3,16 +3,16 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import Script from "next/script";
 import { getKakaoMapKey, getKakaoMapSrc, KAKAO_MAP_SCRIPT_ID } from "@/lib/kakaoMap";
-import type { CommunityPlace, CommunityPostPlace } from "@/types/community/community.type";
+import type { CommunityPlace } from "@/types/community/community.type";
 import type { KakaoPlaceResult } from "@/types/facilities/kakao-map.type";
 import useKakaoSdk from "@/hooks/community/useKakaoSdk";
-import PostPlaceMap from "./PostPlaceMap";
+import { MAX_PLACES } from "@/constants/community/write";
 
 interface PlaceSearchProps {
-    value: CommunityPostPlace | null;
-    onChange: (place: CommunityPlace | null) => void;
-    // 장소 첨부 전체를 삭제합니다.
-    onRemove: () => void;
+    // 본문에 이미 넣은 장소 수입니다.
+    count: number;
+    onSelect: (place: CommunityPlace) => void;
+    onClose: () => void;
 }
 
 const toPlace = (result: KakaoPlaceResult): CommunityPlace => ({
@@ -22,8 +22,9 @@ const toPlace = (result: KakaoPlaceResult): CommunityPlace => ({
     longitude: Number(result.x),
 });
 
-// 카카오 장소 키워드 검색으로 장소 하나를 고릅니다. 고르면 아래에 지도를 보여 줍니다.
-export default function PlaceSearch({ value, onChange, onRemove }: PlaceSearchProps) {
+// 카카오 장소 키워드 검색으로 장소를 고릅니다. 고른 장소는 본문의 커서 자리에 들어갑니다.
+export default function PlaceSearch({ count, onSelect, onClose }: PlaceSearchProps) {
+    const isFull = count >= MAX_PLACES;
     const key = getKakaoMapKey();
     const { status, handleReady, handleError } = useKakaoSdk(!!key);
     const [keyword, setKeyword] = useState("");
@@ -59,7 +60,8 @@ export default function PlaceSearch({ value, onChange, onRemove }: PlaceSearchPr
 
     const select = (result: KakaoPlaceResult) => {
         requestRef.current += 1;
-        onChange(toPlace(result));
+        onSelect(toPlace(result));
+        setKeyword("");
         setResults([]);
         setMessage("");
     };
@@ -70,8 +72,8 @@ export default function PlaceSearch({ value, onChange, onRemove }: PlaceSearchPr
         <div>
             {key && <Script id={KAKAO_MAP_SCRIPT_ID} src={getKakaoMapSrc(key)} strategy="afterInteractive" onReady={handleReady} onError={handleError} />}
             <div className="flex items-center justify-between gap-4">
-                <p className="text-[20px] font-bold">📍 장소</p>
-                <button type="button" aria-label="장소 삭제" onClick={onRemove} className="shrink-0 text-[20px] font-bold text-primary hover:underline">삭제</button>
+                <p className="text-[20px] font-bold">📍 장소 {count}/{MAX_PLACES}</p>
+                <button type="button" aria-label="장소 검색 닫기" onClick={onClose} className="shrink-0 text-[20px] font-bold text-primary hover:underline">닫기</button>
             </div>
             <div className="mt-3 flex gap-2">
                 <input
@@ -85,17 +87,17 @@ export default function PlaceSearch({ value, onChange, onRemove }: PlaceSearchPr
                 <button
                     type="button"
                     onClick={search}
-                    disabled={status !== "ready" || !keyword.trim()}
+                    disabled={isFull || status !== "ready" || !keyword.trim()}
                     className="shrink-0 rounded-xl bg-primary px-6 text-[20px] font-bold text-white hover:opacity-90 disabled:opacity-40"
                 >
                     검색
                 </button>
             </div>
             <p role="status" className="mt-2 text-[20px] text-[#8A9A90] empty:hidden">
-                {unavailable ? "지도를 불러오지 못해 장소를 검색할 수 없어요." : message}
+                {isFull ? `장소는 최대 ${MAX_PLACES}개까지 넣을 수 있어요.` : unavailable ? "지도를 불러오지 못해 장소를 검색할 수 없어요." : message}
             </p>
 
-            {results.length > 0 && (
+            {!isFull && results.length > 0 && (
                 <ul aria-label="장소 검색 결과" className="mt-2 max-h-64 divide-y divide-[#E1E9E4] overflow-y-auto rounded-xl border border-[#E1E9E4]">
                     {results.map((result) => (
                         <li key={result.id}>
@@ -106,21 +108,6 @@ export default function PlaceSearch({ value, onChange, onRemove }: PlaceSearchPr
                         </li>
                     ))}
                 </ul>
-            )}
-
-            {value && (
-                <div className="mt-4 space-y-3">
-                    <div className="flex items-start justify-between gap-4">
-                        <div>
-                            <p className="text-[20px] font-bold">{value.name}</p>
-                            {value.address && <p className="mt-0.5 text-[20px] text-[#8A9A90]">{value.address}</p>}
-                        </div>
-                        <button type="button" onClick={() => onChange(null)} className="shrink-0 text-[20px] font-bold text-primary hover:underline">선택 해제</button>
-                    </div>
-                    {value.latitude != null && value.longitude != null && (
-                        <PostPlaceMap name={value.name} latitude={value.latitude} longitude={value.longitude} />
-                    )}
-                </div>
             )}
         </div>
     );

@@ -8,7 +8,7 @@ import useBabyshopStore from "@/stores/shop/useBabyshopStore";
 import { getProduct } from "@/api/shop/shop.data";
 
 // 본문에 자체 제목이 있는 하위 페이지
-const SUB_PAGES = ["category", "like", "order-history", "coupon", "customer-service", "cart", "order-form", "order-complete"];
+const SUB_PAGES = ["category", "like", "order-history", "coupon", "customer-service", "cart", "order-form", "payment", "order-complete"];
 
 export default function BabyshopHeader() {
     const router = useRouter();
@@ -48,16 +48,16 @@ export default function BabyshopHeader() {
                     <form
                         role="search"
                         onSubmit={(e) => { e.preventDefault(); router.push("/shop#products"); }}
-                        className="flex w-96 items-center gap-2 rounded-full bg-bs-cream px-4 py-2.5"
+                        className="flex h-14 w-72 items-center gap-9 rounded-[18px] border border-[#EEF3F0] bg-white px-6.75 md:w-127"
                     >
+                        <button type="submit" aria-label="검색" className="shrink-0"><Search className="size-5.5 text-[#97A7A0]" strokeWidth={1.5} /></button>
                         <input
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder="엄마와 아기를 위한 상품 찾기"
                             aria-label="상품 검색"
-                            className="w-full bg-transparent text-[20px] outline-none placeholder:text-bs-sub"
+                            className="w-full bg-transparent text-[18px] text-bs-ink outline-none placeholder:text-[#84928D]"
                         />
-                        <button type="submit" aria-label="검색"><Search className="size-4 text-bs-ink" /></button>
                     </form>
                 </div>
             )}

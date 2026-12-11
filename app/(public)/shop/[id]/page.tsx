@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import ProductDetail from "@/components/shop/detail/ProductDetail";
+import MobileDetail from "@/components/shop/mobile/MobileDetail";
+import Responsive from "@/components/shop/mobile/Responsive";
 import { getProduct, PRODUCTS } from "@/api/shop/shop.data";
 
 export function generateStaticParams() {
@@ -12,7 +14,7 @@ async function ProductContent({ params }: { params: PageProps<"/shop/[id]">["par
     const { id } = await params;
     const product = getProduct(Number(id));
     if (!product) notFound();
-    return <ProductDetail product={product} />;
+    return <Responsive pc={<ProductDetail product={product} />} mobile={<MobileDetail product={product} />} />;
 }
 
 export default function Page({ params }: PageProps<"/shop/[id]">) {

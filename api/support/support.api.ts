@@ -23,11 +23,13 @@ const requestSupport = async <T>(path: string, signal?: AbortSignal): Promise<T>
 export const getSupportPolicies = (params: SupportListParams, signal?: AbortSignal) => {
     const query = new URLSearchParams({
         sort: params.sort,
-        offset: String((params.page - 1) * SUPPORT_PAGE_SIZE),
-        limit: String(SUPPORT_PAGE_SIZE),
+        offset: String((params.page - 1) * (params.limit ?? SUPPORT_PAGE_SIZE)),
+        limit: String(params.limit ?? SUPPORT_PAGE_SIZE),
     });
     if (params.category) query.set("category", params.category);
     if (params.medical) query.set("medical", "true");
+    params.fields?.forEach((field) => query.append("field", field));
+    if (params.scope) query.set("scope", params.scope);
     if (params.region) query.set("region", params.region);
     if (params.keyword) query.set("keyword", params.keyword);
     return requestSupport<SupportPolicyPage>(`/support-policies?${query}`, signal);

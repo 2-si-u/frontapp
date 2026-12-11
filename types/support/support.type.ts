@@ -43,6 +43,9 @@ export interface SupportPolicyPage {
 export interface SupportListParams {
     category: SupportCategory | "";
     medical: boolean;
+    fields?: string[];
+    scope?: "ALL" | "TITLE" | "CONTENT" | "AGENCY";
+    limit?: number;
     region: string;
     keyword: string;
     sort: SupportSort;
