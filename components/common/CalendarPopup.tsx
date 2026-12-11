@@ -14,6 +14,8 @@ interface CalendarPopupProps {
     onSelect: (date: Date) => void;
     /** 선택 가능한 마지막 날짜입니다. 기본값은 오늘이며, 이후 날짜는 비활성화됩니다. */
     maxDate?: Date;
+    /** 선택 가능한 첫 날짜입니다. 지정하면 이전 날짜는 비활성화되고 연도 목록도 이 연도까지만 보여줍니다. */
+    minDate?: Date;
 }
 
 const navButton =
@@ -26,7 +28,7 @@ const cellButton = "h-11 rounded-xl text-[13.5px] disabled:cursor-default";
 // 일 선택 화면의 제목을 누르면 월 선택, 월 선택 화면의 연도를 누르면 연도 선택으로 되돌아갈 수 있습니다.
 // 열릴 때만 마운트되므로 현재 시각은 prerender가 아니라 마운트 시점에 읽습니다.
 // 위치(absolute)와 열고 닫는 동작은 호출하는 쪽에서 감싸 주세요.
-export default function CalendarPopup({ selected, onSelect, maxDate }: CalendarPopupProps) {
+export default function CalendarPopup({ selected, onSelect, maxDate, minDate }: CalendarPopupProps) {
     const [today] = useState(() => {
         const d = new Date();
         d.setHours(0, 0, 0, 0);
@@ -40,7 +42,9 @@ export default function CalendarPopup({ selected, onSelect, maxDate }: CalendarP
     const viewY = viewDate.getFullYear();
     const viewM = viewDate.getMonth();
     // 최대 날짜의 연도부터 과거 방향으로 YEAR_RANGE년 전까지, 최신 연도가 위에 오도록 나열합니다.
-    const years = Array.from({ length: YEAR_RANGE + 1 }, (_, k) => limit.getFullYear() - k);
+    const years = Array.from({ length: YEAR_RANGE + 1 }, (_, k) => limit.getFullYear() - k).filter(
+        (y) => !minDate || y >= minDate.getFullYear(),
+    );
     const yearListRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -68,7 +72,12 @@ export default function CalendarPopup({ selected, onSelect, maxDate }: CalendarP
             {mode === "day" && (
                 <>
                     <div className="mb-3 flex items-center justify-between">
-                        <button type="button" onClick={() => shiftMonth(-1)} aria-label="이전 달" className={navButton}>
+                        <button
+                            type="button"
+                            onClick={() => shiftMonth(-1)}
+                            disabled={!!minDate && new Date(viewY, viewM, 0) < minDate}
+                            aria-label="이전 달"
+                            className={navButton}>
                             <ChevronLeft size={16} />
                         </button>
                         <button type="button" onClick={openMonthMode} aria-label="연·월 선택" className={titleButton}>
@@ -96,7 +105,7 @@ export default function CalendarPopup({ selected, onSelect, maxDate }: CalendarP
                             const d = new Date(viewY, viewM, n);
                             const isSelected = selected?.getTime() === d.getTime();
                             const isToday = d.getTime() === today.getTime();
-                            const isDisabled = d > limit;
+                            const isDisabled = d > limit || (!!minDate && d < minDate);
                             const isSunday = d.getDay() === 0;
 
                             const tone = isSelected
@@ -127,7 +136,12 @@ export default function CalendarPopup({ selected, onSelect, maxDate }: CalendarP
             {mode === "month" && (
                 <>
                     <div className="mb-3 flex items-center justify-between">
-                        <button type="button" onClick={() => shiftYear(-1)} aria-label="이전 해" className={navButton}>
+                        <button
+                            type="button"
+                            onClick={() => shiftYear(-1)}
+                            disabled={!!minDate && viewY <= minDate.getFullYear()}
+                            aria-label="이전 해"
+                            className={navButton}>
                             <ChevronLeft size={16} />
                         </button>
                         <button type="button" onClick={openYearMode} aria-label="연도 선택" className={titleButton}>
@@ -144,7 +158,8 @@ export default function CalendarPopup({ selected, onSelect, maxDate }: CalendarP
                     </div>
                     <div className="grid grid-cols-3 gap-y-1.5">
                         {Array.from({ length: 12 }, (_, m) => {
-                            const isDisabled = new Date(viewY, m, 1) > limit;
+                            const isDisabled =
+                                new Date(viewY, m, 1) > limit || (!!minDate && new Date(viewY, m + 1, 0) < minDate);
                             const isCurrent = m === viewM;
                             return (
                                 <button
@@ -186,7 +201,8 @@ export default function CalendarPopup({ selected, onSelect, maxDate }: CalendarP
                                     type="button"
                                     onClick={() => {
                                         // 선택한 연도의 월이 최대 날짜를 넘으면 마지막으로 선택 가능한 달로 맞춥니다.
-                                        const month = Math.min(viewM, y === limit.getFullYear() ? limit.getMonth() : 11);
+                                        let month = Math.min(viewM, y === limit.getFullYear() ? limit.getMonth() : 11);
+                                        if (minDate && y === minDate.getFullYear()) month = Math.max(month, minDate.getMonth());
                                         setViewDate(new Date(y, month, 1));
                                         setMode("month");
                                     }}

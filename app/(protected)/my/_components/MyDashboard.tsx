@@ -4,8 +4,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Pencil, Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { getCurrentUserApi } from "@/api/auth/auth.api";
+import Pagination from "@/components/common/Pagination";
 import {
     myPageRequest,
     MyPageRequestError,
@@ -29,7 +30,7 @@ const secondary =
     "rounded-full border border-slate-200 px-4 py-2 text-[20px] font-semibold hover:bg-slate-50 disabled:opacity-50";
 const title = "mb-5 text-2xl font-extrabold";
 const columns =
-    "grid gap-8 md:grid-cols-2 md:divide-x md:divide-slate-100 [&>div+div]:md:pl-8";
+    "grid gap-8 md:grid-cols-2";
 const profileInput =
     "h-9 w-full max-w-64 rounded-lg border border-slate-200 bg-slate-50 px-3 text-right text-[20px] aria-invalid:border-red-600";
 type ProfileEditValues = Pick<MyDashboardData["profile"], "user_nickname" | "user_name" | "user_phone">;
@@ -43,7 +44,7 @@ const providerNames: Record<string, string> = {
 
 function Empty({ children }: { children: ReactNode }) {
     return (
-        <div className="grid min-h-36 place-items-center rounded-2xl bg-slate-50 p-6 text-center text-[20px] font-semibold text-slate-600">
+        <div className="grid min-h-36 place-items-center rounded-2xl border border-slate-200 bg-white p-6 text-center text-[20px] font-semibold text-slate-600">
             {children}
         </div>
     );
@@ -62,7 +63,7 @@ function PregnancyCard({
     );
     return (
         <div
-            className={`min-h-52 rounded-2xl border p-6 ${record.active ? "border-primary bg-teal-50" : "border-slate-200 bg-slate-50"}`}>
+            className={`min-h-52 rounded-2xl border p-6 ${record.active ? "border-primary bg-teal-50" : "border-slate-200 bg-white"}`}>
             <p className="mb-5 flex flex-wrap items-center gap-3">
                 <span className="rounded-full bg-white px-3 py-1 text-[20px] font-bold">
                     {record.active ? "진행 중" : "종료"}
@@ -432,28 +433,6 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                                     {past.length}
                                 </span>
                             </h3>
-                            {past.length > 1 && (
-                                <div className="flex gap-2">
-                                    <button
-                                        aria-label="이전 기록"
-                                        className={secondary}
-                                        disabled={!pastIndex}
-                                        onClick={() =>
-                                            setHistory(pastIndex - 1)
-                                        }>
-                                        <ChevronLeft className="size-4" />
-                                    </button>
-                                    <button
-                                        aria-label="다음 기록"
-                                        className={secondary}
-                                        disabled={pastIndex === past.length - 1}
-                                        onClick={() =>
-                                            setHistory(pastIndex + 1)
-                                        }>
-                                        <ChevronRight className="size-4" />
-                                    </button>
-                                </div>
-                            )}
                         </div>
                         {past[pastIndex] ? (
                             <Link
@@ -465,6 +444,13 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                             <div className="grid min-h-52 flex-1">
                                 <Empty>이전 기록이 없어요.</Empty>
                             </div>
+                        )}
+                        {past.length > 1 && (
+                            <Pagination
+                                page={pastIndex + 1}
+                                totalPages={past.length}
+                                onChange={(next) => setHistory(next - 1)}
+                            />
                         )}
                     </div>
                 </div>
@@ -518,7 +504,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                                     .map((item) => (
                                         <div
                                             key={item.id}
-                                            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 p-4">
+                                            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
                                             <div>
                                                 <strong>{item.name}</strong>
                                                 <p className="text-[20px] text-slate-600">
@@ -661,7 +647,7 @@ function DashboardContent({ data }: { data: MyDashboardData }) {
                                         setSelectedLink(item.id);
                                         defaultChoice.mutate(item.id);
                                     }}
-                                    className="flex w-full justify-between rounded-2xl border border-transparent bg-slate-50 p-4 text-left aria-pressed:border-primary aria-pressed:bg-teal-50">
+                                    className="flex w-full justify-between rounded-2xl border border-slate-200 bg-white p-4 text-left aria-pressed:border-primary aria-pressed:bg-teal-50">
                                     <span>
                                         <strong>{item.name}</strong>
                                         <span className="block text-[20px] text-slate-600">

@@ -6,9 +6,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Info, Plus } from "lucide-react";
 import { CalenderApiError, getCalenderDayApi, getCalenderMonthApi } from "@/api/calender/calender.api";
-import { getPregnancyHomeApi } from "@/api/pregnancies/pregnancy-home.api";
 import { formatGestation, getTodayKey, kstDateKey, parseDateKey, shiftMonth } from "@/lib/calender";
 import useGuardianView from "@/hooks/pregnancy/useGuardianView";
+import usePregnancyHome from "@/hooks/pregnancy/usePregnancyHome";
 import useAuthStore from "@/stores/useAuthStore";
 import { useCalendarNavigationStore, type CalendarNavigationRequest } from "@/stores/useCalendarNavigationStore";
 import type { CalenderFilter, CalenderScheduleResponseDTO } from "@/types/calender/calender.type";
@@ -74,6 +74,11 @@ function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; r
     const sessionVersion = useAuthStore((state) => state.sessionVersion);
     const validId = /^\d+$/.test(pregnancyId) && Number(pregnancyId) > 0;
     const enabled = validId && (userId !== undefined || sessionVersion === 0);
+    // 임신 주수 계산과 종료 여부 확인용 홈 정보. 실패해도 캘린더는 그대로 보여줍니다.
+    const { home, isPending: homePending, ended } = usePregnancyHome(pregnancyId);
+    // 종료된 임신은 첫 화면의 달을 홈 정보로 정하므로, 요청 날짜가 없으면 홈 정보가 올 때까지 월 조회를 미룹니다.
+    const monthEnabled = enabled && (requestedDay !== null || !homePending);
+    const canEdit = canWrite && !ended;
 
     const [todayKey] = useState(getTodayKey);
     const initialDay = requestedDay && /^20\d\d-\d\d-\d\d$/.test(requestedDay)
@@ -84,13 +89,23 @@ function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; r
         const { year, month } = parseDateKey(initialDay);
         return { year, month };
     });
+    // 종료된 임신은 처음 들어갔을 때 마지막 일정이 있던 달을 보여줍니다. (한 번만 맞춥니다)
+    const [viewSynced, setViewSynced] = useState(false);
+    if (!viewSynced && home) {
+        setViewSynced(true);
+        const lastDate = home.pregnancy_status !== "PREBIRTH" ? (home.last_schedule_date ?? home.ended_on) : null;
+        if (!requestedDay && lastDate) {
+            const { year, month } = parseDateKey(lastDate);
+            setView({ year, month });
+        }
+    }
     const [filter, setFilter] = useState<CalenderFilter>("all");
     const [modal, setModal] = useState<ModalState>({ type: "none" });
 
     const monthQuery = useQuery({
         queryKey: ["calender", "month", sessionVersion, userId, pregnancyId, view.year, view.month],
         queryFn: ({ signal }) => getCalenderMonthApi(pregnancyId, view.year, view.month, signal),
-        enabled,
+        enabled: monthEnabled,
         retry: false,
     });
     const dayQuery = useQuery({
@@ -99,14 +114,6 @@ function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; r
         enabled,
         retry: false,
     });
-    // 임신 주수 계산용(기준일의 주·일). 실패해도 캘린더는 그대로 보여줍니다.
-    const homeQuery = useQuery({
-        queryKey: ["pregnancy-home", sessionVersion, userId, pregnancyId],
-        queryFn: ({ signal }) => getPregnancyHomeApi(pregnancyId, signal),
-        enabled,
-        retry: false,
-    });
-
     const monthSchedules = useMemo(() => [...(monthQuery.data?.schedules ?? [])].sort(byTime), [monthQuery.data]);
     const schedulesByDate = useMemo(() => {
         const map = new Map<string, CalenderScheduleResponseDTO[]>();
@@ -119,7 +126,6 @@ function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; r
     const recordsByDate = useMemo(() => groupByDate(monthQuery.data?.prenatal_records ?? []), [monthQuery.data]);
     const symptomsByDate = useMemo(() => groupByDate(monthQuery.data?.symptom_records ?? []), [monthQuery.data]);
 
-    const home = homeQuery.data;
     const gestationOf = (dateKey: string) =>
         home ? formatGestation(home.gestational_weeks, home.gestational_days, home.as_of_date, dateKey) : null;
 
@@ -215,7 +221,9 @@ function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; r
                         <button
                             type="button"
                             onClick={() => openForm(null, selectedKey)}
-                            className={`flex h-15 items-center gap-2 justify-self-end rounded-pill bg-brand px-7 text-[20px] font-bold text-white hover:bg-brand-hover ${FOCUS_RING}`}>
+                            disabled={ended}
+                            title={ended ? "종료된 임신에는 일정을 추가할 수 없어요." : undefined}
+                            className={`flex h-15 items-center gap-2 justify-self-end rounded-pill bg-brand px-7 text-[20px] font-bold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-mute-light disabled:hover:bg-surface-alt ${FOCUS_RING}`}>
                             <Plus size={18} aria-hidden="true" />
                             일정 추가하기
                         </button>
@@ -282,7 +290,7 @@ function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; r
                     loading={dayQuery.isPending}
                     error={dayQuery.isError}
                     monthSchedules={monthSchedules}
-                    canWrite={canWrite}
+                    canWrite={canEdit}
                     onRetry={() => dayQuery.refetch()}
                     onSelectDate={selectDate}
                     onSelectSchedule={(schedule) => openForm(schedule, kstDateKey(schedule.calender_schedule_time))}
@@ -297,12 +305,12 @@ function CalendarContent({ pregnancyId, requestedDay }: { pregnancyId: string; r
                     gestation={gestationOf(selectedKey)}
                     totalCount={dayTotal}
                     schedules={daySchedules}
-                    readOnly={!canWrite}
+                    readOnly={!canEdit}
                     onSelect={(schedule) => openForm(schedule, kstDateKey(schedule.calender_schedule_time))}
                     onClose={closeModal}
                 />
             )}
-            {canWrite && modal.type === "form" && (
+            {canEdit && modal.type === "form" && (
                 <ScheduleFormModal
                     key={modal.schedule?.id ?? "new"}
                     pregnancyId={pregnancyId}
