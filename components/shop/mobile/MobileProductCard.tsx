@@ -33,7 +33,7 @@ export default function MobileProductCard({ product, badge, wide = false, detail
                 <div className="relative overflow-hidden rounded-[20px] bg-[#F8F6F1]">
                     <ProductThumb emoji={product.emoji} tint={product.tint} src={product.images[0]} alt={product.name} size="lg" className="aspect-square w-full" />
                     {badge && (
-                        <span className={cn("absolute left-2.5 top-2.5 rounded-md px-2 py-1 text-[10px] font-bold leading-none", top ? "bg-bs-mint text-white" : "bg-white text-bs-mint")}>{badge}</span>
+                        <span className={cn("absolute left-0 top-0 rounded-br-[14px] rounded-tl-[20px] px-3 py-2 text-[11px] font-bold leading-none", top ? "bg-bs-mint text-white" : "bg-white text-bs-mint")}>{badge}</span>
                     )}
                 </div>
                 <div className={cn("px-1", wide ? "mt-3" : "mt-2.5")}>

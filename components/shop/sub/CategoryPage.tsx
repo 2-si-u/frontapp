@@ -8,14 +8,8 @@ import { CATEGORIES } from "@/api/shop/shop.data";
 import { CategoryKey } from "@/types/shop/shop.type";
 import useBabyshopStore from "@/stores/shop/useBabyshopStore";
 import SubPageShell from "./SubPageShell";
+import QuickLinks from "../QuickLinks";
 import { cn } from "@/lib/utils";
-
-const QUICK = [
-    { href: "/shop/like", icon: "quick-1", title: "좋아요", desc: "마음에 담아둔 상품" },
-    { href: "/shop/order-history", icon: "quick-2", title: "주문 내역", desc: "주문과 배송 확인" },
-    { href: "/shop/coupon", icon: "quick-3", title: "쿠폰", desc: "나를 위한 쇼핑 혜택" },
-    { href: "/shop/customer-service", icon: "quick-4", title: "고객센터", desc: "도움이 필요할 때" },
-];
 
 export default function CategoryPage() {
     const router = useRouter();
@@ -40,20 +34,7 @@ export default function CategoryPage() {
 
     return (
         <SubPageShell title="전체 카테고리" desc="엄마와 아기에게 필요한 모든 준비를 찾아보세요.">
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-                {QUICK.map(({ href, icon, title, desc }) => (
-                    <Link key={href} href={href} className="flex items-center gap-4 rounded-3xl border border-black/5 bg-white px-4.5 py-4.5 transition hover:shadow-md">
-                        {/* category.png 시안에서 잘라낸 아이콘 */}
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={`/assets/images/shop/icon/${icon}.png`} alt="" className="size-16.5 shrink-0" />
-                        <span className="flex-1">
-                            <span className="block text-[20px] font-bold text-[#284C45]">{title}</span>
-                            <span className="mt-1 block text-[20px] text-bs-sub">{desc}</span>
-                        </span>
-                        <ChevronRight className="size-4 text-bs-sub" />
-                    </Link>
-                ))}
-            </div>
+            <QuickLinks />
 
             <form role="search" onSubmit={search} className="mt-9 flex items-center gap-5 rounded-2xl bg-[#F5F7F7] py-2.5 pl-6 pr-5">
                 <Search className="size-5 text-bs-sub" />

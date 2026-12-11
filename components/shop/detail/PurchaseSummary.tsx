@@ -37,14 +37,15 @@ export default function PurchaseSummary({ product }: { product: Product }) {
     return (
         <section className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-16">
             {/* 좌측 갤러리 */}
-            <div>
+            <div className="min-w-0">
                 <ProductThumb emoji={product.emoji} tint={product.tint} size="lg"
                     src={product.images[thumb] ?? product.images[0]} alt={product.name}
                     className="aspect-square w-full rounded-3xl text-[140px]" />
-                <div className="mt-3 grid grid-cols-5 gap-2">
+                {/* 사진이 5장을 넘으면 줄을 바꾸지 않고 옆으로 스크롤한다. */}
+                <div className="mt-3 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
                     {product.images.map((src, i) => (
                         <button key={i} type="button" aria-label={`이미지 ${i + 1}`} onClick={() => setThumb(i)}
-                            className={cn("overflow-hidden rounded-2xl border-2 transition", thumb === i ? "border-bs-mint" : "border-transparent opacity-70 hover:opacity-100")}>
+                            className={cn(product.images.length > 5 ? "w-[calc((100%-2.5rem)/5.4)]" : "w-[calc((100%-2rem)/5)]", "shrink-0 overflow-hidden rounded-2xl border-2 transition", thumb === i ? "border-bs-mint" : "border-transparent opacity-70 hover:opacity-100")}>
                             <ProductThumb emoji={product.emoji} tint={product.tint} src={src} alt={`${product.name} ${i + 1}`} size="sm" className="aspect-square w-full" />
                         </button>
                     ))}

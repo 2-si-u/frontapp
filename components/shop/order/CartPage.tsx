@@ -13,6 +13,7 @@ import OrderShell from "./OrderShell";
 import Checkbox from "./Checkbox";
 import RecommendCard from "./RecommendCard";
 import YellowBanner from "../YellowBanner";
+import QuickLinks from "../QuickLinks";
 
 // 시안의 추천 상품 순서와 순위 배지
 const PICK_ORDER = [1, 3, 6, 7, 4];
@@ -51,7 +52,8 @@ export default function CartPage() {
 
     return (
         <OrderShell step={1} count={cart.length}>
-            <div className="mt-6 flex items-start gap-32">
+            <QuickLinks compact className="mt-8" />
+            <div className="mt-8 flex items-start gap-20">
                 <section aria-label="장바구니 상품" className="min-w-0 flex-1">
                     {cart.length === 0 ? (
                         <div className="py-24 text-center">
@@ -75,7 +77,7 @@ export default function CartPage() {
                                     if (!p) return null;
                                     const key = cartKey(item);
                                     return (
-                                        <li key={key} className="flex gap-4 py-6">
+                                        <li key={key} className="flex gap-4 py-8">
                                             <Checkbox aria-label={`${p.name} 선택`} checked={!unchecked.includes(key)}
                                                 onChange={() => setUnchecked((u) => (u.includes(key) ? u.filter((k) => k !== key) : [...u, key]))} />
                                             <Link href={`/shop/${p.id}`} className="relative shrink-0 self-start">
@@ -103,7 +105,7 @@ export default function CartPage() {
                                                     )}
                                                 </div>
                                                 <div className="mt-4 flex items-center gap-3">
-                                                    <div className="flex items-center gap-5 rounded-full border border-black/10 px-4 py-2">
+                                                    <div className="flex items-center gap-5 rounded-full border border-black/10 px-4 py-1.5">
                                                         <button type="button" aria-label="수량 감소" disabled={item.quantity <= 1} onClick={() => setQuantity(key, item.quantity - 1)} className="disabled:opacity-30"><Minus className="size-3.5" /></button>
                                                         <span className="w-4 text-center text-[20px] font-bold" aria-live="polite">{item.quantity}</span>
                                                         <button type="button" aria-label="수량 증가" disabled={item.quantity >= MAX_QUANTITY} onClick={() => setQuantity(key, item.quantity + 1)} className="disabled:opacity-30"><Plus className="size-3.5" /></button>
@@ -126,7 +128,8 @@ export default function CartPage() {
                     )}
                 </section>
 
-                <aside className="w-80 shrink-0 space-y-5">
+                {/* 화면을 내리면 상단 메뉴 아래에 붙어 따라오고, 노란 박스 위에서 멈춘다. */}
+                <aside className="sticky top-24 w-96 shrink-0 space-y-5">
                     <div className="rounded-3xl border border-black/8 p-6 shadow-[0_10px_20px_-8px_rgba(0,196,154,0.12)]">
                         <h2 className="text-[20px] font-bold">주문 예상 금액</h2>
                         <dl className="mt-4 space-y-3 text-[20px] leading-7">
@@ -139,7 +142,7 @@ export default function CartPage() {
                             <span className="text-[20px] font-bold">결제 예정 금액</span>
                             <span className="text-2xl font-bold text-bs-mint">{formatPrice(sum.total)}</span>
                         </div>
-                        <p className="mt-4 rounded-xl bg-bs-mint-soft/60 py-2 text-center text-[20px] text-bs-mint">총 {formatPrice(sum.discount)} 할인받았어요 · {sum.point.toLocaleString("ko-KR")}P 적립 예정</p>
+                        <p className="mt-4 rounded-xl bg-bs-mint-soft/60 py-2 text-center text-[20px] text-bs-mint">총 {formatPrice(sum.point)} 적립 예정</p>
                         <button type="button" onClick={order} className="mt-4 h-12 w-full rounded-full bg-bs-mint text-[20px] font-bold text-white transition hover:brightness-95">주문하기 ({selected.length})</button>
                         <Link href="/shop" className="mt-4 flex h-11 items-center justify-center rounded-full border border-bs-mint text-[20px] font-bold text-bs-mint">쇼핑 계속하기</Link>
                     </div>
@@ -151,15 +154,14 @@ export default function CartPage() {
                 </aside>
             </div>
 
-            <YellowBanner className="mt-20 flex h-23.5 items-center gap-23 pl-25.75">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white"><Heart className="size-4 text-[#C9A91F]" /></span>
+            <YellowBanner className="mt-20 flex h-23.5 items-center pl-58">
                 <div>
                     <p className="text-[20px] font-bold text-[#5A4A00]">엄마의 쉼도, 소중한 준비니까.</p>
                     <p className="mt-1 text-[20px] text-[#8A7D3A]">장바구니 상품은 30일 동안 보관돼요. 품절되거나 가격이 내려가면 알려드릴게요.</p>
                 </div>
             </YellowBanner>
 
-            <MintBanner className="mt-12 grid h-[86px] grid-cols-[341px_341px_1fr] items-center !rounded-2xl !px-9 !py-0">
+            <MintBanner className="mt-8 grid h-[86px] grid-cols-[341px_341px_1fr] items-center !rounded-2xl !px-9 !py-0">
                 {SERVICES.map(({ icon: Icon, title, desc }) => (
                     <div key={title} className="flex items-center gap-6">
                         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/20"><Icon className="size-5" /></span>
@@ -168,8 +170,8 @@ export default function CartPage() {
                 ))}
             </MintBanner>
 
-            <section className="mt-19">
-                <span className="inline-block rounded-full bg-bs-mint px-3 py-0.5 text-[20px] font-bold text-white">TOGETHER PICK</span>
+            <section className="mt-24">
+                <span className="inline-block rounded-full bg-bs-mint px-2.5 py-0.5 text-[20px] font-bold text-white">TOGETHER PICK</span>
                 <h2 className="mt-2 text-[23px] font-bold text-[#222222]">함께 담으면 좋은 상품</h2>
                 <p className="mt-2 text-[20px] text-bs-sub">장바구니 상품과 함께 많이 구매했어요</p>
                 {/* 시안처럼 다섯 번째 카드는 오른쪽에 걸쳐 보이고, 옆으로 밀어 본다 */}

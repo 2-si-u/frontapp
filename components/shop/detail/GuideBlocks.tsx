@@ -3,7 +3,7 @@ import YellowBanner from "../YellowBanner";
 // 상품 문의 · 배송 안내 · 교환/반품 안내가 함께 쓰는 노란색 안내 박스
 export function GuideNotice({ title, lines }: { title: string; lines: string[] }) {
     return (
-        <YellowBanner className="px-7 py-6 md:px-14">
+        <YellowBanner className="px-7 py-10 md:px-14">
             <h3 className="text-[20px] font-bold leading-6 text-bs-ink">{title}</h3>
             <ul className="mt-2.5 text-[20px] leading-6.5 text-bs-ink">
                 {lines.map((l) => <li key={l} className="break-keep">{l}</li>)}

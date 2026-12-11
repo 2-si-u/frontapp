@@ -61,7 +61,7 @@ export default function OrderCompletePage() {
                 </section>
             </div>
 
-            <YellowBanner className="mt-18 flex h-28 items-center gap-6 pl-19">
+            <YellowBanner className="mt-18 flex h-38 items-center gap-6 pl-19">
                 <Gift className="size-9 shrink-0 text-[#B8A23A]" strokeWidth={1.5} aria-hidden="true" />
                 <div>
                     <p className="text-[20px] font-bold text-[#284C45]">설레는 준비, 끝까지 함께할게요</p>

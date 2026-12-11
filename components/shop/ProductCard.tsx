@@ -31,7 +31,7 @@ export default function ProductCard({ product, badge, square }: ProductCardProps
                         className={cn("w-full transition duration-300 group-hover:scale-105", square ? "aspect-square" : "aspect-[5/4]")}
                     />
                     {badge && (
-                        <span className={`absolute left-3 top-3 rounded-md px-2 py-0.5 text-[20px] font-bold ${badge === "TOP 1" ? "bg-bs-mint text-white" : "bg-white/90 text-bs-sub ring-1 ring-black/10"}`}>
+                        <span className={`absolute left-0 top-0 rounded-br-[20px] rounded-tl-3xl px-4 py-2.5 text-[18px] font-bold leading-none ${badge === "TOP 1" ? "bg-bs-mint text-white" : "bg-white/90 text-bs-sub ring-1 ring-black/10"}`}>
                             {badge}
                         </span>
                     )}

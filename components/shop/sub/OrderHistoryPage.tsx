@@ -131,7 +131,7 @@ export default function OrderHistoryPage() {
                 </>
             )}
 
-            <YellowBanner className="mt-18 flex h-31.75 items-center gap-10.5 pl-13 pr-10.5">
+            <YellowBanner className="mt-18 flex h-42 items-center gap-10.5 pl-13 pr-10.5">
                 <Clover className="size-5 shrink-0 text-[#B8A23A]" aria-hidden="true" />
                 <div className="flex-1">
                     <p className="text-[22px] font-bold text-[#284C45]">엄마와 아기의 일상에 작은 혜택</p>
